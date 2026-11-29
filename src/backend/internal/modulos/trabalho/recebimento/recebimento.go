@@ -212,8 +212,8 @@ func (s *Servico) lerTransacoesComDebitos(ctx context.Context, holeriteId int64,
 const diasDeAntecedencia = 3
 
 // Obter devolve o recebimento do holerite com as sugestões: os créditos do dia 12 do mês ao dia 11 do mês seguinte
-// (as duas pontas dentro, sem sobrepor o mês seguinte; #845), com o que está livre, que parecem o salário (2 pontos ou mais), do mais provável para o menos; os outros créditos
-// livres da janela vêm em Outros, para ligar à mão.
+// (as duas pontas dentro, sem sobrepor o mês seguinte; #845), com o que está livre, que parecem o salário (2 pontos
+// ou mais), do mais provável para o menos; os outros créditos livres da janela vêm em Outros, para ligar à mão.
 func (s *Servico) Obter(ctx context.Context, holeriteId int64) (Resposta, error) {
 	h, err := s.holerites.Obter(ctx, holeriteId)
 	if err != nil {
