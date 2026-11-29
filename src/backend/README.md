@@ -1,6 +1,6 @@
 # Back-end em Go
 
-O site do Finanças Local: serve o Angular e a `/api` num executável só (`financas-go`), como serviço do sistema ([ADR 0049](../../docs/adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md)). Como ele roda (partida, login, segredos, tarefas, erros, banco): [docs/ARQUITETURA.md, "Back-end"](../../docs/ARQUITETURA.md#back-end--srcbackend); os pacotes, agrupados em componentes: [Componentes do site](../../docs/arquitetura/componentes.md); o padrão de um assunto e as áreas: [`internal/README.md`](internal/README.md).
+O site do Finanças Local: serve o Angular e a `/api` num executável só (`financas-go`), como serviço do sistema ([ADR 0049](../../docs/adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md)). Como ele roda (partida, login, segredos, tarefas, erros, banco): [docs/ARQUITETURA.md, "Back-end"](../../docs/ARQUITETURA.md#back-end--srcbackend); os pacotes, agrupados em componentes: [Componentes do site](../../docs/arquitetura/componentes.md); o padrão de um assunto e as áreas: [`internal/README.md`](internal/README.md).
 
 `cmd/financas` é a entrada (as opções, `-h` lista; o subcomando `preparar-https` da instalação, em `https.go`); `cmd/versao`, o cálculo da versão (ADR 0070); `internal/`, um pacote por assunto; `testes/contrato`, a regressão do site ([README](testes/contrato/README.md)).
 

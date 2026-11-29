@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-#286 (ADR 0047): `npm run test:afetados`, antes do push. Roda o Jest inteiro (~8 s), o build e, no navegador, só os
+#286 (ADR 0051): `npm run test:afetados`, antes do push. Roda o Jest inteiro (~8 s), o build e, no navegador, só os
 testes das telas afetadas pelo que mudou desde a base, inclusive o que ainda não foi commitado. A CI roda tudo (#774).
 
 - Um arquivo de src/app afeta as telas (rotas de app.routes.ts) que o importam, direta ou indiretamente (grafo de

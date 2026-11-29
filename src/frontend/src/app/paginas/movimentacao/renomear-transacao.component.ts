@@ -12,7 +12,7 @@ import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.di
 type Escopo = 'so-esta' | 'outras';
 
 /**
- * "Renomear transação" (#123, ADR 0030). O nome do banco fica sempre à vista (Nielsen 6); "também nas outras" mostra
+ * "Renomear transação" (#123, ADR 0036). O nome do banco fica sempre à vista (Nielsen 6); "também nas outras" mostra
  * antes quantas transações vão mudar (Nielsen 5) e vira uma regra que vale para as próximas; o aviso tem "Desfazer" e
  * a janela tem "Voltar à descrição do banco" (Nielsen 3). Campos com rótulo, opções num grupo com legenda, prévia
  * anunciada (WCAG 4.1.2); Enter salva e Esc fecha (WCAG 2.1.1).

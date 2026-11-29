@@ -1,4 +1,4 @@
-// Pacote regrasdescricao (#123, ADR 0030): "quando a descrição do banco for ou
+// Pacote regrasdescricao (#123, ADR 0036): "quando a descrição do banco for ou
 // contiver X, mostrar Y". Vale só nas transações de nome automático (o do banco ou o dado por uma regra); nome escolhido
 // à mão fica. #241: a regra pode ter uma faixa de valor (sem o sinal). #250: as regras valem em cadeia, cada uma uma vez
 // só, até MaximoNaCadeia passos; RegraDescricaoId guarda a última, a que deu o nome final.

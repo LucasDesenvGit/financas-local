@@ -2,7 +2,7 @@ import { Conta, FaturaMes, TipoConta } from '../../core/modelos';
 
 /**
  * #322: os cartões cuja fatura em aberto aparece no Painel, em "Situação hoje". A escolha é feita em Contas e cartões
- * (interruptor em cada cartão) e fica neste navegador, como as outras preferências de exibição (ADR 0017). Sem
+ * (interruptor em cada cartão) e fica neste navegador, como as outras preferências de exibição (ADR 0059). Sem
  * armazenamento (modo privado, bloqueado), nenhum cartão aparece e a tela funciona como antes.
  */
 export const CHAVE_FATURAS_NO_PAINEL = 'financas.painel.faturasAbertas';

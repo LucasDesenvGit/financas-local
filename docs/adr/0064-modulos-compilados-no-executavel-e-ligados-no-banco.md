@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-13
-- **Relacionadas:** [0015](0015-parametros-do-sistema-no-banco-editaveis-pelo-site.md), [0017](0017-preferencias-de-exibicao-no-navegador.md), [0026](0026-manual-do-site-como-dados-no-front-end.md), [0032](0032-controles-padrao-interruptor-e-campo-de-valor.md), [0046](0046-menu-lateral-em-grupos-que-abrem-e-fecham.md), [0056](0056-arquitetura-do-codigo-go-camadas-por-assunto-e-ddd-estrategico.md), [0058](0058-pastas-do-front-end-por-grupo-do-menu-e-por-assunto.md)
+- **Relacionadas:** [0015](0015-parametros-do-sistema-no-banco-editaveis-pelo-site.md), [0059](0059-organizacao-e-estado-do-front-end.md), [0071](0071-manual-do-site.md), [0032](0032-componentes-padrao-de-ui.md), [0046](0046-menu-lateral-em-grupos-que-abrem-e-fecham.md), [0056](0056-arquitetura-do-codigo-go-camadas-por-assunto-e-ddd-estrategico.md)
 
 ## Contexto
 
@@ -16,7 +16,7 @@ O estilo é o **micro-kernel** (Richards e Ford, *Fundamentals of Software Archi
 
 - **Módulo carregado do disco** (pacote [`plugin`](https://pkg.go.dev/plugin) do Go): não funciona no Windows (só Linux, FreeBSD e macOS); exige o mesmo Go e as mesmas versões das dependências no núcleo e no plugin; e carregar código de uma pasta é a ameaça da #68 (outro processo do computador trocando o que o serviço executa). Rejeitada.
 - **Módulo como processo separado:** cada módulo seria um executável com a própria porta. Repete o custo que a #86 tirou (mais processos, segredo entre eles, repasse) e abre fronteiras novas no modelo de ameaças. Rejeitada.
-- **Liga/desliga só no front-end** (preferência no navegador, ADR 0017): o menu esconderia a tela, mas a API e as tarefas de fundo continuariam rodando e acessando a internet, e cada navegador teria a sua escolha. Rejeitada: o desligado tem de valer para o servidor.
+- **Liga/desliga só no front-end** (preferência no navegador, ADR 0059): o menu esconderia a tela, mas a API e as tarefas de fundo continuariam rodando e acessando a internet, e cada navegador teria a sua escolha. Rejeitada: o desligado tem de valer para o servidor.
 - **Módulo compilado no executável, registrado no núcleo e ligado ou desligado no banco** (escolhida).
 
 ## Decisão

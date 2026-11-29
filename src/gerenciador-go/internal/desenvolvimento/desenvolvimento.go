@@ -1,4 +1,4 @@
-// Package desenvolvimento é o "Atualizar para a última do develop" (ADR 0040), como o DesenvolvimentoPeloGit e o
+// Package desenvolvimento é o "Atualizar para a última do develop" (ADR 0070), como o DesenvolvimentoPeloGit e o
 // AtualizarPeloGitAsync do C#: só na instalação de desenvolvimento pelos scripts, com a pasta do projeto num clone
 // git na branch develop. O git roda como o usuário (atualizar-windows.ps1 -SoCodigo); só a reinstalação pede o UAC.
 package desenvolvimento

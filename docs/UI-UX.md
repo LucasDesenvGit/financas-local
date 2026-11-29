@@ -28,25 +28,25 @@ Ao propor, revisar ou implementar qualquer coisa de UI/UX (telas, navegação, g
 ## Padrões já adotados
 
 A partir das referências acima (seguir, salvo motivo registrado):
-- **Confirmação pelo modal do site, nunca pelo `confirm()` do navegador** (#631, [ADR 0057](adr/0057-confirmacao-pelo-modal-do-site-e-nao-pelo-confirm.md)): `await confirmacao.confirmar({ titulo, mensagem, confirmar: '<verbo>', perigo })`. A pergunta diz o objeto ("Excluir a meta “Viagem”?"), o botão diz o verbo e sai vermelho quando a ação apaga (Nielsen 5), e o foco começa no Cancelar (WAI-ARIA, "Alert and Message Dialogs").
+- **Confirmação pelo modal do site, nunca pelo `confirm()` do navegador** (#631, [ADR 0032](adr/0032-componentes-padrao-de-ui.md)): `await confirmacao.confirmar({ titulo, mensagem, confirmar: '<verbo>', perigo })`. A pergunta diz o objeto ("Excluir a meta “Viagem”?"), o botão diz o verbo e sai vermelho quando a ação apaga (Nielsen 5), e o foco começa no Cancelar (WAI-ARIA, "Alert and Message Dialogs").
 - **Detalhe por navegação, não modal**, quando já existe tela com o detalhe (ex.: total por categoria → `/transacoes` filtrada), levando o contexto completo (categoria + período + tipo) em query params.
 - **Filtro ativo sempre visível** (chips com ✕ e "Limpar filtros") em tela que pode abrir já filtrada.
 - **Escolher data ou mês sobe de nível pelo título** (#264, #342): todo quadro de escolher data ou mês tem o título como botão que sobe de nível (dia → mês → ano, em páginas de 12 anos), e Esc volta um nível antes de fechar. Vale para o calendário dos campos de data e para o seletor de mês; componente novo de data segue o mesmo e entra em `testes/jest/usabilidade/escolher-data-sobe-nivel.spec.ts` (Nielsen 4 e 7).
 - **Estado de tela navegável na URL**: botão voltar do navegador tem que funcionar; atualização de filtro usa `replaceUrl` para não poluir o histórico.
 - **Clique em linha ou bloco é atalho de mouse**: a mesma ação tem `<button>`/`<a>` no template (ex.: o nome da transação abre a edição), conferido em `testes/jest/regressao/clique-com-teclado.spec.ts` (WCAG 2.1.1).
 - **Gráfico se explica**: título + frase-resumo com a conclusão + linha "como ler" + legenda quando há mais de uma série; resumo respeita "ocultar valores".
-- **Gráfico de linha: a principal preenchida até a base, com pontos; a tracejada sem nada** ([ADR 0021](adr/0021-componentes-padrao-para-graficos-e-telas-densas.md), #292). O `<app-grafico>` faz isso sozinho (`linhasNoPadrao`, em `compartilhado/graficos/grafico-linhas.ts`): não use `fill: true`, que preenche até o zero e inverte a área com valor negativo. Para fugir do padrão, o conjunto declara `fill: false` ou `pointRadius`.
-- **Barras com linha: a linha por cima, com um ponto por mês** ([ADR 0021](adr/0021-componentes-padrao-para-graficos-e-telas-densas.md), #282). O `<app-grafico>` faz isso sozinho (`linhaPorCimaDasBarras`, em `compartilhado/graficos/grafico-misto.ts`): não repita `order`/`pointRadius` na tela. Linha de referência (média, meta) declara `pointRadius: 0`. O valor de cada ponto também vai na tabela do bloco.
+- **Gráfico de linha: a principal preenchida até a base, com pontos; a tracejada sem nada** ([ADR 0032](adr/0032-componentes-padrao-de-ui.md), #292). O `<app-grafico>` faz isso sozinho (`linhasNoPadrao`, em `compartilhado/graficos/grafico-linhas.ts`): não use `fill: true`, que preenche até o zero e inverte a área com valor negativo. Para fugir do padrão, o conjunto declara `fill: false` ou `pointRadius`.
+- **Barras com linha: a linha por cima, com um ponto por mês** ([ADR 0032](adr/0032-componentes-padrao-de-ui.md), #282). O `<app-grafico>` faz isso sozinho (`linhaPorCimaDasBarras`, em `compartilhado/graficos/grafico-misto.ts`): não repita `order`/`pointRadius` na tela. Linha de referência (média, meta) declara `pointRadius: 0`. O valor de cada ponto também vai na tabela do bloco.
 - **Termo técnico com definição no contexto** (ⓘ que abre por clique/teclado, vindo de um glossário único) — nunca só em `title=`, que não funciona em toque nem teclado.
 - **Tela densa mostra primeiro a resposta à pergunta principal dela**; análises de apoio vão para `<app-mais-analises>` (botão com `aria-expanded` que diz o que tem dentro, conteúdo em `<ng-template>` criado só ao abrir, escolha lembrada por tela). Nada é removido: tudo a no máximo um clique.
-- **Interruptor** (`label.interruptor` + `role="switch"` no checkbox nativo) para o que muda a tela na hora; caixa de marcar para o que depende de "Salvar" ([ADR 0032](adr/0032-controles-padrao-interruptor-e-campo-de-valor.md)).
+- **Interruptor** (`label.interruptor` + `role="switch"` no checkbox nativo) para o que muda a tela na hora; caixa de marcar para o que depende de "Salvar" ([ADR 0032](adr/0032-componentes-padrao-de-ui.md)).
 - **Menu lateral em grupos** que abrem e fecham, vários abertos ao mesmo tempo, todos abertos no começo; tela nova entra no grupo do assunto dela em `MENU` ([ADR 0046](adr/0046-menu-lateral-em-grupos-que-abrem-e-fecham.md)).
-- **Seleção em tabela:** a célula inteira é o alvo (`label.celula-marcar`), a linha marcada fica destacada (`tr.selecionada`), e o nome da caixa diz qual linha é ([ADR 0032](adr/0032-controles-padrao-interruptor-e-campo-de-valor.md)).
-- O porquê e o custo aceito de cada padrão acima estão nas ADRs [0017](adr/0017-preferencias-de-exibicao-no-navegador.md) a [0021](adr/0021-componentes-padrao-para-graficos-e-telas-densas.md).
+- **Seleção em tabela:** a célula inteira é o alvo (`label.celula-marcar`), a linha marcada fica destacada (`tr.selecionada`), e o nome da caixa diz qual linha é ([ADR 0032](adr/0032-componentes-padrao-de-ui.md)).
+- O porquê e o custo aceito de cada padrão acima estão nas ADRs [0059](adr/0059-organizacao-e-estado-do-front-end.md) a [0032](adr/0032-componentes-padrao-de-ui.md).
 
 ## Controles padrão: como usar (ADR 0032)
 
-O porquê de cada controle e o custo aceito estão na [ADR 0032](adr/0032-controles-padrao-interruptor-e-campo-de-valor.md); aqui fica como usar.
+O porquê de cada controle e o custo aceito estão na [ADR 0032](adr/0032-componentes-padrao-de-ui.md); aqui fica como usar.
 
 **Interruptor** (efeito imediato):
 - `<label class="interruptor"><input type="checkbox" role="switch" …> Rótulo</label>`. Formulário com "Salvar" usa `label.checkbox`.

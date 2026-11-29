@@ -20,7 +20,7 @@ import { LinhaPrevia, linhasDaPrevia, mesDoPdf, motivoDaRecusa, paraBase64, para
  * #211 (ADR 0065): Trabalho › Holerites. A lista dos meses (bruto, descontos, líquido) e o holerite escolhido: os
  * lançamentos do mês (horas extras, adicional noturno, bônus, descontos), o cálculo linha a linha e "Fechar o mês", que
  * congela os números (Nielsen 3: "Reabrir" desfaz, e fica nos acessos recentes). O holerite aberto fica na URL
- * (?holerite=), para o voltar do navegador funcionar (ADR 0018). Estimativa, não holerite; não é receita.
+ * (?holerite=), para o voltar do navegador funcionar (ADR 0059). Estimativa, não holerite; não é receita.
  * #228 (ADR 0068): "Ler holerite em PDF" (um ou vários) mostra a prévia de cada um, e só grava com "Confirmar", com
  * "Desfazer" no aviso (Nielsen 3). O lido do PDF fica marcado na lista e no holerite (Nielsen 1).
  * #777 (ADR 0059): a tela guarda o estado e fala com a API; a lista, a senha do PDF e o holerite aberto são componentes

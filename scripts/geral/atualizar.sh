@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# FinancasLocal - atualizar a instalacao de DESENVOLVIMENTO pelo git (#154, ADR 0040)
+# FinancasLocal - atualizar a instalacao de DESENVOLVIMENTO pelo git (#154, ADR 0070)
 #
 # So para quem desenvolve: a pasta do projeto e um clone git na branch develop.
 # Traz o develop do GitHub (so avanca, nunca descarta nada) e roda o instalar.sh.

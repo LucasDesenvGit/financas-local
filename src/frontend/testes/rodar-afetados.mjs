@@ -1,5 +1,5 @@
 // #286: `npm run test:afetados`. Roda o Jest inteiro e, no navegador, só as telas afetadas pelo que mudou desde o
-// develop, inclusive o que ainda não foi commitado (scripts/dev/testes-afetados.py, ADR 0047; a CI roda tudo, #774).
+// develop, inclusive o que ainda não foi commitado (scripts/dev/testes-afetados.py, ADR 0051; a CI roda tudo, #774).
 // Argumentos a mais vão para o script (ex.: npm run test:afetados -- --base origin/main).
 // Acha o Python nos dois sistemas: no Windows, "python" (o "python3" pode ser só o atalho da Microsoft Store).
 import { spawnSync } from 'node:child_process';

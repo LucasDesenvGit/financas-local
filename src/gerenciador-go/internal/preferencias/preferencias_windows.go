@@ -79,7 +79,7 @@ func DefinirProcurarAoAbrir(ligado bool) error {
 	return k.SetDWordValue("ProcurarAoAbrir", valor)
 }
 
-// ReceberDesenvolvimento: "Procurar versão nova" olha o pré-lançamento "desenvolvimento" (ADR 0040). Sem a escolha
+// ReceberDesenvolvimento: "Procurar versão nova" olha o pré-lançamento "desenvolvimento" (ADR 0070). Sem a escolha
 // gravada, vale o tipo da versão instalada (padrao), como era antes do interruptor.
 func ReceberDesenvolvimento(padrao bool) bool {
 	k, err := registry.OpenKey(registry.CURRENT_USER, chave, registry.QUERY_VALUE)

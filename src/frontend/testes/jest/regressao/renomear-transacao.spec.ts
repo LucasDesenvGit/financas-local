@@ -6,7 +6,7 @@ import { abrirTransacoes, paginaVazia } from '../apoio/transacoes';
 import { transacao } from '../apoio/transacoes-edicao';
 
 /**
- * Regressão de "Renomear" (#123, ADR 0030): o que vai para a API em cada escolha, o "Desfazer" e o nome do banco
+ * Regressão de "Renomear" (#123, ADR 0036): o que vai para a API em cada escolha, o "Desfazer" e o nome do banco
  * embaixo na lista.
  */
 describe('Regressão: renomear transação', () => {

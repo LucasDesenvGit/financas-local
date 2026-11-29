@@ -3,7 +3,7 @@ import { expect, test } from './base';
 
 /**
  * #688: o aviso "Sincronizado: X nova(s), Y atualizada(s)." da barra de cima ganha "Ver em Transações", que abre só
- * esses lançamentos, com o chip da origem (ADR 0018). Vale também com Transações já aberta: a tela relê a URL, inclusive
+ * esses lançamentos, com o chip da origem (ADR 0059). Vale também com Transações já aberta: a tela relê a URL, inclusive
  * no voltar do navegador.
  */
 const hoje = new Date();

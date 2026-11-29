@@ -4,7 +4,7 @@ import { abrirTransacoes, paginaVazia } from '../apoio/transacoes';
 import { transacao } from '../apoio/transacoes-edicao';
 
 /**
- * Usabilidade do tipo de lançamento em Transações (#111, ADR 0025). Nielsen 2: "Pix enviado", "Compra no cartão",
+ * Usabilidade do tipo de lançamento em Transações (#111, ADR 0036). Nielsen 2: "Pix enviado", "Compra no cartão",
  * na linguagem de quem usa; Nielsen 6: reconhecer na própria linha, sem abrir a transação; WCAG 1.4.1 e 1.1.1: o
  * ícone é decorativo e o texto sempre aparece; Nielsen 10: o termo tem ⓘ do glossário.
  */

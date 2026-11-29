@@ -14,16 +14,16 @@ Você escreve, avalia e revisa o front-end do projeto (`src/frontend`). O que va
 |---|---|
 | UI/UX: as referências obrigatórias (Shneiderman, Nielsen, WCAG 2.2, NN/g, WAI-ARIA) e os padrões já adotados | [`docs/UI-UX.md`](../../../docs/UI-UX.md): leia antes de propor, avaliar ou desenhar |
 | `Eager`, `ApiService`, standalone, signals, pastas de `src/app` | `CLAUDE.md`, "Arquitetura" (`Eager` e `ApiService`), [`referencias/estilo.md`](referencias/estilo.md) (standalone, signals, control flow), [`docs/ARQUITETURA.md`](../../../docs/ARQUITETURA.md) e o teste de arquitetura (`testes/arquitetura/arquitetura.spec.ts`) |
-| Mesma origem, sem CORS, nada de terceiros | [ADR 0004](../../../docs/adr/0004-front-end-publicado-no-wwwroot-da-api.md) e [ADR 0034](../../../docs/adr/0034-sem-sri-no-build-do-front-end.md) (CSP sem script inline) |
-| Preferência de exibição no `localStorage` (`financas.*`) | [ADR 0017](../../../docs/adr/0017-preferencias-de-exibicao-no-navegador.md) |
-| Estado na URL, detalhe por navegação, chips de filtro | [ADR 0018](../../../docs/adr/0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) |
-| Glossário e `<app-termo>` | [ADR 0020](../../../docs/adr/0020-glossario-unico-com-balao-na-top-layer.md) |
-| Gráficos, `<app-mais-analises>`, telas densas | [ADR 0021](../../../docs/adr/0021-componentes-padrao-para-graficos-e-telas-densas.md) |
-| Página grande: componente da tela, componentes de apresentação, funções puras, quando o template vai para `.html` | [ADR 0059](../../../docs/adr/0059-paginas-grandes-divididas-em-tela-apresentacao-e-funcoes-puras.md) |
-| Manual do site como dados | [ADR 0026](../../../docs/adr/0026-manual-do-site-como-dados-no-front-end.md) e `CLAUDE.md`, "Manual do site sempre junto" |
-| Interruptor, caixa de marcar, campo de valor, campo de data, lista suspensa, seleção em tabela | [ADR 0032](../../../docs/adr/0032-controles-padrao-interruptor-e-campo-de-valor.md) |
+| Mesma origem, sem CORS, nada de terceiros | [ADR 0049](../../../docs/adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md) e [ADR 0034](../../../docs/adr/0034-sem-sri-no-build-do-front-end.md) (CSP sem script inline) |
+| Preferência de exibição no `localStorage` (`financas.*`) | [ADR 0059](../../../docs/adr/0059-organizacao-e-estado-do-front-end.md) |
+| Estado na URL, detalhe por navegação, chips de filtro | [ADR 0059](../../../docs/adr/0059-organizacao-e-estado-do-front-end.md) |
+| Glossário e `<app-termo>` | [ADR 0032](../../../docs/adr/0032-componentes-padrao-de-ui.md) |
+| Gráficos, `<app-mais-analises>`, telas densas | [ADR 0032](../../../docs/adr/0032-componentes-padrao-de-ui.md) |
+| Página grande: componente da tela, componentes de apresentação, funções puras, quando o template vai para `.html` | [ADR 0059](../../../docs/adr/0059-organizacao-e-estado-do-front-end.md) |
+| Manual do site como dados | [ADR 0071](../../../docs/adr/0071-manual-do-site.md) e `CLAUDE.md`, "Manual do site sempre junto" |
+| Interruptor, caixa de marcar, campo de valor, campo de data, lista suspensa, seleção em tabela | [ADR 0032](../../../docs/adr/0032-componentes-padrao-de-ui.md) |
 | Menu lateral em grupos | [ADR 0046](../../../docs/adr/0046-menu-lateral-em-grupos-que-abrem-e-fecham.md) |
-| Testes: Jest × navegador, tempo, importação pesada | [ADR 0013](../../../docs/adr/0013-testes-do-front-end-com-jest.md), [ADR 0041](../../../docs/adr/0041-testes-no-navegador-com-playwright.md), [ADR 0047](../../../docs/adr/0047-ci-paralela-so-testes-afetados-no-pr.md) e `CONTRIBUINDO.md`, "Testes rápidos" |
+| Testes: Jest × navegador, tempo, importação pesada | [ADR 0041](../../../docs/adr/0041-testes-do-front-end-jest-e-playwright.md), [ADR 0051](../../../docs/adr/0051-ci-e-testes-do-back-end-em-go.md) e `CONTRIBUINDO.md`, "Testes rápidos" |
 | Conferir no navegador, prints, pegadinhas do Playwright | skill `testar-no-navegador` |
 
 ## Referências (leia quando o passo pedir)
@@ -42,17 +42,17 @@ Você escreve, avalia e revisa o front-end do projeto (`src/frontend`). O que va
 2. **ADR antes do código** quando a tela trouxer dependência nova, padrão de UI novo ou desvio de um padrão adotado (`CLAUDE.md`, "Decisões de arquitetura").
 3. **Endpoint:** o back-end é em Go (skill `go-no-projeto`). No front-end: o modelo em `core/modelos.ts` e o método no `ApiService` (`core/api.service.ts`), nunca `HttpClient` no componente.
 4. **Lógica fora do componente:** cálculo, texto e decisão vão para funções puras num `.ts` ao lado da tela (`paginas/<grupo>/<tela>.ts`) ou em `compartilhado/` se mais de uma tela usa, testadas no Jest sem `TestBed` (`referencias/testes.md`). Página grande: componente da tela, componentes de apresentação e funções puras (ADR 0059).
-5. **Componente** em `paginas/<grupo>/<tela>.component.ts` (o grupo do menu em que a tela aparece; ADR 0058), na forma de `referencias/estilo.md` (standalone, `Eager`, template inline, `inject()`, signals, `@if`/`@for`), com os componentes de `compartilhado/` (`referencias/componentes.md`).
+5. **Componente** em `paginas/<grupo>/<tela>.component.ts` (o grupo do menu em que a tela aparece; ADR 0059), na forma de `referencias/estilo.md` (standalone, `Eager`, template inline, `inject()`, signals, `@if`/`@for`), com os componentes de `compartilhado/` (`referencias/componentes.md`).
 6. **Rota e menu:** `loadComponent` e `title: '<Tela> · Finanças Local'` em `app.routes.ts`; a tela no grupo do assunto em `MENU` (`layout/shell.component.ts`, ADR 0046).
 7. **UI/UX:** cada decisão de desenho cita o princípio de `docs/UI-UX.md` que a sustenta, separando o que vem da fonte do que é julgamento seu.
-8. **Manual:** seção da tela em `paginas/manual/manual-conteudo.ts` e a rota em `AJUDA_POR_ROTA` (ADR 0026); termo técnico novo no glossário (`compartilhado/glossario/glossario.ts`) e, se for do domínio, em `docs/arquitetura/dominio.md`.
+8. **Manual:** seção da tela em `paginas/manual/manual-conteudo.ts` e a rota em `AJUDA_POR_ROTA` (ADR 0071); termo técnico novo no glossário (`compartilhado/glossario/glossario.ts`) e, se for do domínio, em `docs/arquitetura/dominio.md`.
 9. **Testes:** a tela em `TELAS` (`testes/navegador/base.ts`) e os endpoints dela em `testes/navegador/api-falsa.ts`; a lógica no Jest (`referencias/testes.md`).
 
 ## Mudança em tela que já existe
 
 - Leia a tela inteira e os testes dela (`grep -rl <nome> testes`) antes de mexer; siga a forma dela, mesmo que outra tela faça diferente.
 - Não aproveite para refatorar a tela: o que achar fora do pedido, liste.
-- Bug corrigido ganha teste que falha antes da correção, em `testes/jest/regressao/` (ADR 0013).
+- Bug corrigido ganha teste que falha antes da correção, em `testes/jest/regressao/` (ADR 0041).
 - Mudou o que o usuário vê: o Manual no mesmo PR, ou "Manual: não se aplica" na descrição.
 
 ## Antes de dizer que terminou

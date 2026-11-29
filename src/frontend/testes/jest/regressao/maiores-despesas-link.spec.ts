@@ -12,7 +12,7 @@ import { transacao } from '../apoio/transacoes-edicao';
 
 /**
  * Regressão da #141: em Relatórios, cada uma das "Maiores despesas" leva a Transações no dia e na conta dela, com
- * ?transacao=id para a tela destacar a linha, rolar até ela e pôr o foco nela (detalhe por navegação, ADR 0018).
+ * ?transacao=id para a tela destacar a linha, rolar até ela e pôr o foco nela (detalhe por navegação, ADR 0059).
  */
 describe('Regressão: Maiores despesas levam à transação em Transações', () => {
   beforeEach(() => {

@@ -79,13 +79,13 @@ type Tela struct {
 	PastaDados        string
 	Endereco          string
 	Escuro            bool
-	// ReceberDesenvolvimento: "Procurar versão nova" olha o pré-lançamento "desenvolvimento" (ADR 0040).
+	// ReceberDesenvolvimento: "Procurar versão nova" olha o pré-lançamento "desenvolvimento" (ADR 0070).
 	ReceberDesenvolvimento bool
 	Procura                Procura
-	// Develop é o "Atualizar para a última do develop" da instalação de desenvolvimento (ADR 0040).
+	// Develop é o "Atualizar para a última do develop" da instalação de desenvolvimento (ADR 0070).
 	Develop Develop
 
-	// Linux: a janela no Linux (ADR 0033), com o que muda lá: ícones em SVG (a fonte de ícones é do Windows), "Iniciar
+	// Linux: a janela no Linux (ADR 0052), com o que muda lá: ícones em SVG (a fonte de ícones é do Windows), "Iniciar
 	// com o sistema", o registro do serviço e o "sem login"; nada de .msi.
 	Linux bool
 	// Comando é o comando para atualizar pelos scripts no Linux, para copiar ("" sem a pasta do projeto).

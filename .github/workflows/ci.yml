@@ -14,7 +14,7 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# #255 (ADR 0047): o antigo job "build" virou quatro, em paralelo (o tempo do PR é o do mais lento, não a soma):
+# #255 (ADR 0051): o antigo job "build" virou quatro, em paralelo (o tempo do PR é o do mais lento, não a soma):
 # "o que mudou" decide; "API e banco", "front-end: Jest" e "front-end: navegador" (em 2 partes) rodam juntos. O
 # front-end roda inteiro quando muda (#774). #231 (ADR 0049): o job "Go" roda junto, só quando o PR mexe no que o Go
 # lê. Caches: node_modules, build do Angular, Jest e o Chromium do Playwright. #86: sem o .NET; o contrato e o teste de
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # #774 (ADR 0047): Jest e navegador rodam inteiros quando o front-end muda; escolher os afetados não poupava
+      # #774 (ADR 0051): Jest e navegador rodam inteiros quando o front-end muda; escolher os afetados não poupava
       # tempo. A CSP que os testes no navegador aplicam vem do intermediarios.go (ADR 0041).
       - name: Front-end afetado
         id: frontend
@@ -136,7 +136,7 @@ jobs:
 
       # #309: liga o site de verdade (banco temporário, HTTPS com certificado descartável) e espera /api/auth/estado:
       # pega o que só aparece ao iniciar. #86: é o Go, montado como a publicação o monta, com a linha do serviço. O que
-      # é só do Windows continua com o teste do .msi (ADR 0047).
+      # é só do Windows continua com o teste do .msi (ADR 0051).
       - name: Ligar o site (teste de inicialização)
         run: bash scripts/ci/ligar-api.sh
 

@@ -40,7 +40,7 @@ export class MetasCartaoComponent {
   readonly limiteMes = input<number | undefined>(undefined);
   /** O mês do plano, para saber se o prazo da meta já passou. */
   readonly mesDoPlano = input<MesRef | null>(null);
-  /** A sanfona da meta está aberta (lembrada neste navegador, ADR 0017). */
+  /** A sanfona da meta está aberta (lembrada neste navegador, ADR 0059). */
   readonly aberta = input(true);
   /** Posição na ordem de prioridade (1 = primeira); 0 = fora da ordem (concluída). */
   readonly posicao = input(0);

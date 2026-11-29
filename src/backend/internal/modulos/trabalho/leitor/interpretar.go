@@ -74,7 +74,7 @@ func LerDinheiro(s string) (tipos.Decimal, bool) {
 	return tipos.DeDecimal(d), true
 }
 
-// normal é o texto como as regras comparam: maiúsculas, sem acento, só letras e números (ADR 0030).
+// normal é o texto como as regras comparam: maiúsculas, sem acento, só letras e números (ADR 0036).
 func normal(s string) string { return texto.ParaPalavras(s) }
 
 // comeca diz se o texto normalizado começa por algum dos rótulos.

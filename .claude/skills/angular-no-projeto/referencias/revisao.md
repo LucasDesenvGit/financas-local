@@ -17,7 +17,7 @@ Abra a tela pelos prints (skill `testar-no-navegador`, seção 2: claro e escuro
 5. **Alvo e contraste** (WCAG 2.5.8, 1.4.3 e 1.4.11), inclusive cor fixa fora do tema, que o teste do tema não pega.
 6. **Dica e balão:** nada só em `title=` (WCAG 1.4.13).
 7. **Termos:** jargão com `<app-termo>` ou trocado por palavra de quem usa (Nielsen 2).
-8. **Estado:** carregando, vazio e erro têm texto (Nielsen 1); filtro ativo em chips; voltar do navegador funciona (ADR 0018).
+8. **Estado:** carregando, vazio e erro têm texto (Nielsen 1); filtro ativo em chips; voltar do navegador funciona (ADR 0059).
 9. **Consistência:** o controle de `referencias/componentes.md`, interruptor só para efeito imediato, a mesma cor para receita e despesa (Nielsen 4).
 10. **Celular:** a skill `revisar-no-celular`.
 
@@ -34,8 +34,8 @@ Separe o que viu no print do que leu no código, e diga o que não deu para ver 
 - [ ] Cálculo fora do componente, em função pura testável; o template sem lógica que mereça teste.
 - [ ] Usou o componente de `compartilhado/` que já existe, em vez de refazer (`referencias/componentes.md`).
 - [ ] `MoedaPipe` e não o `CurrencyPipe` do Angular; nada de `NgClass`/`NgStyle`, `*ngIf`, `@Input` novo.
-- [ ] Preferência de exibição no `localStorage` com chave `financas.*` e `try`/`catch` (ADR 0017); dado que o usuário salva vai para a API.
-- [ ] Nada carregado de fora (fonte, script, imagem): a CSP barra e a ADR 0004 proíbe.
+- [ ] Preferência de exibição no `localStorage` com chave `financas.*` e `try`/`catch` (ADR 0059); dado que o usuário salva vai para a API.
+- [ ] Nada carregado de fora (fonte, script, imagem): a CSP barra e a ADR 0049 proíbe.
 
 **Testes**
 - [ ] Bug corrigido com teste em `testes/jest/regressao/` que falhava antes.

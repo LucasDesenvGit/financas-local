@@ -12,6 +12,6 @@ As telas do site, em Angular 22. O build de produção vai para o `wwwroot`, ao 
 
 **Rodar:** `npm start` (http://localhost:4200, com proxy para a API), `npm run build`, `npm run test:tipos && npm test`, e `NAVEGADOR=chromium npm run test:afetados` antes do push. As regras dos testes estão no [CONTRIBUINDO.md](../../CONTRIBUINDO.md#testes-rápidos-padrões-de-ci).
 
-**Tela nova ou mudança:** comece pela skill `angular-no-projeto` (`.claude/skills/`) e pela [ADR 0059](../../docs/adr/0059-paginas-grandes-divididas-em-tela-apresentacao-e-funcoes-puras.md) (tela, componentes de apresentação e funções puras). Mudou o que o usuário vê? O Manual (`paginas/manual/manual-conteudo.ts`) muda no mesmo PR.
+**Tela nova ou mudança:** comece pela skill `angular-no-projeto` (`.claude/skills/`) e pela [ADR 0059](../../docs/adr/0059-organizacao-e-estado-do-front-end.md) (tela, componentes de apresentação e funções puras). Mudou o que o usuário vê? O Manual (`paginas/manual/manual-conteudo.ts`) muda no mesmo PR.
 
 **Não mexer:** `dist/` e `node_modules/` são gerados. Componente novo leva `changeDetection: ChangeDetectionStrategy.Eager`, e nenhum componente usa o `HttpClient` direto.

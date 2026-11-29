@@ -411,7 +411,7 @@ func montar(e emprego.Emprego, c Confirmacao) (holerite.Calculo, error) {
 	return calc, nil
 }
 
-// chave é como a rubrica é lembrada: o código e a descrição normalizada (ADR 0030).
+// chave é como a rubrica é lembrada: o código e a descrição normalizada (ADR 0036).
 func chave(codigo, descricao string) string {
 	return strings.TrimSpace(codigo) + "|" + texto.ParaPalavras(descricao)
 }

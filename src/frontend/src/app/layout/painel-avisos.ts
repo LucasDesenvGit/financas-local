@@ -2,7 +2,7 @@ import { Orcamento } from '../core/modelos';
 
 /**
  * #206: quando os avisos do Painel ficam ocultos e quando voltam. Tudo neste navegador (localStorage), como as outras
- * preferências de exibição (ADR 0017): ocultar é "já vi", não muda dado nenhum.
+ * preferências de exibição (ADR 0059): ocultar é "já vi", não muda dado nenhum.
  */
 
 /** Quantos orçamentos estourados aparecem antes do "Ver todos" (os piores; Progressive Disclosure). */
@@ -57,7 +57,7 @@ export function mostrarOrcamentos(salvo: OrcamentosOcultos, periodo: string): Or
 /**
  * Os outros avisos (conta vencida, erro de sincronização…) nunca somem: ocultos, viram uma linha com a quantidade.
  * Voltam abertos quando aparece um aviso que não estava lá ao ocultar. `ocultos` guarda a impressão de cada aviso,
- * não o texto: o texto traz nomes de contas e contratos, e o localStorage não guarda dado financeiro (ADR 0017).
+ * não o texto: o texto traz nomes de contas e contratos, e o localStorage não guarda dado financeiro (ADR 0059).
  */
 export function avisosContinuamOcultos(ocultos: string[], alertas: string[]): boolean {
   return alertas.length > 0 && alertas.every((a) => ocultos.includes(impressaoAviso(a)));

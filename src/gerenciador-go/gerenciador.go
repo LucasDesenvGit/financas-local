@@ -35,7 +35,7 @@ const (
 	largura = 480
 	// intervalo entre as consultas da situação, o Intervalo do FormPrincipal.cs.
 	intervalo = 5 * time.Second
-	// releases é a página da versão mais recente ("Baixar o instalador .msi", instalação pelos scripts; ADR 0028).
+	// releases é a página da versão mais recente ("Baixar o instalador .msi", instalação pelos scripts; ADR 0052).
 	releases = "https://github.com/LucasDesenvGit/financas-local/releases/latest"
 )
 

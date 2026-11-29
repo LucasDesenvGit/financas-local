@@ -74,7 +74,7 @@ export const COLUNAS_ORDENAVEIS: readonly { chave: OrdemTransacoes; rotulo: stri
   { chave: 'valor', rotulo: 'Valor' }
 ];
 
-/** Tamanhos de página oferecidos; o escolhido fica no navegador (`financas.tamanhoPagina`, ADR 0017). */
+/** Tamanhos de página oferecidos; o escolhido fica no navegador (`financas.tamanhoPagina`, ADR 0059). */
 export const TAMANHOS_PAGINA = [25, 50, 100, 200];
 export const TAMANHO_PAGINA_PADRAO = 50;
 
@@ -215,7 +215,7 @@ export function lerFiltroDaUrl(params: ParametrosUrl, base: FiltroTransacoes, ca
 }
 
 /**
- * #688 (ADR 0018): a navegação que terminou mudou a URL por fora da tela aberta, e a tela relê o filtro dela. Não é a
+ * #688 (ADR 0059): a navegação que terminou mudou a URL por fora da tela aberta, e a tela relê o filtro dela. Não é a
  * navegação que abriu a tela (o ngOnInit já leu) nem a URL que a própria tela gravou por último.
  */
 export function urlVeioDeFora(navegacao: number, url: string, abriuATela: number | undefined, gravadaPelaTela: string | null): boolean {

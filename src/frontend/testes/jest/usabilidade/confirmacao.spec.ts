@@ -3,7 +3,7 @@ import { ConfirmacaoComponent } from '../../../src/app/compartilhado/ui/confirma
 import { ConfirmacaoService } from '../../../src/app/compartilhado/ui/confirmacao.service';
 
 /**
- * #631 (ADR 0057): a confirmação do site, no lugar do `confirm()` do navegador.
+ * #631 (ADR 0032): a confirmação do site, no lugar do `confirm()` do navegador.
  * - WAI-ARIA, "Alert and Message Dialogs": `role="alertdialog"`, a pergunta em `aria-describedby` e o foco no Cancelar;
  * - Nielsen 5: o botão diz o verbo da ação e sai vermelho quando apaga; Nielsen 3: Cancelar, Esc e "×" não fazem nada.
  */

@@ -134,7 +134,7 @@ const colunasDoDto = `t."Id", t."ContaId", co."Nome", t."PluggyTransactionId" IS
 	t."ParcelaNumero", t."ParcelaTotal", t."IgnorarRelatorios", t."Observacao", t."Emergencia", t."MeioPagamento",
 	t."MesmaTitularidade", t."TransferenciaGrupo" IS NOT NULL, co."Tipo", t."RegraDescricaoId", t."ReservaNome"`
 
-// lerDtos lê as transações da consulta com as colunas do DTO, e calcula o tipo de lançamento (ADR 0025) de cada uma.
+// lerDtos lê as transações da consulta com as colunas do DTO, e calcula o tipo de lançamento (ADR 0036) de cada uma.
 func lerDtos(ctx context.Context, q banco.DBTX, resto string, argumentos ...any) ([]TransacaoDto, error) {
 	linhas, err := q.QueryContext(ctx, `SELECT `+colunasDoDto+` `+de+` `+resto, argumentos...)
 	if err != nil {

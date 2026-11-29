@@ -77,7 +77,7 @@ func Montar(d Dependencias) Montado {
 		CaminhoBanco: d.Config.BancoCaminho, PastaChaves: d.Config.PastaChaves, Padroes: parametros.PadroesDoAppsettings(d.Config),
 	})
 	parametros.Registrar(mux, par)                                            // #76
-	cambio.Registrar(mux, d.DB, d.Log, d.Relogio)                             // #81: câmbio pela PTAX (ADR 0007)
+	cambio.Registrar(mux, d.DB, d.Log, d.Relogio)                             // #81: câmbio pela PTAX (ADR 0073)
 	cripto.Registrar(mux, d.DB, d.Log, d.Relogio)                             // #81: criptomoedas pela Binance (ADR 0073)
 	categorias.Registrar(mux, categorias.NovoServico(d.DB, d.Relogio, d.Log)) // #77: categorias, regras e regras de descrição
 	contas.Registrar(mux, contas.NovoServico(d.DB, d.Relogio, d.Log))         // #77: contas e faturas do cartão
@@ -87,7 +87,7 @@ func Montar(d Dependencias) Montado {
 	orcamentos.Registrar(mux, orcamentos.NovoServico(d.DB, par, d.Relogio, d.Log)) // #79: orçamentos e a sugestão (#39)
 	cambioDaCarteira := cambio.NovoServico(d.DB, cambio.ClientePadrao(), d.Relogio, d.Log)
 	reservasDaCarteira := reservas.NovoServico(d.DB, cambioDaCarteira, d.Relogio, d.Log)
-	reservas.Registrar(mux, reservasDaCarteira)                                              // #82: as reservas (ADRs 0010, 0037 e 0038)
+	reservas.Registrar(mux, reservasDaCarteira)                                              // #82: as reservas (ADR 0037)
 	metas.Registrar(mux, metas.NovoServico(d.DB, reservasDaCarteira, par, d.Relogio, d.Log)) // #79: metas e o plano do caixa
 	// O cofre dos segredos (o Client Secret da Pluggy) abre a chave no primeiro uso.
 	cofre := segredos.NovoTardio(d.Config.PastaChaves)

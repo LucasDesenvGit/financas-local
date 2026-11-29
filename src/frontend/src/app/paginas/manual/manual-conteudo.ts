@@ -1,7 +1,7 @@
 import { ChaveGlossario } from '../../compartilhado/glossario/glossario';
 
 /**
- * Manual do site (#113, ADR 0026). Conteúdo em dados, num lugar só: a página de Manual desenha, a busca procura e
+ * Manual do site (#113, ADR 0071). Conteúdo em dados, num lugar só: a página de Manual desenha, a busca procura e
  * os testes conferem que todo link "Abrir a tela" aponta para uma rota que existe e que toda tela do menu tem seção.
  * Mudou o jeito de usar uma tela? Atualize a seção aqui (checklist do PR em CONTRIBUINDO.md).
  *

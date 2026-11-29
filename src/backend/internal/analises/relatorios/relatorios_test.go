@@ -135,7 +135,7 @@ func TestNenhumaContaDeDinheiroNoSQL(t *testing.T) {
 	}
 }
 
-// Regra: Relevantes (ADR 0031 e 0036): as transações entre as duas datas (as duas valem), sem transferências (Tipo 3) e
+// Regra: Relevantes (ADR 0036): as transações entre as duas datas (as duas valem), sem transferências (Tipo 3) e
 // sem as marcadas para ignorar nos relatórios. Pendente entra. Numa lista que nunca é null.
 func TestRelevantes(t *testing.T) {
 	t.Parallel()

@@ -1,14 +1,14 @@
 // Pacote partida são as rotinas que acertam dados toda vez que a API sobe (logo depois do
 // EsquemaBanco.Aplicar): sete, sempre nesta ordem, que importa (#444).
 //
-//  1. regras padrão novas, uma vez por banco, com marca em Configuracao (ADR 0038, #172);
+//  1. regras padrão novas, uma vez por banco, com marca em Configuracao (ADR 0037, #172);
 //  2. entrada no cartão é estorno ou pagamento de fatura, nunca receita (ADR 0036, #166);
 //  3. compra parcelada devolvida inteira sai dos relatórios (ADR 0036, #257): precisa da 2, que é quem transforma em
 //     estorno (despesa positiva) a entrada que o banco mandou como receita;
-//  4. transferência só fica fora dos relatórios entre contas suas (ADR 0031);
+//  4. transferência só fica fora dos relatórios entre contas suas (ADR 0036);
 //  5. cobrança automática que chegou dá baixa na conta a pagar (#158);
 //  6. troco "sem dúvida" das compras de renda variável vai para a categoria da compra (ADR 0044, #173);
-//  7. o token da brapi que ficou guardado é apagado: a fonte saiu (ADR 0072, #763).
+//  7. o token da brapi que ficou guardado é apagado: a fonte saiu (ADR 0073, #763).
 //
 // A regra de cada uma mora no pacote do assunto dela (categorizacao, transferencias, cobrancas, carteira), numa função
 // só: a sincronização (#83) chama as mesmas depois de cada rodada. Aqui só ficam a ordem, a transação de cada rotina e o

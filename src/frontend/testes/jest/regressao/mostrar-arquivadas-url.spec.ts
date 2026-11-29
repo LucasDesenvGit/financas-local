@@ -2,7 +2,7 @@ import { abrirContas } from '../apoio/contas';
 
 /**
  * Regressão #130: "Mostrar arquivadas" guarda o estado na URL (?arquivadas=1, com replaceUrl), como os filtros
- * (ADR 0018): recarregar, voltar ou abrir um link salvo mostra a tela do mesmo jeito.
+ * (ADR 0059): recarregar, voltar ou abrir um link salvo mostra a tela do mesmo jeito.
  */
 describe('Regressão: "Mostrar arquivadas" na URL', () => {
   const campo = (raiz: HTMLElement) => raiz.querySelector<HTMLInputElement>('label.interruptor input')!;

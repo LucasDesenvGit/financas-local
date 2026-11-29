@@ -171,10 +171,10 @@ var dependencias = []struct {
 		"internal/patrimonio/emprestimos", "internal/patrimonio/investimentos", "internal/openfinance/pluggy", "internal/ajustes/regrasdescricao", "internal/movimentacao/transacoes", "internal/movimentacao/transferencias"},
 		"a sincronização grava em cada assunto e chama, no fim, as mesmas rotinas da partida (#83)"},
 	{"internal/movimentacao/sugestoes", nil, "sugestões de categoria pelo histórico"},
-	{"internal/movimentacao/tipolancamento", nil, "tipo de cada lançamento (ADR 0025)"},
+	{"internal/movimentacao/tipolancamento", nil, "tipo de cada lançamento (ADR 0036)"},
 	{"internal/movimentacao/transacoes", nil, "o modelo da transação"},
 	{"internal/movimentacao/transferencias", []string{"internal/ajustes/categorizacao", "internal/patrimonio/reservas", "internal/movimentacao/tipolancamento",
-		"internal/movimentacao/transacoes"}, "transferência entre contas e movimento de reserva (ADR 0031)"},
+		"internal/movimentacao/transacoes"}, "transferência entre contas e movimento de reserva (ADR 0036)"},
 }
 
 /* ------------------------------------------------------------ as regras */

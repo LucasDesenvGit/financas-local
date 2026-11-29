@@ -29,7 +29,7 @@ Todos os grupos ficam no banco (`dados/sql/FinancasLocal.db`) e também em **tod
 
 | | |
 |---|---|
-| **O que é** | `Configuracao`: o Client ID da Pluggy, em texto, e o Client Secret da Pluggy, criptografado com as chaves de `dados/chaves`. O token da brapi saiu na #763 (ADR 0072): a linha antiga é apagada pela rotina de partida (`internal/partida`) |
+| **O que é** | `Configuracao`: o Client ID da Pluggy, em texto, e o Client Secret da Pluggy, criptografado com as chaves de `dados/chaves`. O token da brapi saiu na #763 (ADR 0073): a linha antiga é apagada pela rotina de partida (`internal/partida`) |
 | **De onde vem** | De você, em **Configurações › Open Finance** |
 | **Sai do computador?** | Sim: as credenciais da Pluggy vão para `api.pluggy.ai`, por HTTPS |
 | **Por quanto tempo** | Até você trocar ou remover |
@@ -39,7 +39,7 @@ Todos os grupos ficam no banco (`dados/sql/FinancasLocal.db`) e também em **tod
 
 | | |
 |---|---|
-| **O que é** | `Configuracao` (`Transferencias.MeuNome`): "Seu nome como aparece nos Pix", em texto. Serve para reconhecer, nos bancos que não informam o titular, o Pix ou a TED para outra conta sua ([ADR 0031](adr/0031-transferencia-fora-dos-relatorios-so-entre-contas-suas.md)) |
+| **O que é** | `Configuracao` (`Transferencias.MeuNome`): "Seu nome como aparece nos Pix", em texto. Serve para reconhecer, nos bancos que não informam o titular, o Pix ou a TED para outra conta sua ([ADR 0036](adr/0036-classificacao-dos-lancamentos.md)) |
 | **De onde vem** | De você, em **Configurações › Open Finance**, se quiser |
 | **Sai do computador?** | Não |
 | **Por quanto tempo** | Até você trocar ou apagar |
@@ -65,7 +65,7 @@ Todos os grupos ficam no banco (`dados/sql/FinancasLocal.db`) e também em **tod
 | **Por quanto tempo** | Sem prazo, enquanto a conexão existir |
 | **Como apagar** | **Remover a conexão** em Configurações apaga tudo o que veio dela: as contas, transações, faturas, investimentos e empréstimos, o histórico dos investimentos e o registro das sincronizações. O registro de uma sincronização de todas as conexões juntas, que não é de nenhuma delas, fica. Uma transação do Open Finance sozinha não pode ser excluída; dá para marcá-la para ignorar nos relatórios |
 
-**Dados de terceiros:** o nome e o CPF/CNPJ do outro lado de um Pix ou TED não são gravados em campo próprio. Do documento, fica só o sim ou não de "mesmo titular" (`MesmaTitularidade`, [ADR 0025](adr/0025-tipo-de-lancamento-pelo-open-finance-e-descricao.md)). **Mas a descrição vem do banco como está**, e ela costuma trazer o nome de quem recebeu ou pagou, como em "PIX ENVIADO FULANO". Esse texto fica em `Descricao` e `DescricaoOriginal`.
+**Dados de terceiros:** o nome e o CPF/CNPJ do outro lado de um Pix ou TED não são gravados em campo próprio. Do documento, fica só o sim ou não de "mesmo titular" (`MesmaTitularidade`, [ADR 0036](adr/0036-classificacao-dos-lancamentos.md)). **Mas a descrição vem do banco como está**, e ela costuma trazer o nome de quem recebeu ou pagou, como em "PIX ENVIADO FULANO". Esse texto fica em `Descricao` e `DescricaoOriginal`.
 
 ### Lançamentos e planejamento feitos por você
 
@@ -154,7 +154,7 @@ Antes de gravar, o `Sanitizador` tira o que está no padrão de segredo, CPF e v
 
 ## O navegador
 
-As preferências de exibição, como o tema e "ocultar valores", ficam no armazenamento do navegador ([ADR 0017](adr/0017-preferencias-de-exibicao-no-navegador.md)). O cookie de sessão expira sem uso.
+As preferências de exibição, como o tema e "ocultar valores", ficam no armazenamento do navegador ([ADR 0059](adr/0059-organizacao-e-estado-do-front-end.md)). O cookie de sessão expira sem uso.
 
 ## Cópias
 

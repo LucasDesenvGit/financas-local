@@ -1,6 +1,6 @@
 import { ContaAgendada, FormaCobranca, Recorrencia } from '../../core/modelos';
 
-/** #158: filtros da aba "Assinaturas e recorrentes", todos na URL (ADR 0018). */
+/** #158: filtros da aba "Assinaturas e recorrentes", todos na URL (ADR 0059). */
 export interface FiltroRecorrentes {
   contaId: number | null;
   forma: FormaCobranca | null;
@@ -12,7 +12,7 @@ export interface FiltroRecorrentes {
 export const FILTRO_RECORRENTES_PADRAO: FiltroRecorrentes = { contaId: null, forma: null, todas: false, busca: '' };
 
 /** Um grupo do de-para: uma conta ou um cartão e o que cobra nele. */
-/** #242: grupos fechados da aba Assinaturas e recorrentes, neste navegador (ADR 0017): o id da conta ou "sem". */
+/** #242: grupos fechados da aba Assinaturas e recorrentes, neste navegador (ADR 0059): o id da conta ou "sem". */
 export const CHAVE_GRUPOS_FECHADOS = 'financas.recorrentesFechados';
 
 export function chaveGrupo(contaId: number | null): string {

@@ -127,7 +127,7 @@ export const IconeCobrancaPadrao: LucideIcon = LucideReceipt;
 
 /**
  * #316: os ícones que a pessoa escolhe para cada meta (Meta.Icone guarda a chave). Ajudam a achar a meta de olho
- * (Nielsen 6, Recognition Rather than Recall). Lucide, como os das categorias (ADR 0016); o nome vai no aria-label.
+ * (Nielsen 6, Recognition Rather than Recall). Lucide, como os das categorias (ADR 0032); o nome vai no aria-label.
  * Chave nova: só letras minúsculas e hífen (a API confere) e nunca trocar a de uma que já existe.
  */
 export const IconesMeta: readonly { chave: string; nome: string; icone: LucideIcon }[] = [

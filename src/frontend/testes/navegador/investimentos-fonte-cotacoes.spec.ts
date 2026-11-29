@@ -1,7 +1,7 @@
 import { expect, test } from './base';
 
 /**
- * #763 (ADR 0072): a janela "Fonte das cotações" só explica de onde vêm as cotações (o Yahoo Finance). A brapi saiu: não
+ * #763 (ADR 0073): a janela "Fonte das cotações" só explica de onde vêm as cotações (o Yahoo Finance). A brapi saiu: não
  * há campo de token nem chamada a /api/carteira/configuracao (a API falsa não a simula mais, e a chamada reprovaria o teste).
  */
 test('Investimentos: a fonte das cotações mostra só o Yahoo, sem token', async ({ page }) => {

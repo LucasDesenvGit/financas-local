@@ -34,7 +34,7 @@ export const MOEDAS_CAMBIO: MoedaCambio[] = [
 /** Cotação mais antiga que isto (em dias) ganha o aviso de que pode estar desatualizada. */
 export const DIAS_COTACAO_ANTIGA = 4;
 
-/** Onde fica lembrado, neste navegador, se "Mais moedas" está aberto (ADR 0017). */
+/** Onde fica lembrado, neste navegador, se "Mais moedas" está aberto (ADR 0059). */
 export const CHAVE_MAIS_MOEDAS = 'investimentos.cambio.maisMoedas';
 
 export interface LinhaCambio {
@@ -52,7 +52,7 @@ export interface LinhaCambio {
  *
  * #278: bandeira de cada país à direita do código, para achar a moeda de olho (Nielsen 6); é decoração, porque o nome
  * está escrito ao lado (alt vazio, WCAG 1.1.1). As 10 moedas da PTAX: três à vista e as outras em "Mais moedas", um
- * botão no padrão Disclosure do WAI-ARIA (aria-expanded/aria-controls) com a escolha lembrada (ADR 0017).
+ * botão no padrão Disclosure do WAI-ARIA (aria-expanded/aria-controls) com a escolha lembrada (ADR 0059).
  */
 @Component({
   selector: 'app-investimentos-cambio',

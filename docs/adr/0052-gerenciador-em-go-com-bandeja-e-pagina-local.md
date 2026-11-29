@@ -66,7 +66,7 @@ O gerenciador passa para Go como **um programa com o [Wails v3](https://pkg.go.d
   - **o aviso na bandeja do Windows depende de como o Wails monta o ícone por dentro:** se isso mudar, o aviso só deixa de aparecer (fica no log);
   - **reescrever ~3.600 linhas,** inclusive a atualização com SHA-256, que é sensível.
 - **Na prática:**
-  - o Wails e o go-winres entram na lista de bibliotecas da [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md), só para o gerenciador;
+  - o Wails e o go-winres entram na lista de bibliotecas da [0049](0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md), só para o gerenciador;
   - o `.msi` (#277) e os scripts (#430 no Windows, #277 no Linux) instalam o gerenciador em Go, com o nome `Financas.Gerenciador.exe` no Windows, para os atalhos e o "Iniciar com o Windows" de quem atualiza continuarem valendo;
   - sem o WebView2, a instalação pelo `.msi` **não para** (o site funciona sem o gerenciador) e a tela final manda para a página da Microsoft. Levar o instalador do WebView2 dentro do `.msi` foi descartado: mais uma saída de rede e um instalador de terceiros, para um caso raro;
   - no Linux, sem o compilador de C, o GTK 4 ou o WebKitGTK 6.0, a instalação diz o comando da distribuição e segue **sem gerenciador**, com o aviso (*julgamento:* não falhar a instalação por causa da janela);

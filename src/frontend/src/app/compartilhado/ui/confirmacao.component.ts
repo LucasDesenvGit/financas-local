@@ -3,7 +3,7 @@ import { ModalComponent } from './modal.component';
 import { ConfirmacaoService } from './confirmacao.service';
 
 /**
- * #631 (ADR 0057): a janela de confirmação do site, no lugar do `confirm()` do navegador. Fica uma vez só no `layout`
+ * #631 (ADR 0032): a janela de confirmação do site, no lugar do `confirm()` do navegador. Fica uma vez só no `layout`
  * (`shell.component.ts`) e mostra o pedido aberto no `ConfirmacaoService`.
  *
  * - WAI-ARIA, "Alert and Message Dialogs": `role="alertdialog"`, a pergunta ligada por `aria-describedby` e o foco

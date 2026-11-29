@@ -118,7 +118,7 @@ type Aba = 'open-finance' | 'parametrizacao' | 'modulos' | 'aparencia' | 'segura
         </div>
       </form>
 
-      <!-- #172 (ADR 0031): para os bancos que não dizem se o Pix foi para outra conta sua (Nielsen 2). -->
+      <!-- #172 (ADR 0036): para os bancos que não dizem se o Pix foi para outra conta sua (Nielsen 2). -->
       <form (ngSubmit)="salvarMeuNome()" class="formulario meu-nome">
         <label>Seu nome como aparece nos Pix
           <input name="meuNome" [(ngModel)]="meuNome" maxlength="120" autocomplete="name" aria-describedby="ajuda-meu-nome">

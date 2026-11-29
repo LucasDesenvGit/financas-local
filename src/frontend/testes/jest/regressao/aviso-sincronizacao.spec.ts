@@ -44,7 +44,7 @@ describe('Regressão: aviso da sincronização com "Ver em Transações" (#688)'
 });
 
 /**
- * #688 (ADR 0018): com Transações aberta, a URL pode mudar por fora (o "Ver em Transações" do aviso, o voltar do
+ * #688 (ADR 0059): com Transações aberta, a URL pode mudar por fora (o "Ver em Transações" do aviso, o voltar do
  * navegador): a tela relê o filtro. Não relê na navegação que a abriu nem na URL que ela mesma gravou.
  */
 describe('Regressão: Transações relê a URL que mudou por fora (#688)', () => {

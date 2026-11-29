@@ -62,7 +62,7 @@ func (s *Servico) lerCategorias(ctx context.Context) ([]categoriaDto, error) {
 }
 
 // mapearCategoria liga a categoria da Pluggy a uma categoria sua (null desliga). Com aplicarExistentes, reaplica as regras
-// nas transações automáticas dela e das subcategorias, e acerta as transferências (ADR 0031).
+// nas transações automáticas dela e das subcategorias, e acerta as transferências (ADR 0036).
 func (s *Servico) mapearCategoria(w http.ResponseWriter, r *http.Request) {
 	categoriaId := respostas.CampoInteiroOpcional{Propriedade: "CategoriaId"}
 	aplicar := respostas.CampoBool{Propriedade: "AplicarExistentes"}

@@ -225,7 +225,7 @@ describe('Notificações: card dos outros avisos (#206, #327)', () => {
     await escolher(raiz, '.aviso-geral', 'Ocultar até aparecer um novo', atualizar);
     expect(card.querySelectorAll('li')).toHaveLength(0);
     expect(card.querySelector('h2')!.textContent).toContain('2 avisos pedem atenção');
-    // Guarda só a impressão de cada aviso, não o texto (nomes de contas ficam fora do localStorage, ADR 0017).
+    // Guarda só a impressão de cada aviso, não o texto (nomes de contas ficam fora do localStorage, ADR 0059).
     const guardado = localStorage.getItem(CHAVE_AVISOS_OCULTOS)!;
     expect(JSON.parse(guardado)).toEqual(alertas.map(impressaoAviso));
     expect(guardado).not.toContain('Aluguel');

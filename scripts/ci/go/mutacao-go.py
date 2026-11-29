@@ -9,7 +9,7 @@ O gremlins trabalha numa cópia do módulo (não mexe nos arquivos) e só testa 
 cobre. Ponto cego, de propósito no relatório: a condição de um "case" não é comando para a cobertura do Go, então
 mutação dentro de "case" sai como NOT COVERED e nunca é testada. Nessas regras, valem as mutações à mão no PR.
 
-No PR (#456), com --base, mede só os pacotes da lista que o PR mudou (como o testes-afetados.py, ADR 0047); toda
+No PR (#456), com --base, mede só os pacotes da lista que o PR mudou (como o testes-afetados.py, ADR 0051); toda
 semana e à mão, pelo workflow "Teste de mutação (Go)", mede a lista inteira. Pacote novo (#716), que ainda não está
 na lista nem em mutacao-go-fora.txt, é medido como os da lista, mas sem piso: não derruba a CI, e um aviso diz a linha
 a acrescentar, com a eficácia medida. É erro só o pacote nas duas listas, a linha de pacote que não existe e o de fora

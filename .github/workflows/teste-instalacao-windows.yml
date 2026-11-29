@@ -329,7 +329,7 @@ jobs:
           powershell.exe -NoProfile -Command "if ((Get-Service FinancasLocal).StartType -ne 'Automatic') { exit 1 }" || exit /b 1
           curl.exe --ssl-no-revoke -fsS https://localhost:5443/api/auth/estado || exit /b 1
 
-      # ADR 0040: o atualizar-windows.ps1 e so para clone no develop. Em PR o checkout fica fora do develop (tem de
+      # ADR 0070: o atualizar-windows.ps1 e so para clone no develop. Em PR o checkout fica fora do develop (tem de
       # recusar, 2); no push do develop ja esta na ultima (10). Nos dois casos, nada pode mudar na pasta.
       - name: Atualizar pelo develop (atualizar-windows.ps1) sem mexer em nada
         shell: pwsh

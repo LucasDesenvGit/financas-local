@@ -1,6 +1,6 @@
 # changelog.d: uma entrada por PR
 
-Cada PR `feat` e `fix` põe aqui **um arquivo novo**, `changelog.d/<nome-da-branch>.md` (a `/` vira `-`: `feature/relatorio-anual` é `feature-relatorio-anual.md`); a CI confere (`scripts/ci/versao/verificar-changelog.py`). Dois PRs, dois arquivos: nunca conflitam ([ADR 0070](../docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)). CI, testes, documentação interna, refatoração e Dependabot podem não ter: as notas dos Releases os listam pelo título.
+Cada PR `feat` e `fix` põe aqui **um arquivo novo**, `changelog.d/<nome-da-branch>.md` (a `/` vira `-`: `feature/relatorio-anual` é `feature-relatorio-anual.md`); a CI confere (`scripts/ci/versao/verificar-changelog.py`). Dois PRs, dois arquivos: nunca conflitam ([ADR 0070](../docs/adr/0070-versao-changelog-e-atualizacao.md)). CI, testes, documentação interna, refatoração e Dependabot podem não ter: as notas dos Releases os listam pelo título.
 
 ## O formato
 

@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-16 (PR da issue #11)
-- **Relacionadas:** [0002](0002-sqlite-e-kestrel-no-lugar-de-sql-server-e-iis.md) (SQLite, serviço do sistema), [0003](0003-esquema-por-scripts-sql-idempotentes.md) (tabela nova por script), [0015](0015-parametros-do-sistema-no-banco-editaveis-pelo-site.md) (prazo de retenção editável), [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (filtros na URL)
+- **Relacionadas:** [0049](0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md) (SQLite, serviço do sistema), [0003](0003-esquema-por-scripts-sql-idempotentes.md) (tabela nova por script), [0015](0015-parametros-do-sistema-no-banco-editaveis-pelo-site.md) (prazo de retenção editável), [0059](0059-organizacao-e-estado-do-front-end.md) (filtros na URL)
 
 ## Contexto
 

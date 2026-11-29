@@ -250,7 +250,7 @@ jobs:
           systemctl --user is-enabled --quiet financaslocal.service || { echo "::error::servico nao voltou a ser habilitado"; exit 1; }
           curl -k -fsS https://127.0.0.1:5443/api/auth/estado
 
-      # ADR 0040: o atualizar.sh e so para clone no develop. Em PR o checkout fica fora do develop (tem de recusar, 2);
+      # ADR 0070: o atualizar.sh e so para clone no develop. Em PR o checkout fica fora do develop (tem de recusar, 2);
       # no push do develop ja esta na ultima (10). Nos dois casos, nada pode mudar na pasta.
       - name: Atualizar pelo develop (atualizar.sh) sem mexer em nada
         run: |

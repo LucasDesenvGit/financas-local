@@ -15,7 +15,7 @@ import { anoDaUrl, camposDaPrimeira } from './decimo-terceiro';
 /**
  * #214 (ADR 0065): Trabalho › 13º salário. O 13º do ano (proporcional, com a média das horas extras), as duas parcelas
  * com as datas e "como calculei" (Nielsen 10), e o que a pessoa recebeu da 1ª (adiantada nas férias, por exemplo). O
- * ano fica na URL (?ano=, ADR 0018). Estimativa; não é receita.
+ * ano fica na URL (?ano=, ADR 0059). Estimativa; não é receita.
  */
 @Component({
   selector: 'app-trabalho-decimo-terceiro',

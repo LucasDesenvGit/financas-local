@@ -3,7 +3,7 @@ import { abrirPainel, painel } from '../apoio/painel';
 
 /**
  * #173 b) (ADR 0044): a sincronização passa a classificar sozinha o troco "sem dúvida" das compras de renda variável. O
- * Painel diz o que mudou (Nielsen 1), leva aos lançamentos em Transações (detalhe por navegação, ADR 0018) e deixa
+ * Painel diz o que mudou (Nielsen 1), leva aos lançamentos em Transações (detalhe por navegação, ADR 0059) e deixa
  * desfazer ou dispensar (Nielsen 3).
  */
 describe('Regressão: trocos classificados na sincronização', () => {

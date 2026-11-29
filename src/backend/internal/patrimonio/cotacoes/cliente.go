@@ -1,5 +1,5 @@
 // Pacote cotacoes (#82): as cotações e os proventos dos ativos, pelo Yahoo Finance (pública, sem
-// chave, não oficial; a brapi.dev saiu na #763, ADR 0072). Ativos no exterior usam o código como no Yahoo, sem ".SA". Só o
+// chave, não oficial; a brapi.dev saiu na #763, ADR 0073). Ativos no exterior usam o código como no Yahoo, sem ".SA". Só o
 // código do ativo sai do computador: nenhuma quantidade, valor ou dado pessoal.
 package cotacoes
 

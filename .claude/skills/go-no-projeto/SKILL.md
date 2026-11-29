@@ -13,11 +13,11 @@ Você escreve e revisa o Go do projeto, que é o back-end inteiro desde a #86 (o
 | Assunto | Fonte (a regra está lá) |
 |---|---|
 | Regras de ouro (SQL, relógio, estilo) | [`referencias/estilo.md`](referencias/estilo.md), "Regras de ouro"; o dinheiro e a funcionalidade nova em Go também no `CLAUDE.md`, "Código Go" (já está no seu contexto) |
-| Bibliotecas permitidas | [ADR 0049](../../../docs/adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md), a tabela de bibliotecas |
-| Por que Go e como o .NET saiu | [ADR 0049](../../../docs/adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (o resumo) e a tag `v-ultimo-dotnet` (o C# e a convivência) |
+| Bibliotecas permitidas | [ADR 0049](../../../docs/adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md), a tabela de bibliotecas |
+| Por que Go e como o .NET saiu | [ADR 0049](../../../docs/adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md) (o resumo) e a tag `v-ultimo-dotnet` (o C# e a convivência) |
 | "🎓 Aula rápida" | [`src/backend/README.md`](../../../src/backend/README.md), no fim; os links em [`referencias/links.md`](referencias/links.md) |
 | Camadas por assunto, regra sem HTTP, mapa de contextos, interfaces | [ADR 0056](../../../docs/adr/0056-arquitetura-do-codigo-go-camadas-por-assunto-e-ddd-estrategico.md) |
-| Testes (onde mora cada um, pronto quando, proibido, mutação, fuzz, cobertura) | [ADR 0051](../../../docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md) e `CONTRIBUINDO.md`, "Testes do back-end (Go)" |
+| Testes (onde mora cada um, pronto quando, proibido, mutação, fuzz, cobertura) | [ADR 0051](../../../docs/adr/0051-ci-e-testes-do-back-end-em-go.md) e `CONTRIBUINDO.md`, "Testes do back-end (Go)" |
 | Apoio dos testes (banco temporário, fábrica, relógio, `Chamar`, serviço de fora) | [`internal/plataforma/testeapoio/README.md`](../../../src/backend/internal/plataforma/testeapoio/README.md) |
 | Rota nova, ligar no site, rodar, antes de subir | [`src/backend/README.md`](../../../src/backend/README.md) |
 | Banco no formato do EF Core, consultas à mão, esquema | [`internal/plataforma/banco/README.md`](../../../src/backend/internal/plataforma/banco/README.md) e `docs/BANCO-DE-DADOS.md` |
@@ -38,7 +38,7 @@ Todo o back-end é Go: assunto novo ganha um pacote, e mudança num assunto fica
 
 1. **Issue e branch** como em todo PR (`CLAUDE.md`, "Git / commits"). **Issue feita em partes:** branch com `git switch -c`, sem `gh issue develop`: a branch criada pela issue fica ligada a ela, e o merge da parte 1 a fecha mesmo sem `Closes` (#583). Só a última parte fecha a issue.
 2. **ADR antes do código** quando a funcionalidade trouxer dependência, saída de rede, tabela além da rotina ou padrão novo (`CLAUDE.md`, "Decisões de arquitetura").
-3. **Banco:** mudança de estrutura pelo `docs/BANCO-DE-DADOS.md`, "Como alterar a estrutura" (o Go nunca cria tabela no código, só pelos scripts de `banco/`). Consulta escrita à mão, no pacote do assunto, com `?` (ADR 0074).
+3. **Banco:** mudança de estrutura pelo `docs/BANCO-DE-DADOS.md`, "Como alterar a estrutura" (o Go nunca cria tabela no código, só pelos scripts de `banco/`). Consulta escrita à mão, no pacote do assunto, com `?` (ADR 0049).
 4. **Pacote `internal/<area>/<assunto>`** com HTTP → regra → banco dentro (ADR 0056, [o padrão de um assunto](../../../src/backend/internal/README.md)), a linha do assunto em `dependencias` do teste de arquitetura, com o motivo, o pacote na tabela de `docs/arquitetura/componentes.md` (o mesmo teste confere) e o termo novo em `docs/arquitetura/dominio.md`.
 5. **Rotas** pelo `Registrar(mux, ...)` do pacote e uma linha em `internal/api/api.go` (README do Go, "Rota nova"), com os casos de contrato num número livre de `20` a `89`. **Corpo do pedido:** código novo lê com `respostas.LerObjeto`/`LerTextos` (o 400 em português, por campo, em `errors`; `estilo.md`, "Validação de entrada", #710), como os 36 arquivos de rota que já usam; o `json.Decoder` com `{mensagem}` do Trabalho (`internal/modulos/trabalho/*`) fica onde está, e quem mexer num pacote segue a forma dele.
 6. **Testes** pela ADR 0051: tabela por regra, SQLite real, `httptest` e, se tiver cliente externo, `testeapoio.NovoServicoDeFora`. Pacote novo nasce com 80% de cobertura (`verificar-cobertura-go.py`) e entra em `scripts/ci/go/mutacao-go.txt` (com regra de negócio ou dinheiro) **ou** em `scripts/ci/go/mutacao-go-fora.txt`, com o motivo. Fora dos dois, o PR o mede sem piso e o aviso da CI dá a linha a pôr na lista, com a eficácia medida (#716).

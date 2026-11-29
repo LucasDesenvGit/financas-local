@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-20
-- **Relacionadas:** [0017](0017-preferencias-de-exibicao-no-navegador.md) (preferências de exibição no navegador), [0021](0021-componentes-padrao-para-graficos-e-telas-densas.md) (telas densas: o essencial primeiro, o resto a um clique)
+- **Relacionadas:** [0059](0059-organizacao-e-estado-do-front-end.md) (preferências de exibição no navegador), [0032](0032-componentes-padrao-de-ui.md) (telas densas: o essencial primeiro, o resto a um clique)
 
 ## Contexto
 
@@ -53,7 +53,7 @@ Trabalho (#209) entra entre Patrimônio e Análises quando existir.
 
 Como funciona:
 - **Cabeçalho do grupo é um `<button>`** com ícone, nome e seta, `aria-expanded` e `aria-controls` (APG, *Disclosure*). As telas continuam `<a routerLink>`.
-- **Padrão: todos abertos.** A escolha fica no navegador, em `financas.menuGrupos` (ADR 0017), como a **lista dos grupos fechados**. Assim, um grupo novo aparece aberto até para quem já tinha fechado outros.
+- **Padrão: todos abertos.** A escolha fica no navegador, em `financas.menuGrupos` (ADR 0059), como a **lista dos grupos fechados**. Assim, um grupo novo aparece aberto até para quem já tinha fechado outros.
 - **O grupo da tela aberta abre sozinho** ao entrar nela (menu, link, voltar, URL). Trocar só o filtro da mesma tela não reabre o que a pessoa fechou. O grupo aberto assim também fica salvo: o menu volta como estava na última vez *(inferido)*. Com o grupo fechado, o cabeçalho fica marcado: cor da tela ativa, um ponto e o texto "tela atual está aqui" para o leitor de tela (Nielsen 1).
 - **Grupo fechado** fica fora do Tab e do leitor de tela (`inert` e `visibility: hidden`), sem sair da página, para abrir e fechar deslizando. Com `prefers-reduced-motion`, sem animação.
 - **Celular:** tocar no grupo não fecha a gaveta; tocar numa tela fecha. **Computador:** o ☰ (#131) continua escondendo o menu inteiro, e os grupos não mudam.
@@ -67,7 +67,7 @@ Como funciona:
 - **Negativas:**
   - um nível a mais: com o grupo fechado, a tela fica a um clique a mais;
   - com tudo aberto (o padrão), o menu é mais alto que antes (5 cabeçalhos) e, em tela baixa, o Manual só aparece rolando o menu;
-  - a escolha é por navegador (ADR 0017): no outro aparelho, o menu volta todo aberto;
+  - a escolha é por navegador (ADR 0059): no outro aparelho, o menu volta todo aberto;
   - mudar o nome ou as telas de um grupo exige mudar também o roteiro (#193) e o Manual;
   - os prints do Manual que mostram o menu (#197) precisam ser feitos depois desta mudança, ou refeitos.
 - **Na prática:**

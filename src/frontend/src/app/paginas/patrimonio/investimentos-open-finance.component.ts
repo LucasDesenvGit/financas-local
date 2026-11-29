@@ -9,7 +9,7 @@ import { nomeTipoPluggy, percentual } from './investimentos';
  * A aba "Open Finance" de Investimentos, sem o rendimento por mês (que tem componente próprio): a barra de "Registrar
  * compras na carteira" e a grade dos investimentos do Open Finance (#731, ADR 0059). Componente de apresentação: recebe
  * os investimentos e avisa os cliques; a grade recolhe pelo título (#331, Disclosure), e a escolha, que fica neste
- * navegador (ADR 0017), é guardada pela tela.
+ * navegador (ADR 0059), é guardada pela tela.
  */
 @Component({
   selector: 'app-investimentos-open-finance',
@@ -43,7 +43,7 @@ import { nomeTipoPluggy, percentual } from './investimentos';
         {{ registrando() ? 'Registrando…' : 'Registrar compras na carteira' }}</button>
     </div>
     <!-- #331: a grade recolhe pelo título (Disclosure: botão com aria-expanded e aria-controls), e a escolha fica
-         neste navegador (ADR 0017). Recolhida, o total e quantos são continuam à vista. -->
+         neste navegador (ADR 0059). Recolhida, o total e quantos são continuam à vista. -->
     <div class="cabecalho-grade-of">
       <h2><button type="button" class="botao-grade-of" [attr.aria-expanded]="!recolhida()" aria-controls="grade-of"
         (click)="alternarGrade.emit()"><span aria-hidden="true">{{ recolhida() ? '▸' : '▾' }}</span>

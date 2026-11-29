@@ -11,7 +11,7 @@ import { ProjecaoComponent } from '../../../src/app/paginas/analises/projecao.co
  * - O mês em que o saldo vira ganha um selo em texto e entra na frase-resumo (Shneiderman, overview first), sem valores
  *   com "ocultar valores".
  * - "Gasto médio por categoria" diz o que a porcentagem compara ("último mês +34%") e leva a Transações com a categoria
- *   e os mesmos meses da média (detalhe por navegação, ADR 0018); nada fica só num title=.
+ *   e os mesmos meses da média (detalhe por navegação, ADR 0059); nada fica só num title=.
  */
 const mes = (m: number, saldoProjetado: number | null, situacao: ProjecaoMes['situacao'] = 'projetado'): ProjecaoMes =>
   ({ ano: 2026, mes: m, situacao, receitas: 1000, despesas: 800, parcelas: 0, resultado: 200, saldoProjetado });

@@ -62,7 +62,7 @@ func TestCriar(t *testing.T) {
 	}
 }
 
-// Regra: depois de gravar, as transferências são conferidas de novo (ADR 0031): lançado em "Transferências" sem o
+// Regra: depois de gravar, as transferências são conferidas de novo (ADR 0036): lançado em "Transferências" sem o
 // outro lado numa conta sua, volta a ser despesa e entra nos relatórios; com o par (mesmo valor, outra conta, até 5
 // dias), continua transferência fora dos relatórios.
 func TestCriarAcertaAsTransferencias(t *testing.T) {

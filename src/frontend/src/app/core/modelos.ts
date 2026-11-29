@@ -120,7 +120,7 @@ export interface ResultadoRenomearEmLote {
 export interface PreviaRegraDescricao { quantidade: number; exemplos: string[]; }
 
 /**
- * #123 (ADR 0030): "quando a descrição do banco for/contiver texto, mostrar novaDescricao". #241: com `valorMinimo` e
+ * #123 (ADR 0036): "quando a descrição do banco for/contiver texto, mostrar novaDescricao". #241: com `valorMinimo` e
  * `valorMaximo` (cada um opcional), só quando o valor da transação, sem o sinal, está na faixa.
  */
 export interface RegraDescricao {
@@ -133,7 +133,7 @@ export interface SalvarRegraDescricao {
   valorMinimo: number | null; valorMaximo: number | null;
 }
 
-/** #111 (ADR 0025): os mesmos números do enum da API. */
+/** #111 (ADR 0036): os mesmos números do enum da API. */
 export enum TipoLancamento {
   Outro = 0, CompraCartao = 1, EstornoCartao = 2, PagamentoFatura = 3, PixEnviado = 4, PixRecebido = 5,
   TransferenciaEnviada = 6, TransferenciaRecebida = 7, EntreContas = 8, Boleto = 9, CompraDebito = 10, Saque = 11,
@@ -681,7 +681,7 @@ export interface CotacaoMoeda {
 /** #247: a última cotação guardada de cada moeda (GET /api/cambio/cotacoes; não consulta a internet). */
 export interface CotacoesAtuais { atualizadoEm: string | null; cotacoes: CotacaoMoeda[]; }
 
-/** ADR 0048: última cotação guardada de uma criptomoeda em reais (Binance; ADR 0073); variacao24h null sem dado de 24 h antes. */
+/** ADR 0073: última cotação guardada de uma criptomoeda em reais (Binance; ADR 0073); variacao24h null sem dado de 24 h antes. */
 export interface CotacaoCripto { moeda: string; preco: number; dataHora: string; variacao24h: number | null; fonte: string; }
 export interface CotacoesCripto { atualizadoEm: string | null; cotacoes: CotacaoCripto[]; }
 
@@ -749,7 +749,7 @@ export interface ImportarExtratoItem {
   transacaoId: number; ticker: string; tipo: TipoOperacao; quantidade: number; precoUnitario: number; taxas: number;
 }
 
-/* ----------------------------- Conferir investimentos (ADR 0027) ----------------------------- */
+/* ----------------------------- Conferir investimentos (ADR 0044) ----------------------------- */
 export interface ConferenciaInvestimentos {
   tipos: TipoParaCorrigir[]; cotas: CotasDiferentes[]; comprasSemOperacao: CompraSemOperacao[];
   trocos: CreditoDaCorretora[]; rendimentos: RendimentoComoInvestimento[]; categoriaDoTroco: { id: number; nome: string } | null;

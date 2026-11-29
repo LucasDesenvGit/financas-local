@@ -4,7 +4,7 @@ import { abrirShell } from '../apoio/shell';
 
 /**
  * Regressão #131: o ☰ esconde e mostra o menu lateral também no computador, a escolha é lembrada no navegador
- * (financas.menuRecolhido, ADR 0017) e não vale no celular; a marca "Finanças" leva ao Painel.
+ * (financas.menuRecolhido, ADR 0059) e não vale no celular; a marca "Finanças" leva ao Painel.
  */
 describe('Regressão: menu lateral recolhível e marca levando ao Painel', () => {
   it('no computador, o ☰ esconde e mostra o menu, com aria-expanded acompanhando', async () => {

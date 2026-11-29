@@ -20,7 +20,7 @@
 #   Além de "tudo desde a última versão publicada" (as seções
 #   "· desenvolvimento": primeiro as do que ainda não foi publicado, montadas
 #   de changelog.d/ pelo `go run ./cmd/versao -changelog`, uma por versão, ADR
-#   0070; depois as que o CHANGELOG.md ainda tem de antes dela, ADR 0039),
+#   0070; depois as que o CHANGELOG.md ainda tem de antes dela, ADR 0070),
 #   traz um bloco por versão de desenvolvimento com os PRs que entraram nela
 #   (título e número). Os blocos se acumulam de uma versão para a outra
 #   (os 20 mais novos), entre os marcadores <!-- por-versao:inicio --> e
@@ -115,7 +115,7 @@ Para o dia a dia, prefira a [versão mais recente](https://github.com/$GITHUB_RE
 
 - **Instalar ou atualizar:** baixe o \`FinancasLocal-desenvolvimento.msi\` e abra. Ele troca a versão instalada (pelo \`.msi\` ou pelos scripts) e mantém os dados.
 - **Voltar para a versão publicada:** instale o \`.msi\` da versão mais recente por cima; a mesma versão X.Y.Z troca uma pela outra.
-- **Avisos do gerenciador:** instalado este \`.msi\`, o gerenciador avisa e atualiza para a versão de desenvolvimento mais nova (ADR 0040). Quem tem uma versão publicada não recebe aviso destas.
+- **Avisos do gerenciador:** instalado este \`.msi\`, o gerenciador avisa e atualiza para a versão de desenvolvimento mais nova (ADR 0070). Quem tem uma versão publicada não recebe aviso destas.
 
 ## O que entrou em cada versão de desenvolvimento
 

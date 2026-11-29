@@ -17,7 +17,7 @@ import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.di
 
 /**
  * Erros do sistema (#11, ADR 0022), na aba Configurações › Erros. Shneiderman: a lista primeiro (o que, quando,
- * quantas vezes), filtros por período, origem e nível, e a pilha só no detalhe. Filtros na URL (ADR 0018), com
+ * quantas vezes), filtros por período, origem e nível, e a pilha só no detalhe. Filtros na URL (ADR 0059), com
  * replaceUrl para não encher o histórico.
  */
 @Component({

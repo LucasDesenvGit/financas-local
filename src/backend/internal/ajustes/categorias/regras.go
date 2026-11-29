@@ -174,7 +174,7 @@ func (s *Servico) excluirRegra(w http.ResponseWriter, r *http.Request) {
 var loteDoReaplicar = 2000
 
 // reaplicar recategoriza todas as transações de categoria automática com as regras de agora e o mapa da Pluggy, acerta
-// o tipo de cada uma e, no fim, as transferências entre contas suas (ADR 0031). Um lote por vez, cada um gravado numa
+// o tipo de cada uma e, no fim, as transferências entre contas suas (ADR 0036). Um lote por vez, cada um gravado numa
 // transação do banco, uma por lote.
 func (s *Servico) reaplicar(w http.ResponseWriter, r *http.Request) {
 	rs, err := categorizacao.Carregar(r.Context(), s.db)

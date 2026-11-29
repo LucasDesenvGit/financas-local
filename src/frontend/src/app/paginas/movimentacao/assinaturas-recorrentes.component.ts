@@ -24,11 +24,11 @@ interface ChipFiltro { id: keyof FiltroRecorrentes; rotulo: string }
  * - Shneiderman: o total por mês e por ano primeiro; depois o de-para por conta ou cartão; filtro e busca; o detalhe
  *   (as cobranças) por navegação, em Transações filtrada.
  * - Nielsen 6: onde cada cobrança cai fica escrito na tela, e a busca "onde cai…?" responde sem lembrar.
- * - Filtro ativo sempre visível (chips com ✕ e "Limpar filtros") e na URL, com replaceUrl (ADR 0018).
+ * - Filtro ativo sempre visível (chips com ✕ e "Limpar filtros") e na URL, com replaceUrl (ADR 0059).
  * - #242: cada conta ou cartão é uma sanfona (APG Disclosure; NN/g, Accordions on Desktop): o título é um botão com
  *   aria-expanded; fechado, ainda mostra o selo, o nome, a quantidade e o total por mês (overview first). Vários
  *   abertos ao mesmo tempo, todos abertos no começo, como o menu lateral (ADR 0046); os fechados ficam lembrados neste
- *   navegador (ADR 0017). O selo do banco é decorativo: o nome vem escrito ao lado (ADR 0024).
+ *   navegador (ADR 0059). O selo do banco é decorativo: o nome vem escrito ao lado (ADR 0024).
  */
 @Component({
   selector: 'app-assinaturas-recorrentes',

@@ -1,4 +1,4 @@
-// Pacote tipolancamento (#111, ADR 0025): como o dinheiro entrou ou saiu (compra
+// Pacote tipolancamento (#111, ADR 0036): como o dinheiro entrou ou saiu (compra
 // no cartão, Pix, pagamento de fatura…), calculado na hora, nesta ordem: transferência lançada pelo sistema; o tipo de
 // operação que o banco informa (Transacao.MeioPagamento), com "mesma titularidade" para separar Pix para você de Pix
 // para outra pessoa; e, sem isso, a descrição, por palavras inteiras. Quando nada indica, "outro".

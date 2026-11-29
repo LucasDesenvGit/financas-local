@@ -237,7 +237,7 @@ const FATURAS_VISIVEIS = 6;
                   <a class="link linha-recorrentes" routerLink="/contas-a-pagar" [queryParams]="{ aba: 'recorrentes', conta: c.id }">
                     {{ r.rotulo }} · {{ r.porMes | currency }}/mês</a>
                 }
-                <!-- #322: efeito imediato → interruptor (ADR 0032); a escolha fica neste navegador (ADR 0017). -->
+                <!-- #322: efeito imediato → interruptor (ADR 0032); a escolha fica neste navegador (ADR 0059). -->
                 @if (!c.arquivada) {
                   <label class="interruptor interruptor-painel"><input type="checkbox" role="switch" [checked]="noPainel(c.id)"
                     (change)="alternarNoPainel(c.id)"> Fatura no Painel<span class="so-leitor"> ({{ c.nome }})</span></label>
@@ -495,7 +495,7 @@ export class ContasComponent implements OnInit {
   /** Contas que podem ser "a conta do cartão": as que não são cartão (nem o próprio cartão em edição). */
   readonly contasParaVincular = computed(() => this.contasBancarias().filter((c) => c.id !== this.editandoId));
 
-  /** #130: estado na URL (?arquivadas=1): voltar do navegador e link salvo abrem do mesmo jeito (ADR 0018). */
+  /** #130: estado na URL (?arquivadas=1): voltar do navegador e link salvo abrem do mesmo jeito (ADR 0059). */
   mostrarArquivadas = this.rota.snapshot.queryParamMap.get('arquivadas') === '1';
   form: SalvarConta | null = null;
   editandoId: number | null = null;

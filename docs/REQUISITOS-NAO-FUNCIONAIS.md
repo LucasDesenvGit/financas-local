@@ -32,8 +32,8 @@ As metas de partida e de telas dão de 2 a 4 vezes de folga sobre o medido, para
 | Exposição na rede | Endereço em que o sistema escuta | Só `127.0.0.1` (o acesso pelo celular, desligado por padrão, é a exceção da [ADR 0061](adr/0061-acesso-pelo-celular-na-rede-local.md)) | `Kestrel:Endpoints:Https:Url` no `appsettings.json` (o nome veio do .NET, e o Go lê o mesmo, para as instalações antigas não mudarem), recusado ao iniciar se não for de loopback (`config.ConferirSoLocal`, `TestConferirSoLocal`) | Conferida no teste |
 | Saídas de rede | Domínios acessados | Só os da [tabela de saídas](SEGURANCA.md#o-que-sai-para-a-internet) | Cada domínio novo pede uma ADR | Conferida na revisão do PR |
 | Dado mínimo enviado | O que vai em cada saída | Quantidades, valores e dados pessoais não saem | [Dados pessoais](DADOS-PESSOAIS.md) e [modelo de ameaças](MODELO-DE-AMEACAS.md) | Conferida na revisão do PR |
-| Scripts de terceiros no site | Domínios na CSP | Nenhum | CSP da API nos testes do navegador | Conferida: testes no navegador ([ADR 0041](adr/0041-testes-no-navegador-com-playwright.md)) |
-| Vulnerabilidades | Dependências e código | Nenhuma nova | `govulncheck` e [CodeQL](adr/0054-analise-de-seguranca-do-codigo-com-o-codeql.md) | Conferida na CI |
+| Scripts de terceiros no site | Domínios na CSP | Nenhum | CSP da API nos testes do navegador | Conferida: testes no navegador ([ADR 0041](adr/0041-testes-do-front-end-jest-e-playwright.md)) |
+| Vulnerabilidades | Dependências e código | Nenhuma nova | `govulncheck` e [CodeQL](adr/0051-ci-e-testes-do-back-end-em-go.md) | Conferida na CI |
 
 ## Confiabilidade
 

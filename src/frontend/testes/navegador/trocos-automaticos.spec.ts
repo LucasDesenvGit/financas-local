@@ -2,7 +2,7 @@ import { expect, test } from './base';
 
 /**
  * #173 b) (ADR 0044): o aviso do Painel dos trocos classificados na sincronização leva a Transações só com eles (chip
- * removível, ADR 0018) e o "Ok" dispensa o aviso.
+ * removível, ADR 0059) e o "Ok" dispensa o aviso.
  */
 test('Painel: trocos classificados na sincronização, com "Ver em Transações" e "Ok"', async ({ page, api, problemas }) => {
   await page.goto('/painel');

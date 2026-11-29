@@ -1,5 +1,5 @@
 // Pacote categorias tem as rotas de api/categorias (#77),
-// api/regras (com o "reaplicar") e api/regras-descricao (ADR 0030). A
+// api/regras (com o "reaplicar") e api/regras-descricao (ADR 0036). A
 // regra de negócio fica nos pacotes que a sincronização (#83) também usa: categorizacao, regrasdescricao e
 // transferencias. Aqui só o HTTP: ler a entrada como o model binding, chamar a regra e responder o mesmo JSON.
 //

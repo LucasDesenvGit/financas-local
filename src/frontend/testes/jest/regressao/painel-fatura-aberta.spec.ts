@@ -7,7 +7,7 @@ import { abrirPainel, painel } from '../apoio/painel';
 
 /**
  * #322: a fatura em aberto dos cartões escolhidos em Contas e cartões aparece no Painel, em "Situação hoje". A escolha
- * é um interruptor em cada cartão (efeito imediato, ADR 0032) e fica neste navegador (ADR 0017).
+ * é um interruptor em cada cartão (efeito imediato, ADR 0032) e fica neste navegador (ADR 0059).
  */
 const fatura = (campos: Partial<FaturaMes>): FaturaMes => ({
   contaId: 2, cartao: 'Ultravioleta', valorMes: 820, parcelasMes: 0, faturaId: null, vencimento: '2026-11-10',
