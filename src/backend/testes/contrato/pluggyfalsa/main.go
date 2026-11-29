@@ -1,10 +1,10 @@
-// A Pluggy falsa do contrato (#83): responde com os arquivos de dados/pluggy, em HTTPS, para o .NET e o Go sincronizarem
-// o mesmo cenário sem internet e sem conta de verdade. Os dados são fictícios.
+// A Pluggy falsa do contrato (#83): responde com os arquivos de dados/pluggy, em HTTPS, para o Go sincronizar
+// um cenário sem internet e sem conta de verdade. Os dados são fictícios.
 //
 // O arquivo vem do caminho do pedido (a tabela em arquivoDoPedido). Na segunda vez em que a mesma resposta é pedida, vale
 // "<nome>.2.json", se existir: é a transação que mudou entre uma sincronização e a outra.
 //
-// O certificado é gerado aqui, com validade larga, porque o .NET roda com o relógio do contrato; a raiz vai para o arquivo
+// O certificado é gerado aqui, com validade larga, porque o servidor roda com o relógio do contrato; a raiz vai para o arquivo
 // de -certificado, que o rodar.sh passa em SSL_CERT_FILE.
 package main
 

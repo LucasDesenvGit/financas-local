@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/ajustes/categorizacao"
@@ -15,16 +14,6 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
-
-// idDaRota é o {id:long} da rota: o que não é long não casa (404 sem corpo).
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 64)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
-}
 
 // ler lê uma transação para alterar; nil se não existe.
 func ler(ctx context.Context, q banco.DBTX, id int64) (*transacoes.Transacao, error) {
@@ -55,7 +44,7 @@ func (s *Servico) categoriaExiste(ctx context.Context, id int64) (bool, error) {
 // atualizar é o PUT /api/transacoes/{id:long}: altera um lançamento manual, com as regras do lançamento novo. A do
 // Open Finance só muda pelo PATCH, e a transferência (com par) se exclui e se lança de novo.
 func (s *Servico) atualizar(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdLongDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -112,7 +101,7 @@ func (s *Servico) atualizar(w http.ResponseWriter, r *http.Request) {
 // nome (trocado no formulário fica escolhido à mão, #123), a categoria (escolhida fica manual; sem ela, as regras
 // escolhem de novo), a observação, ignorar nos relatórios (fora das transferências) e a emergência (só saída).
 func (s *Servico) ajustar(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdLongDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -182,7 +171,7 @@ func (s *Servico) ajustar(w http.ResponseWriter, r *http.Request) {
 
 // excluir é o DELETE /api/transacoes/{id:long}: só lançamento manual; a transferência sai com o par (o mesmo grupo).
 func (s *Servico) excluir(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdLongDaRota(w, r)
 	if !ok {
 		return
 	}

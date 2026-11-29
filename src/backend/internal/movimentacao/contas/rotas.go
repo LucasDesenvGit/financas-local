@@ -47,7 +47,7 @@ func (s *Servico) listar(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) obter(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -269,7 +269,7 @@ func (s *Servico) criar(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) atualizar(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -355,7 +355,7 @@ func decimalIgual(a, b *tipos.Decimal) bool {
 // faturas da conta (a FK delas não tem cascata), e os cartões que pertenciam a ela ficam sem conta vinculada (não há
 // FK, ADR 0024). Tudo numa transação do banco.
 func (s *Servico) excluir(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -420,7 +420,7 @@ type faturaDto struct {
 // faturasDaConta: as 24 faturas importadas mais novas do cartão, com a quantidade de transações ligadas a cada uma, o
 // pago (o informado ou o lançado no cartão, #251) e a situação.
 func (s *Servico) faturasDaConta(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -489,7 +489,7 @@ func (s *Servico) lerFaturasDaConta(ctx context.Context, id int64) ([]faturaDto,
 // limiteAjustado (#171): a resposta a "você reduziu o limite no app?" (null desfaz). Guarda a diferença de agora entre
 // o limite usado (aprovado − disponível) e a dívida, para o "não" voltar a perguntar só quando ela mudar.
 func (s *Servico) limiteAjustado(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

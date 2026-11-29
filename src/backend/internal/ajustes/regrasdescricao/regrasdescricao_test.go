@@ -151,7 +151,7 @@ func TestAplicar(t *testing.T) {
 			original := c.original
 			tr := &transacoes.Transacao{Descricao: c.descricao, DescricaoOriginal: &original, RegraDescricaoId: c.regraId,
 				DescricaoManual: c.manual, Valor: *dec("-100")}
-			if got := rs.Aplicar(tr); got != c.mudou || tr.Descricao != c.descricaoDepois || !mesmoId(tr.RegraDescricaoId, c.regraDepois) {
+			if got := rs.Aplicar(tr); got != c.mudou || tr.Descricao != c.descricaoDepois || !tipos.MesmoId(tr.RegraDescricaoId, c.regraDepois) {
 				t.Errorf("Aplicar = %v, %q, %v; esperado %v, %q, %v", got, tr.Descricao, tr.RegraDescricaoId, c.mudou, c.descricaoDepois, c.regraDepois)
 			}
 		})
@@ -222,8 +222,8 @@ func TestMesmoId(t *testing.T) {
 		esperado bool
 	}{{nil, nil, true}, {nil, p(int64(1)), false}, {p(int64(1)), nil, false}, {p(int64(1)), p(int64(1)), true}, {p(int64(1)), p(int64(2)), false}}
 	for _, c := range casos {
-		if got := mesmoId(c.a, c.b); got != c.esperado {
-			t.Errorf("mesmoId(%v, %v) = %v", c.a, c.b, got)
+		if got := tipos.MesmoId(c.a, c.b); got != c.esperado {
+			t.Errorf("tipos.MesmoId(%v, %v) = %v", c.a, c.b, got)
 		}
 	}
 }

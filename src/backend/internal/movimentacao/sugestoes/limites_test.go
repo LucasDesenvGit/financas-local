@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/testeapoio"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
 // lancarVarias grava n transações sem categoria num INSERT só (com a Fabrica, uma a uma, seriam segundos). Na
@@ -187,8 +188,8 @@ func TestMesmoId(t *testing.T) {
 		{nil, p(int64(1)), false}, {p(int64(1)), nil, false},
 	}
 	for _, caso := range casos {
-		if obtido := mesmoId(caso.a, caso.b); obtido != caso.esperado {
-			t.Errorf("mesmoId(%v, %v) = %v", caso.a, caso.b, obtido)
+		if obtido := tipos.MesmoId(caso.a, caso.b); obtido != caso.esperado {
+			t.Errorf("tipos.MesmoId(%v, %v) = %v", caso.a, caso.b, obtido)
 		}
 	}
 }

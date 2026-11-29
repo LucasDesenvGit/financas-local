@@ -93,7 +93,7 @@ func compararOpcional(a, b *string) int {
 
 // alterarAtiva liga ou desliga a conexão. Sem o parâmetro "ativa", vale false.
 func (s *Servico) alterarAtiva(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -124,7 +124,7 @@ func (s *Servico) alterarAtiva(w http.ResponseWriter, r *http.Request) {
 // removerConexao apaga a conexão e tudo o que veio dela: o banco apaga em cascata o que tem chave estrangeira, e o
 // histórico dos investimentos (sem chave, de propósito) e o log (ON DELETE SET NULL) saem aqui (#575).
 func (s *Servico) removerConexao(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

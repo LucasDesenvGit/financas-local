@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -349,16 +348,6 @@ func (s *Servico) criarOperacao(w http.ResponseWriter, r *http.Request) {
 	respostas.JSON(w, http.StatusOK, respostas.ConteudoJSON, respostaDaCriacao{Id: id, Ticker: c.ticker, AtivoId: c.ativoId})
 }
 
-// idDaRota é o {id:int}: o que não é um int não casa com a rota, e a resposta é o 404 sem corpo.
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		w.WriteHeader(http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
-}
-
 // operacaoGuardada é a operação com o que interessa do ativo dela.
 type operacaoGuardada struct {
 	ativoId       int64
@@ -384,7 +373,7 @@ func registroNaoEncontrado(w http.ResponseWriter) {
 
 // atualizarOperacao é o PUT /api/carteira/operacoes/{id}: o ativo de uma operação não muda.
 func (s *Servico) atualizarOperacao(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -446,7 +435,7 @@ func (s *Servico) atualizarOperacao(w http.ResponseWriter, r *http.Request) {
 
 // excluirOperacao é o DELETE /api/carteira/operacoes/{id}.
 func (s *Servico) excluirOperacao(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -480,7 +469,7 @@ func (s *Servico) excluirOperacao(w http.ResponseWriter, r *http.Request) {
 // atualizarAtivo é o PUT /api/carteira/ativos/{id}. Ao tirar o preço manual, busca a cotação de novo, e a falha mantém o
 // último preço.
 func (s *Servico) atualizarAtivo(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -544,7 +533,7 @@ func (s *Servico) atualizarAtivo(w http.ResponseWriter, r *http.Request) {
 
 // excluirAtivo é o DELETE /api/carteira/ativos/{id}: as operações e os proventos saem junto, pelas chaves estrangeiras.
 func (s *Servico) excluirAtivo(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

@@ -8,15 +8,12 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/openfinance/pluggy"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/openfinance/sincronizacao"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/cotacoes"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/configuracao"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/relogio"
-	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/servidor"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
@@ -90,16 +87,6 @@ func Registrar(mux *http.ServeMux, s *Servico) {
 }
 
 func (s *Servico) agora() tipos.DataHora { return tipos.NovaDataHora(s.relogio.Agora()) }
-
-// idDaRota: o que não é int não casa com a rota e dá 404 sem corpo.
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
-}
 
 // erroInterno responde 500, com o erro no log; requisição cancelada não responde nem registra.
 func (s *Servico) erroInterno(w http.ResponseWriter, r *http.Request, etapa string, err error) {

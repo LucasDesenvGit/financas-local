@@ -49,7 +49,7 @@ func (f *Fabrica) CotacaoCripto(ajustes ...func(*CotacaoCripto)) CotacaoCripto {
 	return c
 }
 
-// Configuracao grava uma configuração que não é segredo (Protegido = 0), como o DefinirAsync do .NET.
+// Configuracao grava uma configuração que não é segredo (Protegido = 0).
 func (f *Fabrica) Configuracao(chave, valor string) {
 	f.t.Helper()
 	f.inserir("Configuracao", `INSERT INTO Configuracao (Chave, Valor, Protegido, AtualizadoEm) VALUES (?, ?, 0, ?)`,

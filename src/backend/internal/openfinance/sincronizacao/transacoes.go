@@ -184,16 +184,12 @@ func (r *rodada) aplicar(t *transacoes.Transacao, pt *pluggy.Transacao, nova, eh
 	// Reaplicar marcaria de novo como transferência o que ela devolveu para despesa ou receita, e a transação contaria
 	// como atualizada a cada rodada. Só o sinal do valor ainda muda o tipo de uma despesa ou receita.
 	switch {
-	case nova || !mesmoId(t.CategoriaId, anterior):
+	case nova || !tipos.MesmoId(t.CategoriaId, anterior):
 		r.regras.AplicarTipo(t)
 	case t.Tipo != transacoes.Transferencia && t.TransferenciaGrupo == nil:
 		t.Tipo = categorizacao.TipoPeloSinal(t.Valor, ehCartao)
 	}
 	return nil
-}
-
-func mesmoId(a, b *int64) bool {
-	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
 }
 
 func estabelecimento(e *pluggy.Estabelecimento) *string {
