@@ -31,14 +31,15 @@ func (l leitorDoPipe) Read(p []byte) (int, error) {
 }
 
 // criarServidor cria o pipe só para esta vez: entrada apenas, uma instância (FIRST_PIPE_INSTANCE: ninguém ocupou o
-// nome antes), recusa quem vem da rede e só o usuário atual (e ninguém mais) pode abrir. O elevado do UAC é o mesmo
-// usuário, com o mesmo SID.
+// nome antes), recusa quem vem da rede e só o usuário atual e os administradores podem abrir. O elevado do UAC com a
+// conta do próprio usuário tem o mesmo SID; com as credenciais de outro administrador, o SID é outro, mas o token
+// elevado traz o grupo Administradores (BA) ligado, e o ACE de BA só vale para token elevado.
 func criarServidor(nome string) (windows.Handle, error) {
 	usuario, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
 		return 0, err
 	}
-	sd, err := windows.SecurityDescriptorFromString("D:P(A;;GA;;;" + usuario.User.Sid.String() + ")")
+	sd, err := windows.SecurityDescriptorFromString("D:P(A;;GA;;;" + usuario.User.Sid.String() + ")(A;;GA;;;BA)")
 	if err != nil {
 		return 0, err
 	}

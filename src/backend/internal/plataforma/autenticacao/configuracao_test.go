@@ -43,7 +43,7 @@ func TestTokenDeConfiguracaoValido(t *testing.T) {
 	}
 }
 
-// O valor de referência também está no gerenciador (src/gerenciador-go/internal/configuracao), que não pode importar
+// O valor de referência também está no gerenciador (src/gerenciador-go/internal/primeiroacesso), que não pode importar
 // este pacote: se a fórmula mudar aqui, o teste de lá muda junto.
 func TestTokenDeConfiguracaoValorDeReferencia(t *testing.T) {
 	const esperado = "1760000000.23c730ff718f1b04d3deb18b165ad8b68b6d169f5c9e6986e66c034025f9323f"
@@ -74,6 +74,14 @@ func TestConfigurarExigeOTokenDoGerenciador(t *testing.T) {
 	dono := a.navegador()
 	dono.esperar(t, "POST", "/api/auth/configurar", corpo, 200, `"autenticado":true`)
 	dono.esperar(t, "GET", "/api/auth/estado", nil, 200, `"configurado":true`)
+}
+
+// O 403 vem antes de ler o corpo: sem token e com corpo inválido, é 403 (e não o 400 da validação).
+func TestConfigurarSemTokenComCorpoInvalidoDa403(t *testing.T) {
+	a := novoAmbiente(t)
+	n := a.navegador()
+	n.semToken = true
+	n.esperar(t, "POST", "/api/auth/configurar", "isto não é um objeto", 403, "gerenciador")
 }
 
 // Sem segredo carregado no site, ninguém configura (falha fechada), nem com um token feito com texto vazio.

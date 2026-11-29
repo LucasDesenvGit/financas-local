@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -79,10 +80,18 @@ func Endereco(ctx context.Context, cliente *http.Client, inst instalacao.Instala
 	}
 }
 
-// LerSegredo é o texto do arquivo do segredo, sem espaços nas pontas.
+// LerSegredo é o texto do arquivo do segredo, sem espaços nas pontas. Exige o formato do site
+// (celular.LerChaveDoGerenciador): 64 caracteres hexadecimais; outro conteúdo é recusado, sem gerar token.
 func LerSegredo(pastaChaves string) (string, error) {
 	dados, err := os.ReadFile(filepath.Join(pastaChaves, ArquivoChave))
-	return strings.TrimSpace(string(dados)), err
+	if err != nil {
+		return "", err
+	}
+	segredo := strings.TrimSpace(string(dados))
+	if b, err := hex.DecodeString(segredo); err != nil || len(b) != 32 {
+		return "", errors.New("o segredo do gerenciador não tem 64 caracteres hexadecimais")
+	}
+	return segredo, nil
 }
 
 func link(inst instalacao.Instalacao, token string) string {

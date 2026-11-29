@@ -105,6 +105,7 @@ jobs:
           # #68, item 4: o primeiro usuario so com o token do link que o instalador mostra (so quem le dados\chaves o gera).
           $link = & "publicado\api\financas-go.exe" link-de-configuracao -chaves "dados\chaves"
           $token = ($link -split "configurar=")[1]
+          Write-Host "::add-mask::$token"
           curl.exe -k -fsS -c c.txt -b c.txt -H "X-XSRF-TOKEN: $xsrf" -H "X-Configurar-Token: $token" -H "Content-Type: application/json" -d "@corpo.json" "$site/api/auth/configurar" | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "nao deu para criar o usuario" }
           $semLogin = curl.exe -k -s -o NUL -w "%{http_code}" "$site/api/go/saude"

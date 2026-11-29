@@ -72,6 +72,28 @@ func TestGerarEEnviar(t *testing.T) {
 	}
 }
 
+// Segredo fora do formato do site (64 hexadecimais) é recusado, sem escrever token.
+func TestGerarEEnviarRecusaSegredoInvalido(t *testing.T) {
+	for nome, conteudo := range map[string]string{
+		"vazio":          "",
+		"curto":          "abcdef",
+		"não hexa":       strings.Repeat("zz", 32),
+		"longo demais":   segredo + "00",
+		"caminho de env": "%SEGREDO%",
+	} {
+		t.Run(nome, func(t *testing.T) {
+			pasta := t.TempDir()
+			if err := os.WriteFile(filepath.Join(pasta, ArquivoChave), []byte(conteudo), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			var canal bytes.Buffer
+			if err := GerarEEnviar(instalacao.Instalacao{PastaChaves: pasta}, time.Unix(1760000000, 0), &canal); err == nil || canal.Len() != 0 {
+				t.Errorf("erro %v, escreveu %q", err, canal.String())
+			}
+		})
+	}
+}
+
 // Elevado recusa nome de canal fora do formato, sem tentar abrir nada (código 2); com o formato certo mas sem o pipe
 // existir, falha (código 1); erro ao gerar também.
 func TestElevado(t *testing.T) {
