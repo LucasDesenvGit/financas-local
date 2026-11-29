@@ -48,6 +48,7 @@ scripts/linux/instalar-gerenciador.sh
 - **Iniciar com o sistema:** deixa o ícone na bandeja e avisa se o site cair. No GNOME, a bandeja precisa da extensão AppIndicator; sem ela, a janela abre minimizada.
 - **No terminal:** `publicado/gerenciador-go/financas-gerenciador --situacao` mostra a situação sem abrir a janela.
 - **Sem login:** a instalação também avisa, no fim, quando o *linger* está desligado.
+- **O serviço não sobe com `226/NAMESPACE`** (no `journalctl --user -u financaslocal.service`): a distribuição restringe os namespaces sem privilégio que o isolamento da unidade usa (#68; o Ubuntu 24.04 pode vir assim). Apague as linhas depois de `Environment=` em `~/.config/systemd/user/financaslocal.service` e rode `systemctl --user daemon-reload && systemctl --user restart financaslocal`; a próxima atualização as escreve de novo.
 - **Terminal de um app em Flatpak** (ex.: o VS Code no Bazzite): os scripts chamam o `systemctl` do host pelo `flatpak-spawn --host` (#789); o registro do serviço sai com `flatpak-spawn --host journalctl --user -u financaslocal.service`. O gerenciador não compila dentro do Flatpak: instale-o num terminal do host ou numa toolbox.
 
 ### De onde vem cada coisa
