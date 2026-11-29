@@ -157,7 +157,7 @@ func paginaCID(t *testing.T, textos []ficticios.Texto, dw, w string) []byte {
 
 // direita põe o texto com o fim em x (a fonte tem 600/1000 de 9 pontos por letra), como as colunas de valores fazem.
 func direita(x int, texto string) ficticios.Texto {
-	return ficticios.Texto{X: x - int(5.4*float64(len([]rune(texto)))+0.5), Texto: texto}
+	return ficticios.Texto{X: x - int(5.4*Pontos(len([]rune(texto)))+0.5), Texto: texto}
 }
 
 // Com valores alinhados à direita e colunas apertadas, a posição certa de cada valor depende da largura das letras.
@@ -219,7 +219,7 @@ func TestFonteCIDUsaALarguraDasLetras(t *testing.T) {
 func TestLarguraDosCodigosDaFonteCID(t *testing.T) {
 	casos := []struct {
 		nome, dw, w, texto string
-		quero              float64 // em milésimos da fonte
+		quero              Pontos // em milésimos da fonte
 	}{
 		{"sem /DW nem /W: 1000", "", "", "ab", 2000},
 		{"o /DW", "/DW 500", "", "ab", 1000},
