@@ -57,5 +57,6 @@ movimentacao/tipolancamento     100.0
 plataforma/tipos                93.3
 movimentacao/transacoes         97.3
 movimentacao/transferencias     91.5
+modulos/trabalho/feriados       90.1
 
 plataforma/banco/esquema/gerar  fora  o gerador do go generate, que não vai no executável

@@ -1,0 +1,788 @@
+[
+  {
+    "nome": "feriados de 2026, só os calculados",
+    "requisicao": "GET /api/trabalho/feriados?ano=2026",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "data": "2026-01-01",
+        "id": null,
+        "nome": "Confraternização Universal",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-02-16",
+        "id": null,
+        "nome": "Segunda-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-02-17",
+        "id": null,
+        "nome": "Terça-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-04-03",
+        "id": null,
+        "nome": "Sexta-feira Santa",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-04-21",
+        "id": null,
+        "nome": "Tiradentes",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-05-01",
+        "id": null,
+        "nome": "Dia do Trabalho",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-06-04",
+        "id": null,
+        "nome": "Corpus Christi",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-09-07",
+        "id": null,
+        "nome": "Independência do Brasil",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-10-12",
+        "id": null,
+        "nome": "Nossa Senhora Aparecida",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-11-02",
+        "id": null,
+        "nome": "Finados",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-11-15",
+        "id": null,
+        "nome": "Proclamação da República",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-11-20",
+        "id": null,
+        "nome": "Dia da Consciência Negra",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-12-25",
+        "id": null,
+        "nome": "Natal",
+        "origem": "nacional"
+      }
+    ]
+  },
+  {
+    "nome": "feriados de 2027",
+    "requisicao": "GET /api/trabalho/feriados?ano=2027",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "data": "2027-01-01",
+        "id": null,
+        "nome": "Confraternização Universal",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-02-08",
+        "id": null,
+        "nome": "Segunda-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-02-09",
+        "id": null,
+        "nome": "Terça-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-03-26",
+        "id": null,
+        "nome": "Sexta-feira Santa",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-04-21",
+        "id": null,
+        "nome": "Tiradentes",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-05-01",
+        "id": null,
+        "nome": "Dia do Trabalho",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-05-27",
+        "id": null,
+        "nome": "Corpus Christi",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-09-07",
+        "id": null,
+        "nome": "Independência do Brasil",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-10-12",
+        "id": null,
+        "nome": "Nossa Senhora Aparecida",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-11-02",
+        "id": null,
+        "nome": "Finados",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-11-15",
+        "id": null,
+        "nome": "Proclamação da República",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-11-20",
+        "id": null,
+        "nome": "Dia da Consciência Negra",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-12-25",
+        "id": null,
+        "nome": "Natal",
+        "origem": "nacional"
+      }
+    ]
+  },
+  {
+    "nome": "ano fora da faixa",
+    "requisicao": "GET /api/trabalho/feriados?ano=1899",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "mensagem": "O ano vai de 1900 a 2200."
+    }
+  },
+  {
+    "nome": "criar o feriado local que repete",
+    "requisicao": "POST /api/trabalho/feriados/locais",
+    "status": 201,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "data": "2026-12-04",
+      "id": 1,
+      "nome": "Aniversário da cidade",
+      "repeteTodoAno": true
+    },
+    "banco": {
+      "FeriadoLocal": {
+        "inseridas": [
+          {
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Data": "2026-12-04",
+            "Id": 1,
+            "Nome": "Aniversário da cidade",
+            "RepeteTodoAno": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "criar o feriado local de uma data só",
+    "requisicao": "POST /api/trabalho/feriados/locais",
+    "status": 201,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "data": "2026-07-09",
+      "id": 2,
+      "nome": "Data estadual",
+      "repeteTodoAno": false
+    },
+    "banco": {
+      "FeriadoLocal": {
+        "inseridas": [
+          {
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Data": "2026-07-09",
+            "Id": 2,
+            "Nome": "Data estadual",
+            "RepeteTodoAno": 0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "criar o mesmo feriado de novo",
+    "requisicao": "POST /api/trabalho/feriados/locais",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "mensagem": "Esse feriado já está cadastrado."
+    }
+  },
+  {
+    "nome": "criar sem nome nem data",
+    "requisicao": "POST /api/trabalho/feriados/locais",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "errors": {
+        "Data": [
+          "O campo Data é obrigatório."
+        ],
+        "Nome": [
+          "O campo Nome é obrigatório."
+        ]
+      },
+      "status": 400,
+      "title": "Há dados inválidos no pedido.",
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+    }
+  },
+  {
+    "nome": "listar os feriados locais",
+    "requisicao": "GET /api/trabalho/feriados/locais",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "data": "2026-07-09",
+        "id": 2,
+        "nome": "Data estadual",
+        "repeteTodoAno": false
+      },
+      {
+        "data": "2026-12-04",
+        "id": 1,
+        "nome": "Aniversário da cidade",
+        "repeteTodoAno": true
+      }
+    ]
+  },
+  {
+    "nome": "feriados de 2026 com os locais",
+    "requisicao": "GET /api/trabalho/feriados?ano=2026",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "data": "2026-01-01",
+        "id": null,
+        "nome": "Confraternização Universal",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-02-16",
+        "id": null,
+        "nome": "Segunda-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-02-17",
+        "id": null,
+        "nome": "Terça-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-04-03",
+        "id": null,
+        "nome": "Sexta-feira Santa",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-04-21",
+        "id": null,
+        "nome": "Tiradentes",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-05-01",
+        "id": null,
+        "nome": "Dia do Trabalho",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-06-04",
+        "id": null,
+        "nome": "Corpus Christi",
+        "origem": "movel"
+      },
+      {
+        "data": "2026-07-09",
+        "id": 2,
+        "nome": "Data estadual",
+        "origem": "local"
+      },
+      {
+        "data": "2026-09-07",
+        "id": null,
+        "nome": "Independência do Brasil",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-10-12",
+        "id": null,
+        "nome": "Nossa Senhora Aparecida",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-11-02",
+        "id": null,
+        "nome": "Finados",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-11-15",
+        "id": null,
+        "nome": "Proclamação da República",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-11-20",
+        "id": null,
+        "nome": "Dia da Consciência Negra",
+        "origem": "nacional"
+      },
+      {
+        "data": "2026-12-04",
+        "id": 1,
+        "nome": "Aniversário da cidade",
+        "origem": "local"
+      },
+      {
+        "data": "2026-12-25",
+        "id": null,
+        "nome": "Natal",
+        "origem": "nacional"
+      }
+    ]
+  },
+  {
+    "nome": "feriados de 2027: só o que repete",
+    "requisicao": "GET /api/trabalho/feriados?ano=2027",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "data": "2027-01-01",
+        "id": null,
+        "nome": "Confraternização Universal",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-02-08",
+        "id": null,
+        "nome": "Segunda-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-02-09",
+        "id": null,
+        "nome": "Terça-feira de Carnaval",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-03-26",
+        "id": null,
+        "nome": "Sexta-feira Santa",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-04-21",
+        "id": null,
+        "nome": "Tiradentes",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-05-01",
+        "id": null,
+        "nome": "Dia do Trabalho",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-05-27",
+        "id": null,
+        "nome": "Corpus Christi",
+        "origem": "movel"
+      },
+      {
+        "data": "2027-09-07",
+        "id": null,
+        "nome": "Independência do Brasil",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-10-12",
+        "id": null,
+        "nome": "Nossa Senhora Aparecida",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-11-02",
+        "id": null,
+        "nome": "Finados",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-11-15",
+        "id": null,
+        "nome": "Proclamação da República",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-11-20",
+        "id": null,
+        "nome": "Dia da Consciência Negra",
+        "origem": "nacional"
+      },
+      {
+        "data": "2027-12-04",
+        "id": 1,
+        "nome": "Aniversário da cidade",
+        "origem": "local"
+      },
+      {
+        "data": "2027-12-25",
+        "id": null,
+        "nome": "Natal",
+        "origem": "nacional"
+      }
+    ]
+  },
+  {
+    "nome": "trocar o feriado local",
+    "requisicao": "PUT /api/trabalho/feriados/locais/2",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "data": "2026-07-10",
+      "id": 2,
+      "nome": "Data estadual",
+      "repeteTodoAno": true
+    },
+    "banco": {
+      "FeriadoLocal": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 2
+            },
+            "colunas": {
+              "Data": {
+                "antes": "2026-07-09",
+                "depois": "2026-07-10"
+              },
+              "RepeteTodoAno": {
+                "antes": 0,
+                "depois": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "trocar um feriado que não existe",
+    "requisicao": "PUT /api/trabalho/feriados/locais/99",
+    "status": 404
+  },
+  {
+    "nome": "criar o emprego das férias recomendadas",
+    "requisicao": "POST /api/trabalho/empregos",
+    "status": 201,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "adiantamentoQuinzenal": false,
+      "admissao": "2025-10-20",
+      "cnpj": null,
+      "contaId": null,
+      "contaNome": null,
+      "dependentes": 0,
+      "empregador": "Empresa das Férias",
+      "id": 2,
+      "jornadaMensalHoras": 220,
+      "regime": 1,
+      "saida": "2026-12-31",
+      "salarios": [
+        {
+          "id": 3,
+          "inicio": "2025-10-01",
+          "salarioBruto": 4000.00
+        }
+      ],
+      "semanaDeTrabalho": 5
+    },
+    "banco": {
+      "Emprego": {
+        "inseridas": [
+          {
+            "AdiantamentoQuinzenal": 0,
+            "Admissao": "2025-10-20",
+            "Cnpj": null,
+            "ContaId": null,
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Dependentes": 0,
+            "Empregador": "Empresa das Férias",
+            "Id": 2,
+            "JornadaMensalHoras": 220,
+            "Regime": 1,
+            "Saida": "2026-12-31",
+            "SemanaDeTrabalho": 5
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "recomendar 20 dias",
+    "requisicao": "GET /api/trabalho/empregos/{{idEmpregoFerias}}/ferias/recomendacoes?dias=20",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "fim": "2026-10-19",
+        "fimConcessivo": "2027-10-19",
+        "periodoInicio": "2025-10-20",
+        "saldo": 30,
+        "tamanhos": [
+          {
+            "dias": 20,
+            "janelas": [
+              {
+                "dias": 20,
+                "feriados": [
+                  {
+                    "data": "2026-11-20",
+                    "id": null,
+                    "nome": "Dia da Consciência Negra",
+                    "origem": "nacional"
+                  }
+                ],
+                "fim": "2026-12-12",
+                "folgaFim": "2026-12-13",
+                "folgaInicio": "2026-11-20",
+                "folgaTotal": 24,
+                "ganho": 4,
+                "inicio": "2026-11-23"
+              },
+              {
+                "dias": 20,
+                "feriados": [],
+                "fim": "2026-11-14",
+                "folgaFim": "2026-11-15",
+                "folgaInicio": "2026-10-24",
+                "folgaTotal": 23,
+                "ganho": 3,
+                "inicio": "2026-10-26"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "segunda a sábado muda a folga",
+    "requisicao": "PUT /api/trabalho/empregos/{{idEmpregoFerias}}",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "adiantamentoQuinzenal": false,
+      "admissao": "2025-10-20",
+      "cnpj": null,
+      "contaId": null,
+      "contaNome": null,
+      "dependentes": 0,
+      "empregador": "Empresa das Férias",
+      "id": 2,
+      "jornadaMensalHoras": 220,
+      "regime": 1,
+      "saida": "2026-12-31",
+      "salarios": [
+        {
+          "id": 3,
+          "inicio": "2025-10-01",
+          "salarioBruto": 4000.00
+        }
+      ],
+      "semanaDeTrabalho": 6
+    },
+    "banco": {
+      "Emprego": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 2
+            },
+            "colunas": {
+              "SemanaDeTrabalho": {
+                "antes": 5,
+                "depois": 6
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "recomendar 20 dias na semana de segunda a sábado",
+    "requisicao": "GET /api/trabalho/empregos/{{idEmpregoFerias}}/ferias/recomendacoes?dias=20",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "fim": "2026-10-19",
+        "fimConcessivo": "2027-10-19",
+        "periodoInicio": "2025-10-20",
+        "saldo": 30,
+        "tamanhos": [
+          {
+            "dias": 20,
+            "janelas": [
+              {
+                "dias": 20,
+                "feriados": [],
+                "fim": "2026-11-14",
+                "folgaFim": "2026-11-15",
+                "folgaInicio": "2026-10-25",
+                "folgaTotal": 22,
+                "ganho": 2,
+                "inicio": "2026-10-26"
+              },
+              {
+                "dias": 20,
+                "feriados": [],
+                "fim": "2026-12-05",
+                "folgaFim": "2026-12-06",
+                "folgaInicio": "2026-11-15",
+                "folgaTotal": 22,
+                "ganho": 2,
+                "inicio": "2026-11-16"
+              },
+              {
+                "dias": 20,
+                "feriados": [],
+                "fim": "2026-12-26",
+                "folgaFim": "2026-12-27",
+                "folgaInicio": "2026-12-06",
+                "folgaTotal": 22,
+                "ganho": 2,
+                "inicio": "2026-12-07"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "semana de trabalho inválida",
+    "requisicao": "PUT /api/trabalho/empregos/{{idEmpregoFerias}}",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "mensagem": "A semana de trabalho é de segunda a sexta (5 dias) ou de segunda a sábado (6 dias)."
+    }
+  },
+  {
+    "nome": "recomendar com um tamanho que não existe",
+    "requisicao": "GET /api/trabalho/empregos/{{idEmpregoFerias}}/ferias/recomendacoes?dias=4",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "mensagem": "Os dias da fração vão de 5 a 30."
+    }
+  },
+  {
+    "nome": "recomendar de um emprego que não existe",
+    "requisicao": "GET /api/trabalho/empregos/9999/ferias/recomendacoes",
+    "status": 404
+  },
+  {
+    "nome": "apagar o primeiro feriado local",
+    "requisicao": "DELETE /api/trabalho/feriados/locais/1",
+    "status": 204,
+    "banco": {
+      "FeriadoLocal": {
+        "removidas": [
+          {
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Data": "2026-12-04",
+            "Id": 1,
+            "Nome": "Aniversário da cidade",
+            "RepeteTodoAno": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "apagar o segundo feriado local",
+    "requisicao": "DELETE /api/trabalho/feriados/locais/2",
+    "status": 204,
+    "banco": {
+      "FeriadoLocal": {
+        "removidas": [
+          {
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Data": "2026-07-10",
+            "Id": 2,
+            "Nome": "Data estadual",
+            "RepeteTodoAno": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "apagar um feriado que não existe",
+    "requisicao": "DELETE /api/trabalho/feriados/locais/2",
+    "status": 404
+  },
+  {
+    "nome": "apagar o emprego das férias recomendadas",
+    "requisicao": "DELETE /api/trabalho/empregos/{{idEmpregoFerias}}",
+    "status": 204,
+    "banco": {
+      "Emprego": {
+        "removidas": [
+          {
+            "AdiantamentoQuinzenal": 0,
+            "Admissao": "2025-10-20",
+            "Cnpj": null,
+            "ContaId": null,
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Dependentes": 0,
+            "Empregador": "Empresa das Férias",
+            "Id": 2,
+            "JornadaMensalHoras": 220,
+            "Regime": 1,
+            "Saida": "2026-12-31",
+            "SemanaDeTrabalho": 6
+          }
+        ]
+      }
+    }
+  }
+]
