@@ -97,7 +97,8 @@
           "inicio": "2024-03-01",
           "salarioBruto": 5000.00
         }
-      ]
+      ],
+      "semanaDeTrabalho": 5
     },
     "banco": {
       "Emprego": {
@@ -113,7 +114,8 @@
             "Id": 1,
             "JornadaMensalHoras": 220,
             "Regime": 1,
-            "Saida": null
+            "Saida": null,
+            "SemanaDeTrabalho": 5
           }
         ]
       },
@@ -167,7 +169,8 @@
           "inicio": "2024-03-01",
           "salarioBruto": 5000.00
         }
-      ]
+      ],
+      "semanaDeTrabalho": 5
     },
     "banco": {
       "SalarioVigencia": {
@@ -458,7 +461,8 @@
             "inicio": "2024-03-01",
             "salarioBruto": 5000.00
           }
-        ]
+        ],
+        "semanaDeTrabalho": 5
       }
     ]
   },

@@ -1,0 +1,135 @@
+{
+  "descricao": "Feriados e as melhores datas das férias do módulo Trabalho (#850, ADR 0065). Os feriados nacionais e os móveis (pela Páscoa) são calculados; os locais, cadastrados. Cria um emprego só dele (admissão em 20/10/2025, saída em 31/12/2026: as férias cabem de 20/10 a 31/12 de 2026) e apaga no fim esse emprego e os feriados locais, para não mudar os arquivos seguintes. O relógio do contrato começa em 14/10/2026 em Brasília. Dados fictícios. Roda com a sessão 'principal', logada pelo 00-auth; o 22-holerite deixa o módulo ligado.",
+  "tabelas": ["FeriadoLocal", "Emprego"],
+  "casos": [
+    {
+      "nome": "feriados de 2026, só os calculados",
+      "comentario": "A Páscoa de 2026 é 05/04: Carnaval em 16 e 17/02, Sexta-feira Santa em 03/04, Corpus Christi em 04/06.",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/feriados?ano=2026"
+    },
+    {
+      "nome": "feriados de 2027",
+      "comentario": "A Páscoa de 2027 é 28/03.",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/feriados?ano=2027"
+    },
+    {
+      "nome": "ano fora da faixa",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/feriados?ano=1899"
+    },
+    {
+      "nome": "criar o feriado local que repete",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/feriados/locais",
+      "corpo": { "data": "2026-12-04", "nome": "Aniversário da cidade", "repeteTodoAno": true }
+    },
+    {
+      "nome": "criar o feriado local de uma data só",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/feriados/locais",
+      "corpo": { "data": "2026-07-09", "nome": "Data estadual" }
+    },
+    {
+      "nome": "criar o mesmo feriado de novo",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/feriados/locais",
+      "corpo": { "data": "2026-12-04", "nome": "Aniversário da cidade" }
+    },
+    {
+      "nome": "criar sem nome nem data",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/feriados/locais",
+      "corpo": { "nome": " " }
+    },
+    {
+      "nome": "listar os feriados locais",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/feriados/locais"
+    },
+    {
+      "nome": "feriados de 2026 com os locais",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/feriados?ano=2026"
+    },
+    {
+      "nome": "feriados de 2027: só o que repete",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/feriados?ano=2027"
+    },
+    {
+      "nome": "trocar o feriado local",
+      "metodo": "PUT",
+      "caminho": "/api/trabalho/feriados/locais/2",
+      "corpo": { "data": "2026-07-10", "nome": "Data estadual", "repeteTodoAno": true }
+    },
+    {
+      "nome": "trocar um feriado que não existe",
+      "metodo": "PUT",
+      "caminho": "/api/trabalho/feriados/locais/99",
+      "corpo": { "data": "2026-07-10", "nome": "Nada" }
+    },
+    {
+      "nome": "criar o emprego das férias recomendadas",
+      "comentario": "Semana de segunda a sexta (o padrão).",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/empregos",
+      "corpo": { "empregador": "Empresa das Férias", "admissao": "2025-10-20", "saida": "2026-12-31", "salarioBruto": 4000 },
+      "capturar": { "idEmpregoFerias": "/id" }
+    },
+    {
+      "nome": "recomendar 20 dias",
+      "comentario": "A melhor janela começa na segunda 23/11, depois da sexta 20/11 (Consciência Negra) e do fim de semana. Nada passa da saída, 31/12; o feriado de domingo (15/11) não entra nos feriados da janela.",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/empregos/{{idEmpregoFerias}}/ferias/recomendacoes?dias=20"
+    },
+    {
+      "nome": "segunda a sábado muda a folga",
+      "metodo": "PUT",
+      "caminho": "/api/trabalho/empregos/{{idEmpregoFerias}}",
+      "corpo": { "empregador": "Empresa das Férias", "admissao": "2025-10-20", "saida": "2026-12-31", "semanaDeTrabalho": 6 }
+    },
+    {
+      "nome": "recomendar 20 dias na semana de segunda a sábado",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/empregos/{{idEmpregoFerias}}/ferias/recomendacoes?dias=20"
+    },
+    {
+      "nome": "semana de trabalho inválida",
+      "metodo": "PUT",
+      "caminho": "/api/trabalho/empregos/{{idEmpregoFerias}}",
+      "corpo": { "empregador": "Empresa das Férias", "admissao": "2025-10-20", "semanaDeTrabalho": 7 }
+    },
+    {
+      "nome": "recomendar com um tamanho que não existe",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/empregos/{{idEmpregoFerias}}/ferias/recomendacoes?dias=4"
+    },
+    {
+      "nome": "recomendar de um emprego que não existe",
+      "metodo": "GET",
+      "caminho": "/api/trabalho/empregos/9999/ferias/recomendacoes"
+    },
+    {
+      "nome": "apagar o primeiro feriado local",
+      "metodo": "DELETE",
+      "caminho": "/api/trabalho/feriados/locais/1"
+    },
+    {
+      "nome": "apagar o segundo feriado local",
+      "metodo": "DELETE",
+      "caminho": "/api/trabalho/feriados/locais/2"
+    },
+    {
+      "nome": "apagar um feriado que não existe",
+      "metodo": "DELETE",
+      "caminho": "/api/trabalho/feriados/locais/2"
+    },
+    {
+      "nome": "apagar o emprego das férias recomendadas",
+      "metodo": "DELETE",
+      "caminho": "/api/trabalho/empregos/{{idEmpregoFerias}}"
+    }
+  ]
+}
