@@ -745,6 +745,125 @@ func TestPendenteAntigaJaEfetivada(t *testing.T) {
 	})
 }
 
+// Regra (#844): a pendente que o banco ainda manda, dentro da janela relida, não conta em dobro com a efetivada igual
+// (recebida na mesma rodada ou já gravada), e continua fora nas rodadas seguintes.
+func TestPendenteDaJanelaJaEfetivada(t *testing.T) {
+	const efetivadaEm5 = `{"id":"e1","date":"2026-10-05T12:00:00Z","description":"CREDITO","amount":100,"type":"CREDIT","status":"POSTED"}`
+	const pendenteEm7 = `{"id":"p1","date":"2026-10-07T12:00:00Z","description":"GENERICO","amount":100,"type":"CREDIT","status":"PENDING"}`
+	contar := func(x rodadaDeTeste, t *testing.T, pluggyId string) string {
+		t.Helper()
+		return x.valor(t, `SELECT COUNT(*) FROM "Transacao" WHERE "PluggyTransactionId" = '`+pluggyId+`'`)
+	}
+	t.Run("efetivada e pendente na mesma rodada: fica só a efetivada, também na seguinte", func(t *testing.T) {
+		for _, corpo := range []string{`{"results":[` + efetivadaEm5 + `,` + pendenteEm7 + `]}`, `{"results":[` + pendenteEm7 + `,` + efetivadaEm5 + `]}`} {
+			x := novaRodada(t, false)
+			for rodada := 1; rodada <= 2; rodada++ {
+				novas, _ := x.rodar(t, corpo, inicioDoPeriodo, nil)
+				if esperadas := map[int]int{1: 1, 2: 0}[rodada]; novas != esperadas {
+					t.Errorf("rodada %d: novas = %d, esperado %d", rodada, novas, esperadas)
+				}
+				if contar(x, t, "e1") != "1" || contar(x, t, "p1") != "0" {
+					t.Fatalf("rodada %d: e1 = %s, p1 = %s", rodada, contar(x, t, "e1"), contar(x, t, "p1"))
+				}
+			}
+			if ids := x.r.lancamentos.ids; len(ids) != 1 {
+				t.Errorf("só a efetivada entra nos lançamentos: %v", ids)
+			}
+		}
+	})
+	t.Run("efetivada já gravada e a pendente chegando agora", func(t *testing.T) {
+		x := novaRodada(t, false)
+		x.lancar(t, func(tr *testeapoio.Transacao) {
+			tr.PluggyTransactionId, tr.Data, tr.Valor = p("e1"), tipos.NovaData(2026, 10, 5), testeapoio.Valor("100.0")
+		})
+		x.rodar(t, `{"results":[`+efetivadaEm5+`,`+pendenteEm7+`]}`, inicioDoPeriodo, nil)
+		if contar(x, t, "p1") != "0" {
+			t.Error("a pendente entrou")
+		}
+		x.rodar(t, `{"results":[`+pendenteEm7+`]}`, inicioDoPeriodo, nil)
+		if contar(x, t, "p1") != "0" || contar(x, t, "e1") != "1" {
+			t.Error("a pendente voltou na rodada seguinte")
+		}
+	})
+	t.Run("pendente já gravada e a efetivada chegando agora: a pendente sai e não vai para os lançamentos", func(t *testing.T) {
+		x := novaRodada(t, false)
+		id := x.lancar(t, func(tr *testeapoio.Transacao) {
+			tr.PluggyTransactionId, tr.Status, tr.Data, tr.Valor = p("p1"), pendente, tipos.NovaData(2026, 10, 7), testeapoio.Valor("100.0")
+		})
+		x.rodar(t, `{"results":[`+efetivadaEm5+`,`+pendenteEm7+`]}`, inicioDoPeriodo, nil)
+		if x.transacao(t, id) != nil || contar(x, t, "e1") != "1" {
+			t.Fatal("a pendente já gravada devia sair")
+		}
+		for _, lancada := range x.r.lancamentos.ids {
+			if lancada == id {
+				t.Error("o id da pendente apagada foi para os lançamentos")
+			}
+		}
+	})
+	t.Run("duas pendentes iguais e uma efetivada: só uma pendente sai", func(t *testing.T) {
+		x := novaRodada(t, false)
+		outra := `{"id":"p2","date":"2026-10-08T12:00:00Z","description":"GENERICO","amount":100,"type":"CREDIT","status":"PENDING"}`
+		corpo := `{"results":[` + efetivadaEm5 + `,` + pendenteEm7 + `,` + outra + `]}`
+		for rodada := 1; rodada <= 2; rodada++ {
+			x.rodar(t, corpo, inicioDoPeriodo, nil)
+			if n := x.valor(t, `SELECT COUNT(*) FROM "Transacao" WHERE "Status" = 2`); n != "1" {
+				t.Fatalf("rodada %d: pendentes = %s, esperado 1", rodada, n)
+			}
+		}
+		if contar(x, t, "p1") != "0" {
+			t.Error("a mais próxima da efetivada (p1) devia sair, e p2 ficar")
+		}
+	})
+	t.Run("a efetivada mais próxima cobre a pendente, antes ou depois", func(t *testing.T) {
+		// p1 (dia 10) fica com a do dia 9 e deixa a do dia 20 para p2 (dia 19); se pegasse a do dia 20, p2 ficaria sem
+		// par. A pendente sem par (valor 7, a primeira por data) não pode parar a conferência.
+		x := novaRodada(t, false)
+		x.rodar(t, `{"results":[
+			{"id":"e20","date":"2026-10-20T12:00:00Z","amount":100,"type":"CREDIT","status":"POSTED"},
+			{"id":"e9","date":"2026-10-09T12:00:00Z","amount":100,"type":"CREDIT","status":"POSTED"},
+			{"id":"p1","date":"2026-10-10T12:00:00Z","amount":100,"type":"CREDIT","status":"PENDING"},
+			{"id":"p2","date":"2026-10-19T12:00:00Z","amount":100,"type":"CREDIT","status":"PENDING"},
+			{"id":"p0","date":"2026-10-03T12:00:00Z","amount":7,"type":"CREDIT","status":"PENDING"}]}`, inicioDoPeriodo, nil)
+		if n := x.valor(t, `SELECT GROUP_CONCAT("PluggyTransactionId") FROM "Transacao" WHERE "Status" = 2`); n != "p0" {
+			t.Errorf("pendentes que ficaram = %s, esperado só p0", n)
+		}
+	})
+	t.Run("pendente sem efetivada igual continua", func(t *testing.T) {
+		x := novaRodada(t, false)
+		outroValor := `{"id":"e2","date":"2026-10-05T12:00:00Z","amount":99,"type":"CREDIT","status":"POSTED"}`
+		foraDaJanela := `{"id":"e3","date":"2026-10-20T12:00:00Z","amount":100,"type":"CREDIT","status":"POSTED"}`
+		sentido := `{"id":"e4","date":"2026-10-05T12:00:00Z","amount":100,"type":"DEBIT","status":"POSTED"}`
+		x.rodar(t, `{"results":[`+pendenteEm7+`,`+outroValor+`,`+foraDaJanela+`,`+sentido+`]}`, inicioDoPeriodo, nil)
+		if contar(x, t, "p1") != "1" {
+			t.Error("a pendente sem par saiu")
+		}
+	})
+	t.Run("a efetivada de outra conta não cobre a pendente", func(t *testing.T) {
+		x := novaRodada(t, false)
+		x.fab.Transacao(x.fab.Conta(), func(tr *testeapoio.Transacao) {
+			tr.PluggyTransactionId, tr.Data, tr.Valor = p("e9"), tipos.NovaData(2026, 10, 5), testeapoio.Valor("100.0")
+		})
+		x.rodar(t, `{"results":[`+pendenteEm7+`]}`, inicioDoPeriodo, nil)
+		if contar(x, t, "p1") != "1" {
+			t.Error("a pendente saiu por causa de outra conta")
+		}
+	})
+	t.Run("a pendente que o banco efetivou com o mesmo código e outra igual", func(t *testing.T) {
+		x := novaRodada(t, false)
+		x.lancar(t, func(tr *testeapoio.Transacao) {
+			tr.PluggyTransactionId, tr.Status, tr.Data, tr.Valor = p("p1"), pendente, tipos.NovaData(2026, 10, 7), testeapoio.Valor("100.0")
+		})
+		x.lancar(t, func(tr *testeapoio.Transacao) {
+			tr.PluggyTransactionId, tr.Data, tr.Valor = p("e1"), tipos.NovaData(2026, 10, 5), testeapoio.Valor("100.0")
+		})
+		efetivouP1 := `{"id":"p1","date":"2026-10-07T12:00:00Z","amount":100,"type":"CREDIT","status":"POSTED"}`
+		x.rodar(t, `{"results":[`+efetivadaEm5+`,`+efetivouP1+`]}`, inicioDoPeriodo, nil)
+		if contar(x, t, "p1") != "1" || contar(x, t, "e1") != "1" {
+			t.Error("a que o banco efetivou com o mesmo código não é pendente: as duas ficam")
+		}
+	})
+}
+
 func TestTransacaoDeOutraContaFica(t *testing.T) {
 	x := novaRodada(t, false)
 	outra := x.fab.Conta()
