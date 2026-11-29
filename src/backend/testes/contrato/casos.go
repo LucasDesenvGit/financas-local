@@ -151,5 +151,16 @@ func substituir(texto string, variaveis map[string]string) (string, error) {
 	if len(faltando) > 0 {
 		return "", fmt.Errorf("variável não capturada antes: %s", strings.Join(faltando, ", "))
 	}
+	if i := strings.Index(resultado, "{{#"); i >= 0 {
+		return "", fmt.Errorf(`"{{#nome}}" só vale como um valor JSON inteiro no corpo ("campo": "{{#nome}}"), não no caminho nem dentro de um texto: %s`, trecho(resultado[i:]))
+	}
 	return resultado, nil
+}
+
+// trecho é o começo do texto, para a mensagem de erro.
+func trecho(s string) string {
+	if r := []rune(s); len(r) > 40 {
+		return string(r[:40]) + "..."
+	}
+	return s
 }

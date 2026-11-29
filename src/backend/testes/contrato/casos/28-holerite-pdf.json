@@ -1,6 +1,6 @@
 {
   "descricao": "Holerite em PDF do módulo Trabalho (#228, ADR 0068). Usa o emprego 1 do 21-trabalho. Os PDFs são os fictícios do leitor/ficticios (o estilo clássico, com o mês trocado para setembro de 2026 e o CNPJ do emprego), em base64. Lê, recusa o PDF com senha e o que não é PDF, grava setembro e desfaz no fim, para não mudar os arquivos seguintes. Dados fictícios. Roda com a sessão 'principal', logada pelo 00-auth.",
-  "tabelas": ["Holerite"],
+  "tabelas": ["Holerite", "HoleriteRubricaEscolha"],
   "casos": [
     {
       "nome": "ler o holerite de setembro",
@@ -205,6 +205,104 @@
       "nome": "desfazer de novo",
       "metodo": "POST",
       "caminho": "/api/trabalho/empregos/1/holerites/pdf/desfazer/{{chave}}"
+    },
+    {
+      "nome": "confirmar com rubrica desconhecida e tipo corrigido",
+      "comentario": "O 'BENEFICIO EXTRA' não está no dicionário e o 'VALE ALIMENTACAO' vai como outro desconto, não como vale-alimentação: o Confirmar lembra as duas escolhas (HoleriteRubricaEscolha). Setembro já foi desfeito acima, então grava de novo; o Desfazer some com o holerite e as escolhas ficam.",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/empregos/1/holerites/pdf/confirmar",
+      "corpo": {
+        "mes": "2026-09-01",
+        "rubricas": [
+          {
+            "codigo": "001",
+            "descricao": "SALARIO",
+            "referencia": "30,00",
+            "valor": 5000.0,
+            "provento": true,
+            "tipo": 0
+          },
+          {
+            "codigo": "101",
+            "descricao": "HORAS EXTRAS 50%",
+            "referencia": "10,00",
+            "valor": 340.91,
+            "provento": true,
+            "tipo": 1
+          },
+          {
+            "codigo": "102",
+            "descricao": "DSR S/ HORAS EXTRAS",
+            "referencia": "",
+            "valor": 68.18,
+            "provento": true,
+            "tipo": 4
+          },
+          {
+            "codigo": "777",
+            "descricao": "BENEFICIO EXTRA",
+            "referencia": "",
+            "valor": 100.0,
+            "provento": true,
+            "tipo": 3
+          },
+          {
+            "codigo": "998",
+            "descricao": "INSS",
+            "referencia": "12,02",
+            "valor": 601.22,
+            "provento": false,
+            "tipo": 20
+          },
+          {
+            "codigo": "999",
+            "descricao": "IRRF",
+            "referencia": "22,50",
+            "valor": 437.45,
+            "provento": false,
+            "tipo": 21
+          },
+          {
+            "codigo": "210",
+            "descricao": "VALE TRANSPORTE 6%",
+            "referencia": "6,00",
+            "valor": 300.0,
+            "provento": false,
+            "tipo": 10
+          },
+          {
+            "codigo": "305",
+            "descricao": "ASSIST. MEDICA",
+            "referencia": "",
+            "valor": 150.0,
+            "provento": false,
+            "tipo": 12
+          },
+          {
+            "codigo": "220",
+            "descricao": "VALE ALIMENTACAO",
+            "referencia": "",
+            "valor": 50.0,
+            "provento": false,
+            "tipo": 14
+          }
+        ],
+        "salarioBase": 5000.0,
+        "baseInss": 5409.09,
+        "baseFgts": 5409.09,
+        "fgtsDoMes": 432.73
+      },
+      "capturar": {
+        "chaveEscolhas": "/desfazer"
+      },
+      "normalizar": {
+        "/desfazer": "texto"
+      }
+    },
+    {
+      "nome": "desfazer a das escolhas",
+      "metodo": "POST",
+      "caminho": "/api/trabalho/empregos/1/holerites/pdf/desfazer/{{chaveEscolhas}}"
     }
   ]
 }

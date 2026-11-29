@@ -151,6 +151,11 @@ func TestPonteiroESubstituir(t *testing.T) {
 	if _, err := substituir(`{"contaId":"{{#id}}"}`, map[string]string{"id": "abc"}); err == nil {
 		t.Error("número capturado que não é inteiro tem de dar erro")
 	}
+	for _, ruim := range []string{"/api/x/{{#id}}", `{"texto":"conta {{#id}}"}`, `{"n":{{#id}}}`} {
+		if _, err := substituir(ruim, map[string]string{"id": "8"}); err == nil || !strings.Contains(err.Error(), "{{#nome}}") {
+			t.Errorf("{{#}} fora de um valor JSON inteiro em %q tem de dar erro claro, deu %v", ruim, err)
+		}
+	}
 	if _, err := substituir("/api/x/{{falta}}", nil); err == nil {
 		t.Error("variável não capturada tem de dar erro")
 	}
