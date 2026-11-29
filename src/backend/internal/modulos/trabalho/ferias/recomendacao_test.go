@@ -340,6 +340,12 @@ func TestFeriadosDaJanela(t *testing.T) {
 	if !ok || j.Ganho != 3 || len(j.Feriados) != 1 || j.Feriados[0].Nome != "Depois" || j.FolgaInicio.String() != "2026-12-15" {
 		t.Errorf("só o feriado de depois: %+v, %v", j, ok)
 	}
+	// O feriado no último dia das férias (sexta 18/12) está dentro delas: a folga de depois começa no sábado, e ele não entra.
+	ultimo := []feriados.Feriado{{Data: dez(18), Nome: "Último dia", Origem: feriados.OrigemLocal}}
+	j, ok = NovoCalendario(emprego.SemanaSegundaASexta, ultimo, nil).janela(dez(7), 12)
+	if !ok || j.Ganho != 4 || len(j.Feriados) != 0 {
+		t.Errorf("feriado no último dia das férias: %+v, %v", j, ok)
+	}
 	// O feriado que cai num dia de descanso não dá folga a mais, e não entra na lista: no domingo 06/12 e no sábado 05/12 da
 	// semana de 5 dias, o ganho segue 4; na semana de 6 dias, o sábado é dia de trabalho, e o feriado nele conta.
 	fimDeSemana := []feriados.Feriado{{Data: dez(5), Nome: "Sábado", Origem: feriados.OrigemLocal}, {Data: dez(6), Nome: "Domingo", Origem: feriados.OrigemLocal}}

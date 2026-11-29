@@ -95,18 +95,6 @@ func (c Calendario) folga(d tipos.Data) bool {
 	return c.descanso(d) || len(c.feriados[d.NumeroDoDia()]) > 0
 }
 
-// feriadosDe são os feriados que dão folga a mais nos dias de primeiro a ultimo: o que cai num dia de descanso não
-// entra, porque não muda nada.
-func (c Calendario) feriadosDe(primeiro, ultimo tipos.Data) []feriados.Feriado {
-	lista := []feriados.Feriado{}
-	for d := primeiro; !d.Depois(ultimo); d = d.SomarDias(1) {
-		if !c.descanso(d) {
-			lista = append(lista, c.feriados[d.NumeroDoDia()]...)
-		}
-	}
-	return lista
-}
-
 // emFerias é o dia que já está numa fração agendada.
 func (c Calendario) emFerias(d tipos.Data) bool {
 	return slices.ContainsFunc(c.agendadas, func(a Intervalo) bool { return a.cruza(Intervalo{d, d}) })
@@ -138,7 +126,14 @@ func (c Calendario) janela(inicio tipos.Data, n int) (Janela, bool) {
 	}
 	j := Janela{Inicio: inicio, Fim: fim, Dias: n, FolgaInicio: inicio.SomarDias(-antes), FolgaFim: fim.SomarDias(depois),
 		FolgaTotal: n + antes + depois, Ganho: antes + depois}
-	j.Feriados = append(c.feriadosDe(j.FolgaInicio, inicio.SomarDias(-1)), c.feriadosDe(fim.SomarDias(1), j.FolgaFim)...)
+	// Os feriados da folga de antes e de depois: o que cai num dia de descanso não dá folga a mais e não entra, e o que cai
+	// dentro das férias também não.
+	j.Feriados = []feriados.Feriado{}
+	for d := j.FolgaInicio; !d.Depois(j.FolgaFim); d = d.SomarDias(1) {
+		if (d.Antes(inicio) || d.Depois(fim)) && !c.descanso(d) {
+			j.Feriados = append(j.Feriados, c.feriados[d.NumeroDoDia()]...)
+		}
+	}
 	return j, true
 }
 
