@@ -6,7 +6,7 @@ Abre o banco, dá a transação e cria e atualiza o esquema ao iniciar. Grava no
 |---|---|
 | Abrir o banco e fazer transação | `banco.go`: `Abrir`, `EmTransacao`, `DBTX` |
 | Tipos no formato do EF Core (o formato de cada um está no comentário dele) | [`internal/plataforma/tipos`](../tipos): `Decimal`, `Data`, `DataHora`, `Guid` |
-| Consultas | à mão, com `?` para todo valor, no pacote de quem as usa, sobre um `DBTX` ([ADR 0074](../../../../../docs/adr/0074-consultas-escritas-a-mao-sem-o-sqlc.md)) |
+| Consultas | à mão, com `?` para todo valor, no pacote de quem as usa, sobre um `DBTX`; filtro opcional monta o `WHERE` com pedaços fixos e uma lista de argumentos, nunca com o texto do usuário ([ADR 0074](../../../../../docs/adr/0074-consultas-escritas-a-mao-sem-o-sqlc.md)) |
 | Criar e atualizar o banco | `esquema_banco.go`: `AplicarEsquema` ([ADR 0003](../../../../../docs/adr/0003-esquema-por-scripts-sql-idempotentes.md)); mudar a estrutura, em [docs/BANCO-DE-DADOS.md](../../../../../docs/BANCO-DE-DADOS.md#como-alterar-a-estrutura) |
 | Relógio no fuso de Brasília | [`internal/plataforma/relogio`](../relogio) |
 
