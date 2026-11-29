@@ -129,7 +129,7 @@ export const GLOSSARIO = {
   },
   openFinance: {
     termo: 'Open Finance',
-    definicao: 'O sistema do Banco Central em que o seu banco compartilha os seus dados com outro serviço, só com o seu consentimento. No site, os extratos, os cartões e os investimentos chegam por ele, pelo Meu Pluggy.'
+    definicao: 'O sistema, regulado pelo Banco Central, em que o seu banco compartilha os seus dados com outro serviço, só com o seu consentimento. No site, os extratos, os cartões e os investimentos chegam por ele, pelo Meu Pluggy.'
   },
   ptax: {
     termo: 'PTAX',

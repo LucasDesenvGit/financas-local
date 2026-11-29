@@ -32,7 +32,7 @@ Restrições:
     - **Um processo novo**, que é uma fronteira no modelo de ameaças.
     - **Precisa estar instalado**, no `.msi` ou à parte. O tamanho no Windows não foi medido: *inferido* na casa das dezenas de MB com as bibliotecas.
     - No Linux, a versão vem do pacote da distribuição (`tesseract-ocr`, `tesseract-ocr-por`).
-    - **Foto torta ou com sombra** pede preparo da imagem. O Tesseract endireita e ajusta o contraste, mas não corrige a perspectiva.
+    - **Foto torta ou com sombra** pede preparo da imagem. O Tesseract faz parte disso (endireitar, contraste); a perspectiva da foto de celular, não.
 - **tesseract.js** (Apache-2.0) **no navegador**, com WebAssembly.
   - Prós:
     - Nada a instalar além do site, igual no Windows e no Linux.
