@@ -175,7 +175,7 @@ func classificar(ctx context.Context, err error) error {
 	return fmt.Errorf("%w: %w", ErrRede, err)
 }
 
-// CriarSessao autentica na Pluggy. Sem nova tentativa.
+// CriarSessao autentica na Pluggy, com a mesma política de nova tentativa das consultas (ver tentar).
 func (c *Cliente) CriarSessao(ctx context.Context, clientId, clientSecret string) (Sessao, error) {
 	credenciais, err := json.Marshal(struct {
 		ClientId     string `json:"clientId"`
@@ -184,12 +184,14 @@ func (c *Cliente) CriarSessao(ctx context.Context, clientId, clientSecret string
 	if err != nil {
 		return Sessao{}, errors.New("montar as credenciais da Pluggy")
 	}
-	req, err := c.novoPedido(ctx, http.MethodPost, "auth", bytes.NewReader(credenciais))
-	if err != nil {
-		return Sessao{}, err
-	}
-	req.Header.Set("Content-Type", "application/json; charset=utf-8")
-	r, err := c.enviar(req)
+	r, err := c.tentar(ctx, "auth", func() (*http.Request, error) {
+		req, err := c.novoPedido(ctx, http.MethodPost, "auth", bytes.NewReader(credenciais)) // o corpo é lido: um leitor novo por tentativa
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Content-Type", "application/json; charset=utf-8")
+		return req, nil
+	})
 	if err != nil {
 		return Sessao{}, err
 	}
@@ -326,38 +328,54 @@ func extrairCursor(proximo string) string {
 	return ""
 }
 
-// obter: a falha de rede tenta 3 vezes; o 429 e o 5xx, 4 vezes.
+// obter faz o GET e lê o JSON; a nova tentativa é a de tentar.
 func (c *Cliente) obter(ctx context.Context, s Sessao, caminho string, destino any) error {
-	for tentativa := 1; ; tentativa++ {
+	r, err := c.tentar(ctx, caminho, func() (*http.Request, error) {
 		req, err := c.novoPedido(ctx, http.MethodGet, caminho, nil)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		req.Header.Set("X-API-KEY", s.chave)
 		req.Header.Set("Accept", "application/json")
+		return req, nil
+	})
+	if err != nil {
+		return err
+	}
+	if r.sucesso() {
+		return lerCorpo(r.corpo, caminho, destino)
+	}
+	return erroDeStatus(r, caminho)
+}
 
+// tentar envia o pedido que montar cria (um novo a cada tentativa, porque o corpo do POST é lido uma vez só): a falha
+// de rede tenta 3 vezes; o 429 e o 5xx, 4 vezes. Devolve a primeira resposta que não é transitória, ou a última do
+// 429 e do 5xx, para o chamador dar a mensagem do status. O tempo esgotado e o cancelamento não tentam de novo.
+func (c *Cliente) tentar(ctx context.Context, caminho string, montar func() (*http.Request, error)) (*resposta, error) {
+	for tentativa := 1; ; tentativa++ {
+		req, err := montar()
+		if err != nil {
+			return nil, err
+		}
 		r, err := c.enviar(req)
 		if errors.Is(err, ErrRede) && tentativa < tentativasDeRede {
 			c.log.Warn("falha de rede ao chamar a Pluggy", "origem", "Open Finance",
 				"recurso", recursoParaLog(caminho), "erro", err.Error(), "tentativa", tentativa)
 			if err := c.esperar(ctx, time.Duration(2*tentativa)*time.Second); err != nil {
-				return err
+				return nil, err
 			}
 			continue
 		}
 		if err != nil {
-			return err
-		}
-		if r.sucesso() {
-			return lerCorpo(r.corpo, caminho, destino)
+			return nil, err
 		}
 		if (r.status == http.StatusTooManyRequests || r.status >= 500) && tentativa < tentativasTransitorio {
 			if err := c.esperar(ctx, esperaDoTransitorio(r.retryAfter, tentativa)); err != nil {
-				return err
+				return nil, err
 			}
 			continue
 		}
-		return erroDeStatus(r, caminho)
+		return r, nil
 	}
 }
 
@@ -404,7 +422,7 @@ func caminhoSemQuery(caminho string) string {
 func recursoParaLog(caminho string) string {
 	recurso, _, _ := strings.Cut(caminhoSemQuery(caminho), "/")
 	switch recurso {
-	case "items", "accounts", "categories", "investments", "loans":
+	case "auth", "items", "accounts", "categories", "investments", "loans":
 		return recurso
 	case "v2":
 		return "v2/transactions"
