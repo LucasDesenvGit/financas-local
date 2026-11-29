@@ -79,9 +79,11 @@ func TestModelBindingDosNumeros(t *testing.T) {
 func TestIdDaRota(t *testing.T) {
 	mux, _, _ := rotasDeTeste(t)
 	for _, caminho := range []string{"/api/categorias/abc", "/api/categorias/2147483648", "/api/regras/1.5", "/api/regras-descricao/-"} {
-		resp := testeapoio.Chamar(t, mux, "DELETE", caminho, "")
-		if resp.Status != http.StatusNotFound || len(resp.Corpo) != 0 {
-			t.Errorf("DELETE %s: %d %q; esperado 404 sem corpo", caminho, resp.Status, resp.Corpo)
+		for _, metodo := range []string{"PUT", "DELETE"} {
+			resp := testeapoio.Chamar(t, mux, metodo, caminho, `{}`)
+			if resp.Status != http.StatusNotFound || len(resp.Corpo) != 0 {
+				t.Errorf("%s %s: %d %q; esperado 404 sem corpo", metodo, caminho, resp.Status, resp.Corpo)
+			}
 		}
 	}
 	resp := testeapoio.Chamar(t, mux, "DELETE", "/api/categorias/2147483647", "")

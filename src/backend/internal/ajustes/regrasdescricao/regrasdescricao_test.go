@@ -67,6 +67,20 @@ func TestCarregarNaOrdemDoCSharp(t *testing.T) {
 	}
 }
 
+// Regra: a com faixa vem antes mesmo gravada primeiro (a ordem do banco não decide).
+func TestCarregarComFaixaGravadaAntes(t *testing.T) {
+	db := testeapoio.NovoBancoVazio(t)
+	faixa := gravarRegra(t, db, "L", categorizacao.Contem, "faixa", dec("1"), nil, "2026-01-01 00:00:00", true)
+	sem := gravarRegra(t, db, "LOJA", categorizacao.Igual, "sem faixa", nil, nil, "2026-01-01 00:00:00", true)
+	rs, err := Carregar(t.Context(), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rs.regras) != 2 || rs.regras[0].id != faixa || rs.regras[1].id != sem {
+		t.Fatalf("ordem %+v, esperado [%d %d]", rs.regras, faixa, sem)
+	}
+}
+
 // Regra: NaFaixa (#241): sem o sinal, pontas inclusivas e opcionais.
 func TestNaFaixa(t *testing.T) {
 	casos := []struct {
@@ -212,18 +226,5 @@ func TestReaplicarNaoGrava(t *testing.T) {
 	var noBanco string
 	if err := db.QueryRow(`SELECT Descricao FROM Transacao WHERE Id = ?`, muda.Id).Scan(&noBanco); err != nil || noBanco != "LOJA X" {
 		t.Errorf("o Reaplicar gravou (%q, %v): quem grava é quem chama", noBanco, err)
-	}
-}
-
-// Regra: mesmoId compara dois Ids anuláveis (nil só é igual a nil).
-func TestMesmoId(t *testing.T) {
-	casos := []struct {
-		a, b     *int64
-		esperado bool
-	}{{nil, nil, true}, {nil, p(int64(1)), false}, {p(int64(1)), nil, false}, {p(int64(1)), p(int64(1)), true}, {p(int64(1)), p(int64(2)), false}}
-	for _, c := range casos {
-		if got := tipos.MesmoId(c.a, c.b); got != c.esperado {
-			t.Errorf("tipos.MesmoId(%v, %v) = %v", c.a, c.b, got)
-		}
 	}
 }
