@@ -284,6 +284,10 @@ func TestCriarSessaoTentaDeNovo(t *testing.T) {
 	})
 }
 
+func mensagemFora(status int) string {
+	return fmt.Sprintf("A Pluggy está fora do ar ou instável (HTTP %d). Tente de novo mais tarde.", status)
+}
+
 func TestStatusDeErroDoGet(t *testing.T) {
 	longo := strings.Repeat("é", 301)
 	casos := []struct {
@@ -296,11 +300,19 @@ func TestStatusDeErroDoGet(t *testing.T) {
 		{"401", testeapoio.NaoAutorizado, "Acesso negado pela Pluggy. Verifique as credenciais e a autorização do Meu Pluggy.", 401, 1},
 		{"403", testeapoio.RespostaDeFora{Status: 403}, "Acesso negado pela Pluggy. Verifique as credenciais e a autorização do Meu Pluggy.", 403, 1},
 		{"404", testeapoio.RespostaDeFora{Status: 404}, "Recurso não encontrado na Pluggy (items/item-1). Confira o Item ID.", 404, 1},
-		{"400, com o corpo", testeapoio.RespostaDeFora{Status: 400, Corpo: "ruim"}, "Erro HTTP 400 da Pluggy em items/item-1: ruim", 400, 1},
-		{"corpo cortado em 300 caracteres", testeapoio.RespostaDeFora{Status: 400, Corpo: longo}, "Erro HTTP 400 da Pluggy em items/item-1: " + strings.Repeat("é", 300), 400, 1},
-		{"429 esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 429, Corpo: "calma"}, "Erro HTTP 429 da Pluggy em items/item-1: calma", 429, 4},
-		{"500 esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 500, Corpo: "caiu"}, "Erro HTTP 500 da Pluggy em items/item-1: caiu", 500, 4},
-		{"503 esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 503}, "Erro HTTP 503 da Pluggy em items/item-1: ", 503, 4},
+		{"400 com JSON da Pluggy, com o corpo", testeapoio.RespostaDeFora{Status: 400, Corpo: `{"message":"ruim"}`}, `Erro HTTP 400 da Pluggy em items/item-1: {"message":"ruim"}`, 400, 1},
+		{"JSON cortado em 300 caracteres", testeapoio.RespostaDeFora{Status: 400, Corpo: `{"message":"` + longo + `"}`}, `Erro HTTP 400 da Pluggy em items/item-1: {"message":"` + strings.Repeat("é", 300-len(`{"message":"`)), 400, 1},
+		{"400 com corpo que não é JSON, sem o corpo", testeapoio.RespostaDeFora{Status: 400, Corpo: "ruim"}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"400 com JSON quebrado", testeapoio.RespostaDeFora{Status: 400, Corpo: `{"message":`}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"400 com JSON que não é objeto", testeapoio.RespostaDeFora{Status: 400, Corpo: `["ruim"]`}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"400 sem corpo", testeapoio.RespostaDeFora{Status: 400}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"429 com JSON esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 429, Corpo: `{"message":"calma"}`}, `Erro HTTP 429 da Pluggy em items/item-1: {"message":"calma"}`, 429, 4},
+		{"429 com corpo que não é JSON, sem o corpo", testeapoio.RespostaDeFora{Status: 429, Corpo: "calma"}, "A Pluggy respondeu com um erro inesperado (HTTP 429 em items/item-1).", 429, 4},
+		{"500 esgota as 4 tentativas, sem o corpo", testeapoio.RespostaDeFora{Status: 500, Corpo: "caiu"}, mensagemFora(500), 500, 4},
+		{"500 com JSON também não leva o corpo", testeapoio.RespostaDeFora{Status: 500, Corpo: `{"message":"caiu"}`}, mensagemFora(500), 500, 4},
+		{"502 com HTML do gateway (#849)", testeapoio.RespostaDeFora{Status: 502, Corpo: "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>nginx</body>\r\n</html>"}, mensagemFora(502), 502, 4},
+		{"503 sem corpo", testeapoio.RespostaDeFora{Status: 503}, mensagemFora(503), 503, 4},
+		{"504 com HTML", testeapoio.RespostaDeFora{Status: 504, Corpo: "<html>Gateway Time-out</html>"}, mensagemFora(504), 504, 4},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nome, func(t *testing.T) {
