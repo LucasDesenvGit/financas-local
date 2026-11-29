@@ -32,12 +32,16 @@ func (c cofreFalso) Decifrar(_, gravado string) (string, error) {
 }
 
 type trocosFalsos struct {
-	chamadas int
-	erro     error
+	chamadas      int
+	erro          error
+	aoClassificar func()
 }
 
 func (f *trocosFalsos) ClassificarTrocosSemDuvida(context.Context) (int, error) {
 	f.chamadas++
+	if f.aoClassificar != nil {
+		f.aoClassificar()
+	}
 	return 0, f.erro
 }
 

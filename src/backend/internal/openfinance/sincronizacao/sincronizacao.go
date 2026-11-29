@@ -268,8 +268,17 @@ func (r *rodada) sincronizarConexao(ctx context.Context, conexao int64) (Resulta
 	}
 
 	novas, atualizadas := 0, 0
+	// O cancelamento do contexto (a página recarregou, o serviço parou) e o pânico saem daqui sem passar pelo fim: a linha fecha
+	// aqui, para o histórico não mostrar uma sincronização sem fim (#849).
+	fechada := false
+	defer func() {
+		if !fechada {
+			r.fecharInterrompida(ctx, logId, novas, atualizadas)
+		}
+	}()
 	err = r.executar(ctx, conexao, logId, &novas, &atualizadas)
 	if err == nil {
+		fechada = true
 		return Resultado{Sucesso: true, TransacoesNovas: novas, TransacoesAtualizadas: atualizadas}, nil
 	}
 	if ctx.Err() != nil {
@@ -282,14 +291,30 @@ func (r *rodada) sincronizarConexao(ctx context.Context, conexao int64) (Resulta
 		mensagem = erroPluggy.Mensagem
 	}
 	mensagem = limitado(mensagem, 2000)
-	if _, err := r.db.ExecContext(ctx, `UPDATE "ConexaoBancaria" SET "UltimoErro" = ? WHERE "Id" = ?`, mensagem, conexao); err != nil {
-		return Resultado{}, fmt.Errorf("gravar o erro da conexão: %w", err)
-	}
+	// O log fecha antes da conexão: se a gravação da conexão falhar, a linha já está fechada com o erro.
 	if _, err := r.db.ExecContext(ctx, `UPDATE "SincronizacaoLog" SET "Sucesso" = 0, "FinalizadoEm" = ?, "TransacoesNovas" = ?,
 		"TransacoesAtualizadas" = ?, "Mensagem" = ? WHERE "Id" = ?`, r.agora(), novas, atualizadas, mensagem, logId); err != nil {
 		return Resultado{}, fmt.Errorf("gravar o log da falha: %w", err)
 	}
+	fechada = true
+	if _, err := r.db.ExecContext(ctx, `UPDATE "ConexaoBancaria" SET "UltimoErro" = ? WHERE "Id" = ?`, mensagem, conexao); err != nil {
+		return Resultado{}, fmt.Errorf("gravar o erro da conexão: %w", err)
+	}
 	return Resultado{TransacoesNovas: novas, TransacoesAtualizadas: atualizadas, Mensagem: &mensagem}, nil
+}
+
+// fecharInterrompida fecha a linha que ficou aberta. Não usa o contexto da rodada, que pode ser justamente o cancelado, e só
+// mexe na linha ainda sem fim: a que já fechou com sucesso (e foi cancelada nas rotinas do fim) fica como está.
+func (r *rodada) fecharInterrompida(ctx context.Context, logId int64, novas, atualizadas int) {
+	mensagem := "Sincronização interrompida por um erro inesperado."
+	if ctx.Err() != nil {
+		mensagem = "Sincronização interrompida: a requisição foi cancelada ou o serviço parou."
+	}
+	_, err := r.db.ExecContext(context.WithoutCancel(ctx), `UPDATE "SincronizacaoLog" SET "Sucesso" = 0, "FinalizadoEm" = ?, "TransacoesNovas" = ?,
+		"TransacoesAtualizadas" = ?, "Mensagem" = ? WHERE "Id" = ? AND "FinalizadoEm" IS NULL`, r.agora(), novas, atualizadas, mensagem, logId)
+	if err != nil {
+		r.log.Error("não foi possível fechar o log da sincronização", "origem", "Open Finance", "log", logId, "erro", err)
+	}
 }
 
 // executar é o corpo do try do SincronizarConexaoAsync: novas e atualizadas ficam certas mesmo com o erro no meio.
