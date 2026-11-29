@@ -184,14 +184,7 @@ func (c *Cliente) CriarSessao(ctx context.Context, clientId, clientSecret string
 	if err != nil {
 		return Sessao{}, errors.New("montar as credenciais da Pluggy")
 	}
-	r, err := c.tentar(ctx, "auth", func() (*http.Request, error) {
-		req, err := c.novoPedido(ctx, http.MethodPost, "auth", bytes.NewReader(credenciais)) // o corpo é lido: um leitor novo por tentativa
-		if err != nil {
-			return nil, err
-		}
-		req.Header.Set("Content-Type", "application/json; charset=utf-8")
-		return req, nil
-	})
+	r, err := c.tentar(ctx, http.MethodPost, "auth", credenciais, map[string]string{"Content-Type": "application/json; charset=utf-8"})
 	if err != nil {
 		return Sessao{}, err
 	}
@@ -330,15 +323,7 @@ func extrairCursor(proximo string) string {
 
 // obter faz o GET e lê o JSON; a nova tentativa é a de tentar.
 func (c *Cliente) obter(ctx context.Context, s Sessao, caminho string, destino any) error {
-	r, err := c.tentar(ctx, caminho, func() (*http.Request, error) {
-		req, err := c.novoPedido(ctx, http.MethodGet, caminho, nil)
-		if err != nil {
-			return nil, err
-		}
-		req.Header.Set("X-API-KEY", s.chave)
-		req.Header.Set("Accept", "application/json")
-		return req, nil
-	})
+	r, err := c.tentar(ctx, http.MethodGet, caminho, nil, map[string]string{"X-API-KEY": s.chave, "Accept": "application/json"})
 	if err != nil {
 		return err
 	}
@@ -348,14 +333,21 @@ func (c *Cliente) obter(ctx context.Context, s Sessao, caminho string, destino a
 	return erroDeStatus(r, caminho)
 }
 
-// tentar envia o pedido que montar cria (um novo a cada tentativa, porque o corpo do POST é lido uma vez só): a falha
+// tentar envia o pedido, com um *http.Request novo a cada tentativa (o corpo do POST é lido uma vez só): a falha
 // de rede tenta 3 vezes; o 429 e o 5xx, 4 vezes. Devolve a primeira resposta que não é transitória, ou a última do
 // 429 e do 5xx, para o chamador dar a mensagem do status. O tempo esgotado e o cancelamento não tentam de novo.
-func (c *Cliente) tentar(ctx context.Context, caminho string, montar func() (*http.Request, error)) (*resposta, error) {
+func (c *Cliente) tentar(ctx context.Context, metodo, caminho string, corpo []byte, cabecalhos map[string]string) (*resposta, error) {
 	for tentativa := 1; ; tentativa++ {
-		req, err := montar()
+		var leitor io.Reader
+		if corpo != nil {
+			leitor = bytes.NewReader(corpo)
+		}
+		req, err := c.novoPedido(ctx, metodo, caminho, leitor)
 		if err != nil {
 			return nil, err
+		}
+		for nome, valor := range cabecalhos {
+			req.Header.Set(nome, valor)
 		}
 		r, err := c.enviar(req)
 		if errors.Is(err, ErrRede) && tentativa < tentativasDeRede {

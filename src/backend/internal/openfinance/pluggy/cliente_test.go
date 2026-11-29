@@ -906,3 +906,15 @@ func TestSessaoNaoMostraAChave(t *testing.T) {
 		}
 	}
 }
+
+func TestCaminhoInvalidoNaoVaiParaARede(t *testing.T) {
+	c, falsa, esperas := pluggyFalsa(t)
+	var item Item
+	err := c.obter(t.Context(), sessao, "items/%zz-id-secreto", &item)
+	if err == nil || strings.Contains(err.Error(), "id-secreto") {
+		t.Fatalf("obter = %v, esperado erro sem o caminho", err)
+	}
+	if len(falsa.Pedidos()) != 0 || len(*esperas) != 0 {
+		t.Errorf("%d pedidos e %d esperas, esperado nenhum", len(falsa.Pedidos()), len(*esperas))
+	}
+}
