@@ -38,7 +38,8 @@ const (
 	MensagemGrande       = "O PDF passa do limite (700 KB e 5 páginas): mande só o holerite."
 	MensagemSenha        = "O PDF tem senha: digite a senha para abrir. Ela é usada só para abrir o arquivo e não fica guardada."
 	MensagemSenhaErrada  = "A senha não abriu o PDF. Confira e tente de novo."
-	MensagemSemTexto     = "Este PDF é uma imagem, e por enquanto o leitor só lê PDF com texto. Dá para digitar o holerite."
+	MensagemSemTexto     = "Este PDF é uma imagem (escaneado ou foto), e por enquanto o leitor só lê PDF com texto. Dá para digitar o holerite."
+	MensagemCriptografia = "Este PDF tem uma proteção que o leitor não abre (não é a senha). Dá para tentar abri-lo no navegador, imprimir e escolher “Salvar como PDF”, e mandar a cópia; ou digitar o holerite."
 	MensagemIlegivel     = "O PDF não abriu: ele pode estar corrompido. Tente baixar de novo."
 	MensagemPesado       = "O conteúdo do PDF passa do limite do leitor: ele não parece um holerite. Dá para digitar o holerite."
 	MensagemDemorou      = "O PDF demorou demais para ler, e a leitura parou: ele pode estar corrompido. Tente baixar de novo."
@@ -105,6 +106,8 @@ func (s *Servico) lerHTTP(w http.ResponseWriter, r *http.Request) {
 		respostas.Mensagem(w, http.StatusBadRequest, MensagemNaoEPDF)
 	case errors.Is(err, leitor.ErrGrande):
 		respostas.Mensagem(w, http.StatusBadRequest, MensagemGrande)
+	case errors.Is(err, leitor.ErrCriptografia):
+		respostas.Mensagem(w, http.StatusBadRequest, MensagemCriptografia)
 	case errors.Is(err, leitor.ErrIlegivel):
 		respostas.Mensagem(w, http.StatusBadRequest, MensagemIlegivel)
 	case errors.Is(err, leitor.ErrPesado):
