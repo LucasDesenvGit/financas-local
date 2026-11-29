@@ -10,7 +10,7 @@ import { abrirTransacoes, parametrosDaUrl } from '../apoio/transacoes';
 
 /**
  * Regressão: na Visão anual, cada parte de "Para onde vai a sua renda" (regra 50/30/20) leva a Transações com as
- * transações que a formam, no mesmo período do gráfico (detalhe por navegação, ADR 0059). O clique no gráfico é
+ * transações que a formam, no mesmo período do gráfico (detalhe por navegação, ADR 0018). O clique no gráfico é
  * atalho; a legenda em HTML é o caminho por teclado e toque (WCAG 2.1.1).
  */
 describe('Regressão: 50/30/20 da Visão anual abre as transações de cada parte', () => {

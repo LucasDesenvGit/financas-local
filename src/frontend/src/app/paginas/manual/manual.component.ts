@@ -23,11 +23,11 @@ function textoVisivel(secao: SecaoManual): string {
 }
 
 /**
- * Manual do site (#113, ADR 0071). /manual: índice dos capítulos (Shneiderman: visão geral primeiro) e busca;
+ * Manual do site (#113, ADR 0026). /manual: índice dos capítulos (Shneiderman: visão geral primeiro) e busca;
  * /manual/<capitulo>#<secao>: o capítulo, com cada seção em "uma linha → print → até 4 tópicos
  * (→ passo a passo, só quando a ordem importa) → abrir a tela → Mais detalhes, fechado" (Nielsen 8, minimalista, e 10, ajuda
  * focada na tarefa; NN/g, divulgação progressiva; o <details> nativo abre com Enter e Espaço, WCAG 2.1.1). Capítulo e busca
- * ficam na URL (ADR 0059).
+ * ficam na URL (ADR 0018).
  */
 @Component({
   selector: 'app-manual',
@@ -230,7 +230,7 @@ export class ManualComponent {
     return MANUAL[MANUAL.indexOf(c) + passo] ?? null;
   }
 
-  /** A busca vai para a URL (replaceUrl: o voltar do navegador não passa por cada letra; ADR 0059). */
+  /** A busca vai para a URL (replaceUrl: o voltar do navegador não passa por cada letra; ADR 0018). */
   mudarBusca(texto: string): void {
     void this.router.navigate([], {
       relativeTo: this.rota, queryParams: { busca: texto.trim() ? texto : null }, replaceUrl: true

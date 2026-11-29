@@ -3,7 +3,7 @@ import { PrivacidadeService } from '../../../src/app/core/privacidade.service';
 import { abrirConferencia, conferencia, taxa, troco } from '../apoio/conferencia';
 
 /**
- * Usabilidade de "Conferir investimentos" (ADR 0044). Shneiderman (o total antes do detalhe); Nielsen 1 (o que foi
+ * Usabilidade de "Conferir investimentos" (ADR 0027). Shneiderman (o total antes do detalhe); Nielsen 1 (o que foi
  * encontrado, em uma frase), 2 (palavras do dia a dia), 3 e 5 (nada muda sem confirmar; correção sugerida já marcada,
  * mas desmarcável); Progressive Disclosure (lista longa recolhida); WCAG 2.1.1 e 4.1.2 (controles nativos com nome).
  */

@@ -225,7 +225,7 @@ As 12 seções do [arc42](https://arc42.org/) e onde cada uma está. O índice s
 | 5. Blocos | [Contêineres](#contêineres) e [Mapa de contextos](#mapa-de-contextos), nesta página, e os [Componentes do site](arquitetura/componentes.md) (nível 3 do C4) |
 | 6. Execução | [Fluxos principais](arquitetura/fluxos.md) |
 | 7. Implantação | [Onde roda o quê](#onde-roda-o-quê), nesta página |
-| 8. Conceitos transversais | [Segurança](SEGURANCA.md), [modelo de ameaças](MODELO-DE-AMEACAS.md), [dados pessoais](DADOS-PESSOAIS.md), [erros](adr/0022-erros-do-sistema-gravados-no-banco.md), [domínio](arquitetura/dominio.md) e [testes](adr/0051-ci-e-testes-do-back-end-em-go.md). **Falta** o contrato da API (#472) |
+| 8. Conceitos transversais | [Segurança](SEGURANCA.md), [modelo de ameaças](MODELO-DE-AMEACAS.md), [dados pessoais](DADOS-PESSOAIS.md), [erros](adr/0022-erros-do-sistema-gravados-no-banco.md), [domínio](arquitetura/dominio.md) e [testes](adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md). **Falta** o contrato da API (#472) |
 | 9. Decisões | [ADRs](adr/README.md) |
 | 10. Qualidade | [Requisitos não funcionais](REQUISITOS-NAO-FUNCIONAIS.md) |
 | 11. Riscos e dívidas | [Modelo de ameaças](MODELO-DE-AMEACAS.md), a [#68](https://github.com/LucasDesenvGit/financas-local/issues/68) e as consequências das ADRs |
@@ -233,7 +233,7 @@ As 12 seções do [arc42](https://arc42.org/) e onde cada uma está. O índice s
 
 ## Back-end — `src/backend`
 
-O site em Go ([ADR 0049](adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md); rodar e testar: [README](../src/backend/README.md)).
+O site em Go ([ADR 0049](adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md); rodar e testar: [README](../src/backend/README.md)).
 
 - **Um executável só** (`cmd/financas`, `financas-go`): serve o Angular do `wwwroot` e a `/api`, em HTTPS em `127.0.0.1:5443`, como serviço do sistema (`internal/plataforma/servicosistema`: Serviço do Windows ou systemd). O `appsettings.json` (ao lado do executável) e o `appsettings.Production.json` (gerado pela instalação) dizem o banco, as chaves e o certificado.
 - **Ao iniciar:** `-aplicar-esquema` cria ou atualiza o banco pelos scripts de `banco/` (embutidos no executável, com a cópia antes de mudar), e `-rotinas-de-partida` roda as sete rotinas que acertam dados (`internal/partida`, #444).
@@ -243,7 +243,7 @@ O site em Go ([ADR 0049](adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.
 - **Erros:** os avisos e erros do log vão para a tabela `ErroSistema` (Configurações › Erros, [ADR 0022](adr/0022-erros-do-sistema-gravados-no-banco.md); `internal/plataforma/erros`, #298).
 - **Banco:** em WAL, no formato que o EF Core gravava (decimal, data e GUID como texto), para os bancos que já existem continuarem os mesmos ([README do banco](../src/backend/internal/plataforma/banco/README.md)). Consultas e dinheiro seguem as regras do [CLAUDE.md](../CLAUDE.md#convenções-de-código).
 - **Datas** sempre no fuso de Brasília (`internal/plataforma/relogio`).
-- **Testes:** cada regra com teste no pacote do assunto, e cada endpoint com o caso de contrato (`testes/contrato`); como, na [ADR 0051](adr/0051-ci-e-testes-do-back-end-em-go.md) e no [CONTRIBUINDO.md](../CONTRIBUINDO.md#testes-do-back-end-go).
+- **Testes:** cada regra com teste no pacote do assunto, e cada endpoint com o caso de contrato (`testes/contrato`); como, na [ADR 0051](adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md) e no [CONTRIBUINDO.md](../CONTRIBUINDO.md#testes-do-back-end-go).
 
 O código fica num pacote por assunto em `internal/<area>/<assunto>` (são mais de 50), com HTTP, regra e banco dentro ([ADR 0056](adr/0056-arquitetura-do-codigo-go-camadas-por-assunto-e-ddd-estrategico.md)). As áreas são as das telas do front-end (`movimentacao`, `planejamento`, `patrimonio`, `analises`, `ajustes`), mais `openfinance` e `plataforma` (#656); a tabela está no [`internal/README.md`](../src/backend/internal/README.md#as-áreas). Os pacotes, agrupados em componentes, com quem chama quem, estão nos [Componentes do site](arquitetura/componentes.md). O padrão de um assunto está no [`internal/README.md`](../src/backend/internal/README.md). Os de infraestrutura:
 
@@ -281,13 +281,13 @@ O caminho de uma tela até a API: a página chama um método do `ApiService`, qu
 | Pasta | Responsabilidade |
 |---|---|
 | `src/app/core/` | `ApiService` (todas as chamadas HTTP), modelos (interfaces TypeScript), autenticação, tema, privacidade, avisos rápidos (`AvisosService`). |
-| `src/app/compartilhado/` | O que duas ou mais partes usam ([ADR 0059](adr/0059-organizacao-e-estado-do-front-end.md)): `ui/` sem assunto do domínio (modal, confirmação, paginação, lista suspensa, campos de data e de valor, [ADR 0032](adr/0032-componentes-padrao-de-ui.md), ícones), `graficos/` (Chart.js), `bancos/`, `lancamentos/` e `glossario/`; na raiz, o pipe de moeda que respeita "ocultar valores" e as utilidades. |
+| `src/app/compartilhado/` | O que duas ou mais partes usam ([ADR 0058](adr/0058-pastas-do-front-end-por-grupo-do-menu-e-por-assunto.md)): `ui/` sem assunto do domínio (modal, confirmação, paginação, lista suspensa, campos de data e de valor, [ADR 0032](adr/0032-controles-padrao-interruptor-e-campo-de-valor.md), ícones), `graficos/` (Chart.js), `bancos/`, `lancamentos/` e `glossario/`; na raiz, o pipe de moeda que respeita "ocultar valores" e as utilidades. |
 | `src/app/layout/` | Estrutura da tela: barra superior e menu lateral, em grupos que abrem e fecham (`MENU` em `shell.component.ts`, [ADR 0046](adr/0046-menu-lateral-em-grupos-que-abrem-e-fecham.md)), e o que só ela usa (calculadora, notificações e os avisos do sino, menu do usuário, privacidade, status da sincronização). |
-| `src/app/paginas/` | Uma subpasta por grupo do menu (`painel/`, `movimentacao/`, `planejamento/`, `patrimonio/`, `analises/`, `ajustes/`, `manual/`), com as telas, as abas e a lógica pura de cada uma ([ADR 0059](adr/0059-organizacao-e-estado-do-front-end.md)); o `entrar.component.ts` fica na raiz. Página grande: componente da tela (estado e API), componentes de apresentação (`input()`/`output()`) e funções puras em `<tela>.ts` ([ADR 0059](adr/0059-organizacao-e-estado-do-front-end.md)). |
+| `src/app/paginas/` | Uma subpasta por grupo do menu (`painel/`, `movimentacao/`, `planejamento/`, `patrimonio/`, `analises/`, `ajustes/`, `manual/`), com as telas, as abas e a lógica pura de cada uma ([ADR 0058](adr/0058-pastas-do-front-end-por-grupo-do-menu-e-por-assunto.md)); o `entrar.component.ts` fica na raiz. Página grande: componente da tela (estado e API), componentes de apresentação (`input()`/`output()`) e funções puras em `<tela>.ts` ([ADR 0059](adr/0059-paginas-grandes-divididas-em-tela-apresentacao-e-funcoes-puras.md)). |
 | `src/styles.css` | Tema (tokens de cor claros/escuros) e componentes visuais globais. |
 | `testes/` | Todos os testes do front-end, fora do build do Angular, com uma subpasta por ferramenta (#634). Na raiz, só o `rodar-afetados.mjs` (`npm run test:afetados`), que serve ao Jest e ao navegador. |
-| `testes/jest/` | Testes com Jest ([ADR 0041](adr/0041-testes-do-front-end-jest-e-playwright.md)): `regressao/`, `usabilidade/` e `apoio/` (API falsa, abertura de telas pelo roteador). É a única pasta do `npm test` (`roots` do `jest.config.js`). |
-| `testes/navegador/` | Testes no navegador com Playwright ([ADR 0041](adr/0041-testes-do-front-end-jest-e-playwright.md)): o build de produção servido com a CSP da API (`servidor.mjs`), a API falsa (`api-falsa.ts`), as fixtures que tratam erro de console, exceção e bloqueio de CSP como falha (`base.ts`) e os prints sob demanda (`fotos.spec.ts`). |
+| `testes/jest/` | Testes com Jest ([ADR 0013](adr/0013-testes-do-front-end-com-jest.md)): `regressao/`, `usabilidade/` e `apoio/` (API falsa, abertura de telas pelo roteador). É a única pasta do `npm test` (`roots` do `jest.config.js`). |
+| `testes/navegador/` | Testes no navegador com Playwright ([ADR 0041](adr/0041-testes-no-navegador-com-playwright.md)): o build de produção servido com a CSP da API (`servidor.mjs`), a API falsa (`api-falsa.ts`), as fixtures que tratam erro de console, exceção e bloqueio de CSP como falha (`base.ts`) e os prints sob demanda (`fotos.spec.ts`). |
 | `testes/arquitetura/` | Teste de arquitetura (quem pode importar quem em `src/app`, #476). Só local: roda com `npm run test:arquitetura`, e nem o `npm test` nem a CI o rodam. |
 
 Angular 22 com zone.js (`provideZoneChangeDetection`) e componentes standalone, todos com `ChangeDetectionStrategy.Eager`: várias telas guardam estado em campos comuns, e o OnPush, padrão do Angular 22, as deixaria sem atualizar.

@@ -2,14 +2,14 @@
 
 - **Status:** Proposta
 - **Data:** 2026-11-07 (issue #338)
-- **Relacionadas:** substitui em parte a [0037](0037-reservas-pelo-valor-do-open-finance.md) (a reserva que é um investimento do Open Finance sai de Reservas); usa a [0045](0045-historico-de-saldo-dos-investimentos-do-open-finance.md) (histórico de saldo), a [0015](0015-parametros-do-sistema-no-banco-editaveis-pelo-site.md) (o que muda um número fica no banco) e a reserva pelo extrato, com conferência, da mesma 0037
+- **Relacionadas:** substitui em parte a [0037](0037-reservas-pelo-valor-do-open-finance.md) (a reserva que é um investimento do Open Finance sai de Reservas); usa a [0045](0045-historico-de-saldo-dos-investimentos-do-open-finance.md) (histórico de saldo), a [0015](0015-parametros-do-sistema-no-banco-editaveis-pelo-site.md) (o que muda um número fica no banco) e a [0010](0010-reservas-estimadas-pelo-extrato.md) (reserva pelo extrato, com conferência)
 
 ## Contexto
 
 Hoje o dinheiro guardado aparece em três lugares de Investimentos, com regras diferentes:
 
 - **Aba "Open Finance":** tudo o que a Pluggy manda em `/investments`, misturado: CDBs ("CDB · Nubank", "CDB · Mercado Pago"), fundos, previdência. São 19 itens na carteira real. O banco informa o saldo e, quase sempre, o valor aplicado. O "Rendimento por mês" (ADR 0045) mostra quanto cada um rendeu, mas o rendimento não tem lugar próprio na tela.
-- **Aba "Reservas":** os "cofrinhos" do extrato ("Dinheiro reservado {nome}", ADR 0037), com o valor que o banco informa quando informa (`bankData`, ADR 0037), e a conferência manual quando não. A reserva não tem rendimento.
+- **Aba "Reservas":** os "cofrinhos" do extrato ("Dinheiro reservado {nome}", ADR 0010), com o valor que o banco informa quando informa (`bankData`, ADR 0037), e a conferência manual quando não. A reserva não tem rendimento.
 - **A mesma aplicação pode estar nos dois:** a caixinha do Nubank chega como CDB em `/investments` e, conforme o banco, também como movimento de reserva no extrato. Contar as duas vezes infla o patrimônio.
 
 A #338 pediu:
@@ -34,7 +34,7 @@ Restrições:
 - **Automática, com a troca manual valendo mais.** **Escolhida** (decidido na #338).
 
 **Onde guardar a escolha e o "rendimento automático":**
-- **No navegador** (ADR 0059):
+- **No navegador** (ADR 0017):
   - **Prós:** simples.
   - **Contras:** muda o valor e o patrimônio, que outro navegador veria diferente.
 - **No banco.** **Escolhida:** o que muda um número fica no banco (ADR 0015).
@@ -52,7 +52,7 @@ Restrições:
 | Grupo | O que entra | Valor | Rendimento |
 |---|---|---|---|
 | **CDBs e caixinhas** (aba nova) | Investimentos do Open Finance de renda fixa (CDB, RDB, LCI, LCA e as caixinhas, que vêm como CDB/RDB), e as reservas que viraram caixinha | O saldo que o banco informa (que já tem o rendimento) ou, sem ele, a estimativa abaixo | Identificado e somado no valor |
-| **Reservas** (aba que já existe) | As reservas do extrato e do `bankData` que não são caixinha | Como hoje (ADR 0037) | **Nenhum automático:** só os aportes e as retiradas, e a conferência |
+| **Reservas** (aba que já existe) | As reservas do extrato e do `bankData` que não são caixinha | Como hoje (ADRs 0010 e 0037) | **Nenhum automático:** só os aportes e as retiradas, e a conferência |
 | **Open Finance** (aba que já existe) | O resto do `/investments`: fundos, previdência, outros | Como hoje | Como hoje (ADR 0045) |
 
 **Classificação automática**, refeita a cada leitura, sem gravar:
@@ -66,7 +66,7 @@ Restrições:
 
 **A escolha da pessoa vale mais**, numa tabela nova, `ClassificacaoAplicacao`. Só tem linha a aplicação que a pessoa mudou; sem linha, vale a automática.
 - **Chave:**
-  - a reserva, como na ADR 0037: `ContaId` + nome, sem diferenciar maiúsculas;
+  - a reserva, como na ADR 0010: `ContaId` + nome, sem diferenciar maiúsculas;
   - ou o investimento: `PluggyInvestmentId`, que não muda entre as sincronizações.
 - **Grupo escolhido:** caixinha ou reserva.
 - **`RendimentoAutomatico`**, ligado por padrão.

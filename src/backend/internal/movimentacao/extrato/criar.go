@@ -133,7 +133,7 @@ func aparadoOuNulo(s *string) *string {
 }
 
 // criar é o lançamento manual (em conta manual, ou o gasto pago por um cofrinho numa do Open Finance, #758). Depois de gravar, as transferências entre contas suas são
-// conferidas de novo (o AcertarTransferenciasAsync, ADR 0036): um lançamento novo pode formar par com outro. As duas
+// conferidas de novo (o AcertarTransferenciasAsync, ADR 0031): um lançamento novo pode formar par com outro. As duas
 // coisas vão numa transação do banco só.
 func (s *Servico) criar(w http.ResponseWriter, r *http.Request) {
 	d, ok := lerSalvarTransacao(w, r)

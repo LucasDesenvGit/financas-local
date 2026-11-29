@@ -233,7 +233,7 @@ func (rs *Regras) AplicarTipo(t *transacoes.Transacao) {
 			return
 		}
 		// Na categoria de transferências, só o texto de estorno vira estorno aqui; o resto segue a regra das
-		// transferências (ADR 0036), que no cartão também dá despesa.
+		// transferências (ADR 0031), que no cartão também dá despesa.
 		if !ehTransferencia || ehTextoDeEstorno(t) {
 			if ehTransferencia {
 				t.CategoriaId = rs.categoriaDoEstorno(t)

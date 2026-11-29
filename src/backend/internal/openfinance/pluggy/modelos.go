@@ -244,7 +244,7 @@ func (p *Participante) Documento() string {
 }
 
 // DadosPagamento são lidos só para saber se pagador e recebedor são a mesma pessoa e descartados: nome e documento não
-// são gravados (#111, ADR 0036).
+// são gravados (#111, ADR 0025).
 type DadosPagamento struct {
 	PaymentMethod *string       `json:"paymentMethod"`
 	Payer         *Participante `json:"payer"`

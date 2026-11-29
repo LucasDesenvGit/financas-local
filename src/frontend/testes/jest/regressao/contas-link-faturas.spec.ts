@@ -2,7 +2,7 @@ import { abrirContas, fatura } from '../apoio/contas';
 
 /**
  * Regressão da UX-12 (#88): "Faturas do mês" no Painel leva a /contas?faturas=ID, que abre direto o histórico de
- * faturas do cartão (detalhe por navegação, ADR 0059), sem a pessoa procurar o cartão. Desde a ADR 0024 o histórico
+ * faturas do cartão (detalhe por navegação, ADR 0018), sem a pessoa procurar o cartão. Desde a ADR 0024 o histórico
  * fica no próprio cartão, recolhido, em vez de numa janela.
  */
 describe('Regressão: link para as faturas de um cartão', () => {

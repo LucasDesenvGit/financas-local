@@ -26,7 +26,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/gerenciador-go/internal/tela"
 )
 
-// O que muda no Linux (ADR 0052): o serviço é do systemd do próprio usuário, então ligar, desligar, copiar o banco e
+// O que muda no Linux (ADR 0033): o serviço é do systemd do próprio usuário, então ligar, desligar, copiar o banco e
 // reinstalar rodam no próprio gerenciador, sem senha.
 
 const (

@@ -15,7 +15,7 @@ import (
 // maximoDeLinhas da caixa de saída: o instalador escreve muito; as mais antigas saem.
 const maximoDeLinhas = 2000
 
-// develop é o "Atualizar para a última do develop" (ADR 0070), com a trava do gerenciador.
+// develop é o "Atualizar para a última do develop" (ADR 0040), com a trava do gerenciador.
 type develop struct {
 	raiz    string // a pasta do clone na branch develop, ou "" (não é instalação de desenvolvimento)
 	rodando bool

@@ -1,4 +1,4 @@
-// Testes do front-end com Jest + jest-preset-angular (ADR 0041).
+// Testes do front-end com Jest + jest-preset-angular (ADR 0013).
 //   npm test                   todos
 //   npm run test:regressao     comportamentos que já quebraram ou que um PR garantiu (não podem voltar)
 //   npm run test:usabilidade   critérios de UI/UX de docs/UI-UX.md (Nielsen, WCAG 2.2) verificáveis sem navegador

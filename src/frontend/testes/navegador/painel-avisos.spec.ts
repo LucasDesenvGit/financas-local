@@ -4,7 +4,7 @@ import { expect, test } from './base';
 /**
  * #206 e #327: os orçamentos estourados num card (os 3 piores, "Ver todos", link para Transações) e os outros avisos em
  * outro, dentro das notificações da barra do topo (o sino). Os dois dá para ocultar, e a escolha sobrevive a recarregar
- * a página (localStorage, ADR 0059).
+ * a página (localStorage, ADR 0017).
  */
 async function abrirSino(page: Page) {
   const sino = page.getByRole('button', { name: /^Notificações/ });

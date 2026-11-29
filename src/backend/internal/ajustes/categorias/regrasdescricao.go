@@ -319,7 +319,7 @@ func (s *Servico) reaplicarDescricoes(ctx context.Context, tx *sql.Tx, antes []*
 
 // recategorizar (#250): depois de uma regra de descrição mudar nomes, a categoria automática dessas transações é
 // resolvida de novo (a regra de categoria olha o nome novo); categoria escolhida à mão fica. Se alguma mudou, grava e
-// acerta as transferências (ADR 0036), como o "reaplicar".
+// acerta as transferências (ADR 0031), como o "reaplicar".
 func (s *Servico) recategorizar(ctx context.Context, tx *sql.Tx, lista []*transacoes.Transacao) error {
 	if len(lista) == 0 {
 		return nil

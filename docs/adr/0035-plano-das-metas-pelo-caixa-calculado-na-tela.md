@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-19 (issue #149)
-- **Relacionadas:** [0059](0059-organizacao-e-estado-do-front-end.md) (estado na URL e preferências); [0041](0041-testes-do-front-end-jest-e-playwright.md) (testes no front-end); [0032](0032-componentes-padrao-de-ui.md) (telas densas)
+- **Relacionadas:** [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (estado na URL); [0013](0013-testes-do-front-end-com-jest.md) (testes no front-end); [0017](0017-preferencias-de-exibicao-no-navegador.md) (preferências); [0021](0021-componentes-padrao-para-graficos-e-telas-densas.md) (telas densas)
 
 ## Contexto
 
@@ -16,7 +16,7 @@ O usuário escolheu a abordagem A + B + C + D da issue:
 - **C.** Percentual da sobra na tela.
 - **D.** "Quanto consigo guardar" recalculando na hora.
 
-O back-end não tem testes automatizados; o front-end tem (Jest, ADR 0041).
+O back-end não tem testes automatizados; o front-end tem (Jest, ADR 0013).
 
 ## Alternativas consideradas
 
@@ -49,7 +49,7 @@ A API também devolve:
 2. no mês atual, a capacidade não passa do saldo previsto no fim do mês nem da melhor sobra recente. Havendo sobra e saldo, recomenda pelo menos R$ 50;
 3. cada meta com prazo pede pela folga de cada mês, como no #90, **até 2× a divisão igual** por mês;
 4. a prioridade decide no aperto, como no #90;
-5. o valor que o usuário diz que consegue guardar (D) vale no lugar da recomendação. Ele fica **na URL** (`?guardar=meta:valor`, ADR 0059) e é só simulação até registrar o aporte;
+5. o valor que o usuário diz que consegue guardar (D) vale no lugar da recomendação. Ele fica **na URL** (`?guardar=meta:valor`, ADR 0018) e é só simulação até registrar o aporte;
 6. a partir do mês seguinte, meses parecidos (até R$ 20 ou 15% de diferença) viram **degraus** com o mesmo valor, com a fatura média como motivo (B). O total não muda.
 
 ## Consequências

@@ -135,7 +135,7 @@ func (s *Servico) removerSecret(w http.ResponseWriter, r *http.Request) {
 	respostas.SemCorpo(w, http.StatusNoContent)
 }
 
-// salvarMeuNome grava o seu nome como aparece nos Pix (#172, ADR 0036) e reclassifica as transferências na hora. Vazio apaga.
+// salvarMeuNome grava o seu nome como aparece nos Pix (#172, ADR 0031) e reclassifica as transferências na hora. Vazio apaga.
 func (s *Servico) salvarMeuNome(w http.ResponseWriter, r *http.Request) {
 	nome := respostas.CampoTexto{Propriedade: "Nome", Maximo: 120, Opcional: true, MensagemDoTamanho: "O nome pode ter até 120 caracteres."}
 	if !respostas.LerObjeto(w, r, &nome) {

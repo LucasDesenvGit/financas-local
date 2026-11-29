@@ -25,7 +25,7 @@ interface LinhaCotas extends Marcavel<CotasDiferentes> { debitoId: number | null
 const LINHAS_VISIVEIS = 8;
 
 /**
- * "Conferir investimentos" (ADR 0044). Mostra, por grupo, o que parece errado e a correção sugerida, já marcada;
+ * "Conferir investimentos" (ADR 0027). Mostra, por grupo, o que parece errado e a correção sugerida, já marcada;
  * nada muda até "Corrigir selecionados", e o aviso tem "Desfazer" (Nielsen 3 e 5). Cada grupo diz em palavras do
  * dia a dia o que aconteceu e para onde vai (Nielsen 2), com o total antes do detalhe (Shneiderman).
  */

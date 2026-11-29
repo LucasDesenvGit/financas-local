@@ -46,7 +46,7 @@ func main() {
 	// Como o Program.cs: --servico ligar|desligar|reiniciar, --backup "destino", --restaurar "cópia" (#533),
 	// --celular ligar|desligar (#684) e
 	// --instalar-pelos-scripts (só na
-	// instalação de desenvolvimento, ADR 0070) são as ações que o próprio gerenciador roda como administrador (UAC),
+	// instalação de desenvolvimento, ADR 0040) são as ações que o próprio gerenciador roda como administrador (UAC),
 	// sem janela.
 	if len(os.Args) == 3 && os.Args[1] == "--servico" && servico.AcaoValida(os.Args[2]) {
 		if err := servico.Executar(os.Args[2]); err != nil {

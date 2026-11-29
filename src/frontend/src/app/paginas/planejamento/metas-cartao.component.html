@@ -1,7 +1,7 @@
 @let m = meta();
 <!-- #335: cada meta é uma sanfona, como os grupos de "Assinaturas e recorrentes" (ADR 0046): o título é o botão
      (aria-expanded), fechada ainda mostra o percentual e os valores, várias abertas ao mesmo tempo, todas abertas no
-     começo, as fechadas lembradas neste navegador (ADR 0059). Aberta, o resumo fica à esquerda e o plano à direita. -->
+     começo, as fechadas lembradas neste navegador (ADR 0017). Aberta, o resumo fica à esquerda e o plano à direita. -->
 <h2 class="meta-titulo">
   <button type="button" class="meta-alternar" [id]="'meta-' + m.id" [attr.aria-expanded]="aberta()"
     [attr.aria-controls]="'meta-' + m.id + '-conteudo'" (click)="alternar.emit()">

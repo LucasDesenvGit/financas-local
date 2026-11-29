@@ -49,8 +49,8 @@ type Transacao struct {
 	Conta     string        `json:"conta"`
 	Valor     tipos.Decimal `json:"valor"`
 	Livre     tipos.Decimal `json:"livre"` // o que ainda não está ligado a outro holerite
-	Salario   bool          `json:"-"`     // o tipo de lançamento é salário (ADR 0036)
-	// Transferencia: a transferência entre contas suas (ADR 0036) não é salário e nunca vira sugestão.
+	Salario   bool          `json:"-"`     // o tipo de lançamento é salário (ADR 0025)
+	// Transferencia: a transferência entre contas suas (ADR 0031) não é salário e nunca vira sugestão.
 	Transferencia bool `json:"-"`
 }
 
@@ -108,7 +108,7 @@ func Sugerir(pontos int, motivos []string) bool {
 }
 
 // citaEmpregador: alguma palavra do empregador com 4 letras ou mais (sem "Ltda" e "Eireli") aparece inteira na
-// descrição, sem diferença de maiúsculas nem de acentos (como o tipo de lançamento, ADR 0036).
+// descrição, sem diferença de maiúsculas nem de acentos (como o tipo de lançamento, ADR 0025).
 func citaEmpregador(descricao, empregador string) bool {
 	d := texto.ParaPalavras(descricao)
 	for _, p := range strings.Fields(texto.ParaPalavras(empregador)) {

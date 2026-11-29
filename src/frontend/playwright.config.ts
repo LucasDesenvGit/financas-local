@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Testes no navegador (#185, ADR 0041): o build de produção, servido com a CSP da API, num navegador de verdade e com
- * a API falsa (testes/navegador/api-falsa.ts). Complementa o Jest (ADR 0041), que não desenha a tela.
+ * a API falsa (testes/navegador/api-falsa.ts). Complementa o Jest (ADR 0013), que não desenha a tela.
  *   npm run test:navegador          compila e roda tudo (computador e celular)
  *   npx playwright test --ui        para ver passo a passo
  * Neste computador usa o Edge instalado (sem baixar navegador); na CI, o Chromium do Playwright.

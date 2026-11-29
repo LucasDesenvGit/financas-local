@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-20 (issue #158)
-- **Relacionadas:** [0059](0059-organizacao-e-estado-do-front-end.md) (sugestão ignorada lembrada no navegador), [0036](0036-classificacao-dos-lancamentos.md) (descrição original)
+- **Relacionadas:** [0017](0017-preferencias-de-exibicao-no-navegador.md) (sugestão ignorada lembrada no navegador), [0030](0030-regras-de-descricao-em-tabela-propria.md) (descrição original)
 
 ## Contexto
 
@@ -32,7 +32,7 @@ O site já tinha **Contas a pagar** (`ContaAgendada`): descrição, valor, recor
   `ContaId` passa a ser também o cartão onde a assinatura cai.
 - **Baixa sozinha** (`ContaAgendadaService.ConciliarAsync`). Vale para a conta cobrada sozinha que tem o texto da cobrança:
   - quando chega uma transação com o texto, de até 10 dias antes do vencimento esperado e na conta ou cartão dela (se escolhido), a conta se dá como paga, como no "Pagar", e o vencimento avança;
-  - a comparação é com a **descrição original** do banco, então o renome (ADR 0036) não atrapalha;
+  - a comparação é com a **descrição original** do banco, então o renome (ADR 0030) não atrapalha;
   - **exceção (#241):** quando o nome veio de uma regra de descrição **com faixa de valor**, a comparação é com esse nome. As duas cobranças têm a mesma descrição do banco, e é o nome que diz qual é qual. Vale também para os avisos e para a sugestão;
   - roda no fim da sincronização, ao iniciar a API e ao salvar uma conta a pagar.
   - Sem o texto, a conta continua com o "Pagar".
@@ -42,7 +42,7 @@ O site já tinha **Contas a pagar** (`ContaAgendada`): descrição, valor, recor
   - **forma sugerida:** cartão quando cai num cartão; "débito automático" quando o texto diz "DEB AUT"/"DEBITO AUT…"; à mão no resto;
   - **texto sugerido:** a palavra mais longa da chave (ex.: NETFLIX);
   - **#241, nome de uma regra com faixa de valor:** a transação é agrupada pelo nome inteiro, sem acento e em maiúsculas, com os números ("Condomínio 1" e "Condomínio 2" são dois), e não pela descrição do banco. O texto sugerido é esse nome inteiro, porque a palavra mais longa (CONDOMINIO) ligaria as duas. Uma conta a pagar com um texto que as duas têm só tira a sugestão de valor parecido (até 15%).
-- **"Não é" (ignorar a sugestão)** continua lembrado no navegador (ADR 0059): é conveniência de tela, não dado financeiro.
+- **"Não é" (ignorar a sugestão)** continua lembrado no navegador (ADR 0017): é conveniência de tela, não dado financeiro.
 - **Painel:** o que cai no cartão sai dos "Próximos vencimentos", porque já entra na fatura do mês.
 - **Avisos** (`ContaAgendadaService.AvisosAsync`, parte 3), calculados na hora, sem gravar nada. Os limiares são *julgamento próprio*:
   - **"não veio":** cobrada sozinha, com o texto, e 5 dias depois do vencimento ainda sem a baixa;

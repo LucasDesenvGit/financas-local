@@ -1,7 +1,7 @@
 import { expect, test } from './base';
 
 /**
- * #279 (ADR 0073): criptomoedas em Investimentos, logo abaixo do Câmbio (API falsa: BTC +2,04%, ETH −1,37%, SOL sem
+ * #279 (ADR 0048): criptomoedas em Investimentos, logo abaixo do Câmbio (API falsa: BTC +2,04%, ETH −1,37%, SOL sem
  * variação ainda, USDT sem cotação). A tela só lê o que a API guardou: nada sai do navegador para a internet.
  */
 test('Investimentos: criptomoedas em reais, com variação em 24 h e o ⓘ de "criptomoeda"', async ({ page, problemas }) => {

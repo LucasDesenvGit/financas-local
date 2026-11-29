@@ -5,7 +5,7 @@ import { abrirMetas, meta } from '../apoio/metas';
 /**
  * #335: cada meta é uma sanfona, como os grupos de "Assinaturas e recorrentes" (ADR 0046): o título é o botão
  * (aria-expanded/aria-controls), fechada mostra o percentual e os valores, todas abertas no começo, as fechadas lembradas
- * neste navegador (ADR 0059), "Fechar todas"/"Abrir todas" com mais de uma; e a meta sem data diz "sem data definida".
+ * neste navegador (ADR 0017), "Fechar todas"/"Abrir todas" com mais de uma; e a meta sem data diz "sem data definida".
  */
 const VIAGEM = meta({ id: 1, nome: 'Viagem', valorAlvo: 8000, valorAtual: 2400, percentual: 30, dataAlvo: '2027-07-01', contaId: null, reservaNome: null, saldoReserva: null });
 const CARRO = meta({ id: 2, nome: 'Carro', valorAlvo: 30000, valorAtual: 0, percentual: 0, dataAlvo: null, contaId: null, reservaNome: null, saldoReserva: null });

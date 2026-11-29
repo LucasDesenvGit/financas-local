@@ -186,7 +186,7 @@ type erroDeRenomear string
 
 func (e erroDeRenomear) Error() string { return string(e) }
 
-// renomear é o PUT /api/transacoes/{id:long}/descricao (#123, ADR 0036): o nome novo só nesta (escolhido à mão), de
+// renomear é o PUT /api/transacoes/{id:long}/descricao (#123, ADR 0030): o nome novo só nesta (escolhido à mão), de
 // volta ao do banco, ou como regra que vale nas outras de nome automático e nas próximas. Tudo numa transação do banco:
 // o erro depois de criar a regra a desfaz junto. O Desfazer guarda o nome de antes de cada transação que mudou e a
 // regra criada.

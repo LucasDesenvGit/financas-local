@@ -33,7 +33,7 @@ test('Investimentos › FIIs › Mês a mês: gráfico com frase-resumo, tabela 
 });
 
 /**
- * #173 d): detalhe por navegação (ADR 0059). "ver lançamentos" nos rendimentos do mês abre Transações com o mês e só os
+ * #173 d): detalhe por navegação (ADR 0018). "ver lançamentos" nos rendimentos do mês abre Transações com o mês e só os
  * lançamentos que formam o número; o filtro aparece num chip removível (Nielsen 1 e 3) e o voltar leva de novo aos FIIs.
  */
 test('Investimentos › FIIs › Mês a mês: "ver lançamentos" abre Transações filtrada e o voltar funciona', async ({ page, problemas }) => {

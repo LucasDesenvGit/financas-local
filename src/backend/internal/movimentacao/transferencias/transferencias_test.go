@@ -128,7 +128,7 @@ func (c cenario) estado(t *testing.T, id int64) (tipo int64, ignorar bool, categ
 	return
 }
 
-// Regra: Reclassificar (ADR 0036): na categoria genérica, com par (mesmo valor, sinal oposto, outra conta, até 5
+// Regra: Reclassificar (ADR 0031): na categoria genérica, com par (mesmo valor, sinal oposto, outra conta, até 5
 // dias) fica transferência; sem par, volta a despesa ou receita; o "ignorado à mão" depois de reclassificado fica.
 func TestReclassificarPelosPares(t *testing.T) {
 	c := novoCenario(t)

@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-14
-- **Relacionadas:** [0064](0064-modulos-compilados-no-executavel-e-ligados-no-banco.md), [0073](0073-fontes-de-cotacao.md)
+- **Relacionadas:** [0064](0064-modulos-compilados-no-executavel-e-ligados-no-banco.md), [0048](0048-cotacao-de-criptomoedas-pelo-mercado-bitcoin.md)
 
 ## Contexto
 

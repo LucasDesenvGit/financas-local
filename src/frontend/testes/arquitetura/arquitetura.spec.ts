@@ -29,7 +29,7 @@ const PASTAS_PROIBIDAS: Record<string, { proibidas: string[]; motivo: string }> 
   layout: { proibidas: ['paginas'], motivo: 'a casca da tela não depende de uma página' }
 };
 
-/** Regra 6 (#634, ADR 0059): dentro do compartilhado, o que não tem assunto do domínio não depende de um assunto. */
+/** Regra 6 (#634, ADR 0058): dentro do compartilhado, o que não tem assunto do domínio não depende de um assunto. */
 const SUBPASTAS_PROIBIDAS: Record<string, { proibidas: string[]; motivo: string }> = {
   'compartilhado/ui': {
     proibidas: ['compartilhado/bancos', 'compartilhado/lancamentos', 'compartilhado/glossario'],

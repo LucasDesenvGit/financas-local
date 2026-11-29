@@ -198,7 +198,7 @@ export class TransacoesComponent implements OnInit {
       this.aplicarParametrosDaUrl(params);
       this.buscar(paginaDaUrl(params));
     }
-    // #688 (ADR 0059, a tela segue a URL): com a tela aberta, a URL pode mudar por fora: o "Ver em Transações" de um
+    // #688 (ADR 0018, a tela segue a URL): com a tela aberta, a URL pode mudar por fora: o "Ver em Transações" de um
     // aviso (o botão Sincronizar da barra de cima também está aqui), o voltar do navegador, um link para /transacoes.
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef)).subscribe((e) => {
       if (urlVeioDeFora(e.id, e.urlAfterRedirects, this.navegacaoQueAbriu, this.urlGravada)) void this.relerFiltroDaUrl();
@@ -814,7 +814,7 @@ export class TransacoesComponent implements OnInit {
     });
   }
 
-  /** O filtro padrão: o mês atual, com o tamanho de página guardado no navegador (ADR 0059). */
+  /** O filtro padrão: o mês atual, com o tamanho de página guardado no navegador (ADR 0017). */
   private filtroInicial(): FiltroTransacoes {
     let guardado: string | null = null;
     try { guardado = localStorage.getItem('financas.tamanhoPagina'); } catch { /* sem armazenamento: o padrão */ }

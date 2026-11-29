@@ -71,7 +71,7 @@ import {
       </section>
     }
 
-    <!-- #158: o de-para das cobranças que se repetem, como aba da mesma tela (Nielsen 4); a aba fica na URL (ADR 0059). -->
+    <!-- #158: o de-para das cobranças que se repetem, como aba da mesma tela (Nielsen 4); a aba fica na URL (ADR 0018). -->
     <div class="segmentado barra-abas" role="tablist" aria-label="Contas a pagar">
       <button type="button" role="tab" [class.ativo]="aba() === 'contas'" [attr.aria-selected]="aba() === 'contas'"
         (click)="mudarAba('contas')">Contas a pagar</button>

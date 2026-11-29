@@ -252,7 +252,7 @@ export function roteiroDaTela(rota: string): string {
         </main>
       </div>
     </div>
-    <!-- #631 (ADR 0032): a confirmação do site, no lugar do confirm() do navegador; as telas a pedem ao ConfirmacaoService. -->
+    <!-- #631 (ADR 0057): a confirmação do site, no lugar do confirm() do navegador; as telas a pedem ao ConfirmacaoService. -->
     <app-confirmacao />
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -266,9 +266,9 @@ export function roteiroDaTela(rota: string): string {
   `]
 })
 export class ShellComponent {
-  /** Preferência de exibição (ADR 0059): menu recolhido no computador; padrão aberto. */
+  /** Preferência de exibição (ADR 0017): menu recolhido no computador; padrão aberto. */
   static readonly CHAVE_RECOLHIDO = 'financas.menuRecolhido';
-  /** Preferência de exibição (ADR 0059, #227): grupos do menu fechados; padrão todos abertos. */
+  /** Preferência de exibição (ADR 0017, #227): grupos do menu fechados; padrão todos abertos. */
   static readonly CHAVE_GRUPOS = 'financas.menuGrupos';
   /** Mesma quebra do styles.css (@media max-width: 900px), em que o menu vira gaveta. */
   static readonly MIDIA_CELULAR = '(max-width: 900px)';
@@ -310,7 +310,7 @@ export class ShellComponent {
   readonly entradas = computed(() => filtrarMenu(MENU, this.telaVisivel()));
 
   /**
-   * Grupos fechados, lembrados no navegador (ADR 0059). Guarda os fechados, não os abertos: o padrão é tudo aberto,
+   * Grupos fechados, lembrados no navegador (ADR 0017). Guarda os fechados, não os abertos: o padrão é tudo aberto,
    * e um grupo novo (Trabalho, #209) aparece aberto para quem já tinha fechado outros.
    */
   readonly gruposFechados = signal<ReadonlySet<string>>(this.lerGruposFechados());

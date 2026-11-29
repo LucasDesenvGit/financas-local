@@ -10,7 +10,7 @@ import { MEDIDAS_PRINTS } from '../../../src/app/paginas/manual/prints-manual';
 import { abrirManual } from '../apoio/manual';
 
 /**
- * Regressão do Manual (#113, ADR 0071): o manual acompanha o site. Tela nova no menu sem seção no manual, link
+ * Regressão do Manual (#113, ADR 0026): o manual acompanha o site. Tela nova no menu sem seção no manual, link
  * "Abrir a tela" para rota que não existe ou âncora repetida quebram aqui.
  */
 describe('Regressão: Manual acompanha o site', () => {

@@ -322,7 +322,7 @@ const respostas: Record<string, unknown> = {
     { moeda: 'GBP', dataSolicitada: dataIso(hoje), data: dataIso(hoje), compra: 7.2154, venda: 7.2191, fonte: 'PTAX' },
     { moeda: 'CHF', dataSolicitada: dataIso(hoje), data: dataIso(hoje), compra: 6.7012, venda: 6.7049, fonte: 'PTAX' }
   ] },
-  // #279 (ADR 0073): criptomoedas em reais (valores fictícios); a SOL ainda sem variação em 24 h, a USDT sem cotação.
+  // #279 (ADR 0048): criptomoedas em reais (valores fictícios); a SOL ainda sem variação em 24 h, a USDT sem cotação.
   '/api/cripto/cotacoes': { atualizadoEm: hoje.toISOString(), cotacoes: [
     { moeda: 'BTC', preco: 419262, dataHora: hoje.toISOString(), variacao24h: 2.04, fonte: 'Binance' },
     { moeda: 'ETH', preco: 12382, dataHora: hoje.toISOString(), variacao24h: -1.37, fonte: 'Binance' },

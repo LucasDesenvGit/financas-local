@@ -42,7 +42,7 @@ type regraPadraoNova struct {
 // regrasPadraoNovas: regras padrão (→ Investimentos) que chegaram depois da instalação. Os mesmos textos estão no
 // banco/02-dados-iniciais.sql.
 var regrasPadraoNovas = []regraPadraoNova{
-	// #169 (ADR 0037): comprar e vender dólar é mover o próprio dinheiro, não gasto nem receita.
+	// #169 (ADR 0038): comprar e vender dólar é mover o próprio dinheiro, não gasto nem receita.
 	{ChaveRegraMeliDolar, []string{"MELI DOLAR"}, []string{"%m_li d_lar%"}},
 	// #172: aplicação e resgate de renda fixa são movimento seu. O produto vai junto no texto para não pegar "resgate
 	// de pontos" ou "resgate de cashback"; "aplicação financeira" sozinha ficou de fora porque também aparece em

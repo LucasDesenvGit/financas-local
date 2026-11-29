@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-20 (issue #172)
-- **Relacionadas:** [0036](0036-classificacao-dos-lancamentos.md) (transferências fora dos relatórios)
+- **Relacionadas:** [0031](0031-transferencia-fora-dos-relatorios-so-entre-contas-suas.md) (transferências fora dos relatórios)
 
 ## Contexto
 

@@ -78,7 +78,7 @@ export class InvestimentosComponent implements OnInit {
   private readonly rota = inject(ActivatedRoute);
   readonly aba = signal<AbaInvestimentos>('resumo');
 
-  /** #331: a grade do Open Finance recolhida, lembrada neste navegador (ADR 0059). */
+  /** #331: a grade do Open Finance recolhida, lembrada neste navegador (ADR 0017). */
   static readonly CHAVE_GRADE_OF = 'financas.investimentos.gradeOFRecolhida';
   readonly gradeOfRecolhida = signal(InvestimentosComponent.lerGradeOf());
 

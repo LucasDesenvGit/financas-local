@@ -16,7 +16,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
-// "Conferir investimentos" (ADR 0044): procura o que costuma sair errado com a renda variável que chega pelo Open Finance
+// "Conferir investimentos" (ADR 0027): procura o que costuma sair errado com a renda variável que chega pelo Open Finance
 // e sugere a correção. Nada muda sem você confirmar, e a correção pode ser desfeita por alguns minutos:
 //   - FII cadastrado como ação ou "outro": o nome do fundo, ou o emissor informado pela corretora, diz que é FII;
 //   - cotas que faltam em relação à corretora: o débito de compra que nenhuma operação explica é sugerido;

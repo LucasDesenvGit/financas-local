@@ -1,6 +1,6 @@
 /**
  * O que liga cada tela à seção dela no Manual, longe do texto do Manual (#755): o shell importa daqui, e o
- * `manual-conteudo.ts`, com ~120 KB de texto, fica só no bundle da página do Manual (ADR 0071).
+ * `manual-conteudo.ts`, com ~120 KB de texto, fica só no bundle da página do Manual (ADR 0026).
  */
 
 /** Capítulo (e seção) do manual da tela de uma URL ("/transacoes?x=1" → transações); null fora das telas do menu. */

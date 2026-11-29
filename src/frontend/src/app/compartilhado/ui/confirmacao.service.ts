@@ -18,7 +18,7 @@ export interface ConfirmacaoAberta extends PedidoConfirmacao {
 }
 
 /**
- * #631 (ADR 0032): a confirmação do site, no lugar do `confirm()` do navegador. Uma tela chama
+ * #631 (ADR 0057): a confirmação do site, no lugar do `confirm()` do navegador. Uma tela chama
  * `await this.confirmacao.confirmar({ mensagem, confirmar: 'Excluir', perigo: true })` e recebe `true` só se a pessoa
  * confirmou; fechar, Cancelar e Esc dão `false`. Quem desenha a janela é o `<app-confirmacao>`, uma vez só no `layout`.
  *

@@ -1,6 +1,6 @@
 # testeapoio: apoio comum aos testes do back-end em Go
 
-Banco temporário, fábrica de dados inventados, relógio parado em Brasília, chamada de handler com o usuário logado e serviço de fora falso, para cada assunto não escrever o seu ([ADR 0051](../../../../../docs/adr/0051-ci-e-testes-do-back-end-em-go.md)). Só a biblioteca padrão; nada de mock nem de asserção de terceiros.
+Banco temporário, fábrica de dados inventados, relógio parado em Brasília, chamada de handler com o usuário logado e serviço de fora falso, para cada assunto não escrever o seu ([ADR 0051](../../../../../docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md)). Só a biblioteca padrão; nada de mock nem de asserção de terceiros.
 
 **Só arquivo `_test.go` importa este pacote** (o `TestSoImportadoPorTestes` confere).
 

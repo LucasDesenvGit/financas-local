@@ -1,4 +1,4 @@
-// Pacote transferencias (ADR 0036): transferência só fica fora dos relatórios quando
+// Pacote transferencias (ADR 0031): transferência só fica fora dos relatórios quando
 // é entre contas suas. Vale para a categoria genérica "Transferências", que recebe as transferências do Open Finance.
 // Cada lançamento dela é entre contas suas (fora dos relatórios) quando foi lançado pelo site, o banco informa o mesmo
 // titular, tem o par em outra conta sua (mesmo valor, sinal oposto, até DiasDoPar dias), é dinheiro de uma reserva ou,

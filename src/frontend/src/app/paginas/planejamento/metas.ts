@@ -42,7 +42,7 @@ export function semAjuste(ajustes: ReadonlyMap<number, number>, id: number): Rea
   return novo;
 }
 
-/** #335: os ids das metas fechadas na sanfona, como o navegador guardou (ADR 0059); texto ruim vira "nenhuma fechada". */
+/** #335: os ids das metas fechadas na sanfona, como o navegador guardou (ADR 0017); texto ruim vira "nenhuma fechada". */
 export function lerFechadas(texto: string | null): ReadonlySet<number> {
   try {
     const salvo: unknown = JSON.parse(texto ?? '[]');

@@ -34,7 +34,7 @@ certificado e pastas de dados existem também no `instalador/configurar.ps1` (`.
 | `geral/2-criar-banco.sh` | Cria as pastas de `dados/` com permissão restrita e cria ou atualiza o banco pelo executável do Go (`go run ./cmd/financas aplicar-esquema`, #723): estrutura, colunas novas e dados iniciais vêm embutidos nele, e não há lista de colunas no bash. | Pessoa (etapa 2); a CI |
 | `geral/3-publicar-atualizar.sh` | Compila o front-end e o back-end em Go (`financas-go`), publica em `publicado/api`, gera ou reaproveita o certificado HTTPS local e registra o serviço (systemd `--user`). No Git Bash do Windows, repassa para o `windows/instalar-windows.ps1`. | Pessoa (etapa 3); `atualizar.sh`; a CI |
 | `geral/4-backup.sh` | Backup online do banco (`sqlite3 .backup`), com retenção e opção de agendar (`--agendar`). | Pessoa; o crontab ou o Agendador de Tarefas; a CI |
-| `geral/atualizar.sh` | Só na instalação de desenvolvimento (clone na branch `develop`, [ADR 0070](../docs/adr/0070-versao-changelog-e-atualizacao.md)): traz o `develop` (só avança, recusa com alteração local ou outra branch) e reinstala. | Gerenciador (botão "Atualizar para a última do develop") |
+| `geral/atualizar.sh` | Só na instalação de desenvolvimento (clone na branch `develop`, [ADR 0040](../docs/adr/0040-atualizar-pelo-develop-so-na-instalacao-de-desenvolvimento.md)): traz o `develop` (só avança, recusa com alteração local ou outra branch) e reinstala. | Gerenciador (botão "Atualizar para a última do develop") |
 | `geral/parar.sh` | Para o serviço, o site fora dele e o `npm start`; no Git Bash, repassa para o `windows/parar-windows.ps1`. | Pessoa |
 | `geral/comum.sh` | Funções compartilhadas pelos scripts (detecção de SO, pastas, `sqlite3` portátil no PATH, repasse para o PowerShell e caminho nativo no Windows, `systemctl` do host num Flatpak, extração de `.zip`, conferência de hash, ajudantes de coluna do banco, a versão do sistema pelo `go run ./cmd/versao`, ADR 0070). | Os outros scripts de `geral/` (`source`) |
 | `windows/comum.ps1` | Pastas, `Etapa`/`Ok`/`Aviso`/`ErroSai`, `VersaoDoSistema` (o `go run ./cmd/versao`, ADR 0070), `Confiar-No-Certificado` (a loja Root, #775) e `Proteger-Pasta` (só SYSTEM e Administradores, por SID, #68) dos `.ps1` de `windows/` (#655). O `instalador/configurar.ps1` (`.msi`) só usa os dois últimos. | Os outros `.ps1` de `windows/` e o `configurar.ps1` (dot-source) |
@@ -73,14 +73,14 @@ Na raiz de `ci/`:
 | `ci/comum.py` | Código dividido pelos scripts de `ci/`: a lista de arquivos que o PR mudou. Os scripts o importam, e os que estão em subpastas põem a pasta `scripts/ci` no `sys.path` antes (explicado no docstring dele). | Importado pelos scripts de `ci/` |
 | `ci/ligar-api.sh` | Liga o site compilado como a publicação o monta e confere que `GET /api/auth/estado` responde (#309). | CI (`ci.yml`, job API e banco); pessoa |
 
-`ci/versao/` (CHANGELOG e notas dos Releases; a versão em si é calculada pelo `src/backend/cmd/versao`, [ADR 0070](../docs/adr/0070-versao-changelog-e-atualizacao.md)):
+`ci/versao/` (CHANGELOG e notas dos Releases; a versão em si é calculada pelo `src/backend/cmd/versao`, [ADR 0070](../docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)):
 
 | Script | O que faz | Quem roda |
 |---|---|---|
 | `verificar-changelog.py` | Confere o formato de cada arquivo de `changelog.d/` (um título de tipo, entradas, sem versão), exige o arquivo em PR `feat` e `fix` (com `BASE` e `TITULO_PR`); não confere o `CHANGELOG.md` (só o `cmd/versao -publicar` o escreve, #721); avisa (sem barrar) a entrada com mais de ~60 palavras fora do "Técnico" (#722). O teste é o `test_verificar_changelog.py`. | CI (job "manual do site e changelog.d"); pessoa |
 | `notas.sh` | Notas dos Releases do GitHub, no limite de 125 mil caracteres, sem o sub-item "Técnico" (#722): `--versao` (tag `vX.Y.Z`, #641, do `CHANGELOG.md`, mais as PRs da versão sem arquivo em `changelog.d/`, pelo título, do `go run ./cmd/versao -sem-changelog`, #757) e `--desenvolvimento` (pré-lançamento, #294 e #600; antes do `CHANGELOG.md`, as seções do que ainda não foi publicado, que o `go run ./cmd/versao -changelog` monta de `changelog.d/`). O teste é o `test_notas.py`, que cobre os dois modos. | CI (workflow "Versão") |
 
-`ci/go/` (back-end e gerenciador em Go, [ADR 0051](../docs/adr/0051-ci-e-testes-do-back-end-em-go.md)):
+`ci/go/` (back-end e gerenciador em Go, [ADR 0051](../docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md)):
 
 | Script | O que faz | Quem roda |
 |---|---|---|

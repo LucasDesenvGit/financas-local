@@ -10,7 +10,7 @@ func pr(branch, titulo string) commit {
 func squash(assunto string) commit { return commit{pais: 1, assunto: assunto} }
 
 // Regra (ADR 0070, regras 2 e 3): cada merge da linha principal sobe a versão pelo tipo do título do PR, com a tabela
-// de tipos; a main e as release/* de volta não sobem.
+// da 0039; a main e as release/* de volta não sobem.
 func TestCalcular(t *testing.T) {
 	base := numero{3, 24, 0}
 	casos := []struct {

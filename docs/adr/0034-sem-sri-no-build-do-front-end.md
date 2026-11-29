@@ -2,11 +2,11 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-19
-- **Relacionadas:** [0049](0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md)
+- **Relacionadas:** [0004](0004-front-end-publicado-no-wwwroot-da-api.md)
 
 ## Contexto
 
-A API manda a CSP `script-src 'self'`, sem `'unsafe-inline'` (`internal/plataforma/servidor/intermediarios.go`). Isso só é possível porque o site e a API têm a mesma origem e nada vem de fora (ADR 0049).
+A API manda a CSP `script-src 'self'`, sem `'unsafe-inline'` (`internal/plataforma/servidor/intermediarios.go`). Isso só é possível porque o site e a API têm a mesma origem e nada vem de fora (ADR 0004).
 
 O build de produção do Angular tinha `"subresourceIntegrity": true` desde o projeto Angular 20. O SRI põe o hash `sha384` de cada arquivo no `index.html`, para o navegador recusar um arquivo adulterado. Com o `@angular/build` 22, o hash dos chunks carregados sob demanda (as páginas lazy) passou a ir num `<script type="importmap">` escrito dentro do `index.html` publicado (#157). A CSP bloqueia esse script inline:
 
@@ -31,5 +31,5 @@ O build de produção do front-end não usa SRI (`"subresourceIntegrity": false`
 ## Consequências
 
 - **Positivas:** console sem erro de CSP; a CSP fica como estava, sem depender do conteúdo do build; nenhum código novo na API.
-- **Negativas:** o navegador não confere mais o hash de `main`, `polyfills` e do CSS (os chunks lazy já não eram conferidos). Se um dia o site passar a carregar arquivo de outra origem, isso precisa ser revisto (e a ADR 0049 já proíbe).
+- **Negativas:** o navegador não confere mais o hash de `main`, `polyfills` e do CSS (os chunks lazy já não eram conferidos). Se um dia o site passar a carregar arquivo de outra origem, isso precisa ser revisto (e a ADR 0004 já proíbe).
 - **Na prática:** o teste `testes/jest/regressao/csp-sem-script-inline.spec.ts` falha se o `angular.json` voltar a ligar o `subresourceIntegrity` ou se o `src/index.html` ganhar um `<script>` com conteúdo. Uma opção nova do build que gere script inline precisa de hash na CSP ou de outra saída registrada aqui.

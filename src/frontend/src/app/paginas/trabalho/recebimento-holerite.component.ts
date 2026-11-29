@@ -10,7 +10,7 @@ import { situacaoDoRecebimento } from './recebimento';
 /**
  * #212 (ADR 0065): "Recebido na conta", dentro do holerite. Os créditos ligados (com a parte de cada um), a diferença
  * para o líquido, as sugestões com o motivo de cada uma (o site sugere, a pessoa confirma; como a "Conferir
- * investimentos", ADR 0044) e os outros créditos do período, para ligar à mão. Ligar não muda os relatórios: a receita
+ * investimentos", ADR 0027) e os outros créditos do período, para ligar à mão. Ligar não muda os relatórios: a receita
  * continua sendo a transação.
  */
 @Component({

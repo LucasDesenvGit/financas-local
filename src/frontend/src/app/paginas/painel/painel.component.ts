@@ -41,7 +41,7 @@ import { fatiasRosca } from './rosca-categorias';
 
     @if (dados(); as d) {
       <!-- #327: os avisos e os orçamentos estourados ficam nas notificações da barra do topo (o sino). -->
-      <!-- #170: a separação troco × provento é com prévia (ADR 0044); aqui só o aviso, com o caminho até ela. -->
+      <!-- #170: a separação troco × provento é com prévia (ADR 0027); aqui só o aviso, com o caminho até ela. -->
       @if (d.creditosCorretoraComoReceita > 0) {
         <p class="nota-discreta">
           {{ d.creditosCorretoraComoReceita === 1 ? '1 crédito' : d.creditosCorretoraComoReceita + ' créditos' }} de

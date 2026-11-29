@@ -3,7 +3,7 @@ package servico
 import "strings"
 
 // Unidade do systemd --user que roda o site no Linux, escrita pelo 3-publicar-atualizar.sh. É do próprio usuário:
-// ligar, desligar e ler o registro não pedem senha nem administrador (ADR 0052).
+// ligar, desligar e ler o registro não pedem senha nem administrador (ADR 0033).
 const Unidade = "financaslocal.service"
 
 // Propriedades lê a saída do "systemctl show" (uma Chave=valor por linha), como o Propriedades do ServicoLinux.cs.

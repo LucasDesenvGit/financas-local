@@ -1,7 +1,7 @@
 import { expect, test } from './base';
 
 /**
- * #631 (ADR 0032): o "Excluir" do card da meta pergunta pela janela do site, e não pelo confirm() do navegador.
+ * #631 (ADR 0057): o "Excluir" do card da meta pergunta pela janela do site, e não pelo confirm() do navegador.
  * A janela é um alertdialog com o nome da meta, o foco começa no Cancelar, Cancelar e Esc não apagam nada, e
  * "Excluir" (vermelho) manda o DELETE. Sem erro de console nem de CSP. Nenhum diálogo nativo do navegador pode abrir.
  */

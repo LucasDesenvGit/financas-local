@@ -210,7 +210,7 @@ classDiagram
 
 ## Termos para quem desenvolve
 
-O [glossário do site](../../src/frontend/src/app/compartilhado/glossario/glossario.ts) explica o termo para quem usa ([ADR 0032](../adr/0032-componentes-padrao-de-ui.md)). Esta lista diz onde ele está no código, sem repetir a definição. Termo novo do domínio entra aqui.
+O [glossário do site](../../src/frontend/src/app/compartilhado/glossario/glossario.ts) explica o termo para quem usa ([ADR 0020](../adr/0020-glossario-unico-com-balao-na-top-layer.md)). Esta lista diz onde ele está no código, sem repetir a definição. Termo novo do domínio entra aqui.
 
 | Termo | No código | Regra principal | No glossário |
 |---|---|---|---|
@@ -235,10 +235,10 @@ O [glossário do site](../../src/frontend/src/app/compartilhado/glossario/glossa
 | Preço médio | `Posicao.PrecoMedio`, `carteira.Calcular` | Custo ÷ quantidade. A venda não muda o preço médio | `precoMedio` |
 | Provento | `ProventoAtivo`, `ProventoRecebido` | O previsto vem da data-com; o recebido, do extrato | `dy` |
 | Troco | `creditoDeOperacao`, `ClassificarTrocosSemDuvida` | Crédito da corretora que volta de uma compra: não é rendimento (ADR 0044) | `trocoDeCompra` |
-| Transferência entre contas próprias | `Transacao.TransferenciaGrupo`, `internal/movimentacao/transferencias` | Só ela fica fora dos relatórios ([ADR 0036](../adr/0036-classificacao-dos-lancamentos.md)) | — |
-| Estorno | `TipoPeloSinal`, `AplicarTipo` | Entrada no cartão abate o gasto, sem virar receita ([ADR 0036](../adr/0036-classificacao-dos-lancamentos.md)) | — |
+| Transferência entre contas próprias | `Transacao.TransferenciaGrupo`, `internal/movimentacao/transferencias` | Só ela fica fora dos relatórios ([ADR 0031](../adr/0031-transferencia-fora-dos-relatorios-so-entre-contas-suas.md)) | — |
+| Estorno | `TipoPeloSinal`, `AplicarTipo` | Entrada no cartão abate o gasto, sem virar receita ([ADR 0036](../adr/0036-receita-e-despesa-pelo-tipo-estorno-abate-gasto.md)) | — |
 | Emergência | `Transacao.Emergencia` | Gasto marcado à mão, destacado nos relatórios e orçamentos | `reservaEmergencia`, para a reserva |
-| Cofrinho (no código, Reserva) | `ReservaDto`, `internal/patrimonio/reservas` | Dinheiro separado dentro de uma conta ([ADR 0037](../adr/0037-reservas-pelo-valor-do-open-finance.md)) | — |
+| Cofrinho (no código, Reserva) | `ReservaDto`, `internal/patrimonio/reservas` | Dinheiro separado dentro de uma conta ([ADR 0010](../adr/0010-reservas-estimadas-pelo-extrato.md), [0037](../adr/0037-reservas-pelo-valor-do-open-finance.md)) | — |
 | Conta a pagar | `ContaAgendada` | Compromisso com vencimento e recorrência; não confundir com `Conta` | — |
 | Pago com o cofrinho | `ContaAgendada.ReservaNome`, `Transacao.ReservaNome`, `PagamentoCofrinho`, `cobrancas.PagarPeloCofrinho` | Gasto que sai direto de uma reserva, sem passar pela conta: o app lança a despesa (no vencimento, no débito automático), a reserva baixa e o saldo da conta não muda ([ADR 0063](../adr/0063-gasto-pago-direto-de-um-cofrinho.md)) | — |
 | Notícia | `noticias.Noticia`, tabela `Noticia` | Uma notícia pública guardada de uma fonte: título, link (`https://` num domínio da fonte) e data; as 20 mais novas de cada fonte, trocadas a cada busca ([ADR 0067](../adr/0067-noticias-g1-bbc-e-tabnews-so-com-o-modulo-ligado.md)) | — |

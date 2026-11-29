@@ -2,11 +2,11 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-11 (issue #691)
-- **Relacionadas:** ajusta a [0037](0037-reservas-pelo-valor-do-open-finance.md) (cálculo das reservas), a [0043](0043-assinaturas-e-recorrentes-em-contas-a-pagar.md) (conciliação das contas a pagar) e conversa com a [0060](0060-cdbs-e-caixinhas-com-rendimento-e-a-regra-caixinha-x-reserva.md) (caixinha × reserva)
+- **Relacionadas:** ajusta a [0010](0010-reservas-estimadas-pelo-extrato.md) e a [0037](0037-reservas-pelo-valor-do-open-finance.md) (cálculo das reservas), a [0043](0043-assinaturas-e-recorrentes-em-contas-a-pagar.md) (conciliação das contas a pagar) e conversa com a [0060](0060-cdbs-e-caixinhas-com-rendimento-e-a-regra-caixinha-x-reserva.md) (caixinha × reserva)
 
 ## Contexto
 
-No Mercado Pago dá para pagar uma conta em débito automático com o dinheiro de um cofrinho. Esse pagamento sai direto da reserva, não passa pela conta e não chega pelo Open Finance: o extrato da conta fecha com o saldo informado, e nem o `bankData` nem o `/investments` trazem a saída (levantamento da #691, com os dados de 11/11/2026). O passo 0 da issue confirmou isso num débito automático de verdade, em 15/11/2026: a Pluggy não retorna nada do débito pago pelo cofrinho. A ADR 0037 já registrava a limitação: "dinheiro que sai da reserva sem passar pela conta não aparece no extrato: só a conferência corrige".
+No Mercado Pago dá para pagar uma conta em débito automático com o dinheiro de um cofrinho. Esse pagamento sai direto da reserva, não passa pela conta e não chega pelo Open Finance: o extrato da conta fecha com o saldo informado, e nem o `bankData` nem o `/investments` trazem a saída (levantamento da #691, com os dados de 11/11/2026). O passo 0 da issue confirmou isso num débito automático de verdade, em 15/11/2026: a Pluggy não retorna nada do débito pago pelo cofrinho. A ADR 0010 já registrava a limitação: "dinheiro que sai da reserva sem passar pela conta não aparece no extrato: só a conferência corrige".
 
 Resultado: a despesa não entra nos relatórios, nos orçamentos e no painel, a reserva estimada fica acima do real, e não havia como registrar o gasto, porque o app não deixa lançar à mão numa conta do Open Finance.
 
@@ -18,7 +18,7 @@ Resultado: a despesa não entra nos relatórios, nos orçamentos e no painel, a 
 
 ## Decisão
 
-- **O gasto pago com um cofrinho é uma `Transacao` do app** (sem `PluggyTransactionId`) na conta do Open Finance dona da reserva, com `Transacao.ReservaNome` = o nome da reserva. Ela entra como despesa normal (categoria, tipo, relatórios, orçamentos, painel). Na estimativa da reserva (ADR 0037), conta como retirada: baixa a reserva pelo valor. **O saldo da conta não muda**, porque o de conta do Open Finance é o que a instituição informa (`contas.Saldos`).
+- **O gasto pago com um cofrinho é uma `Transacao` do app** (sem `PluggyTransactionId`) na conta do Open Finance dona da reserva, com `Transacao.ReservaNome` = o nome da reserva. Ela entra como despesa normal (categoria, tipo, relatórios, orçamentos, painel). Na estimativa da reserva (ADR 0010), conta como retirada: baixa a reserva pelo valor. **O saldo da conta não muda**, porque o de conta do Open Finance é o que a instituição informa (`contas.Saldos`).
 - **A conta a pagar guarda de onde sai o dinheiro** (`ContaAgendada.ReservaNome`, nula = saldo da conta), pelo mesmo critério da meta (#89): conta + nome, sem diferenciar maiúsculas. Só com conta do Open Finance e fora do cartão de crédito. O nome pode ser de uma reserva que o app ainda não conhece: ela passa a aparecer em Reservas, conferível (*inferido*, sugestão da issue).
 - **Baixa no vencimento:** com "débito automático" e um cofrinho, a conciliação (`cobrancas.Conciliar`, que já roda na partida, depois de cada sincronização e ao salvar) grava a despesa no dia do vencimento e avança o vencimento, como o "Pagar". Com "à mão", o "Pagar" lança a mesma despesa do cofrinho.
   - **Só dali em diante:** a baixa automática pega os vencimentos a partir do dia em que o "Pago com" passou a valer (`ContaAgendada.ReservaDesde`: hoje, ao marcar o cofrinho ou ao mudar a forma de cobrança, a conta ou reativar a conta a pagar). Sem isso, cadastrar a conta com o próximo vencimento meses atrás lançaria uma despesa por mês já fechado (revisão da #693). O vencimento mais antigo fica vencido, com "Pagar". Conta arquivada não recebe baixa.

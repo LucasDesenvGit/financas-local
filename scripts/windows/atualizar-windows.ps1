@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Atualiza a instalacao de DESENVOLVIMENTO pelo git (#154, ADR 0070): o equivalente, no Windows, ao
+    Atualiza a instalacao de DESENVOLVIMENTO pelo git (#154, ADR 0040): o equivalente, no Windows, ao
     scripts/geral/atualizar.sh.
 
 .DESCRIPTION

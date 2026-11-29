@@ -138,7 +138,7 @@ const compacto = (v: string | number) => Number(v).toLocaleString('pt-BR', { not
                       <td class="direita">{{ m.aportes | currency }}
                         @if (m.subscricoes > 0) { <br><small class="texto-suave">+ {{ m.subscricoes | currency }} em subscrição</small> }
                         @if (m.resgates > 0) { <br><small class="texto-suave">− {{ m.resgates | currency }} em vendas</small> }
-                        <!-- #173 d): detalhe por navegação, com o mês e só os lançamentos que formam o número (ADR 0059). -->
+                        <!-- #173 d): detalhe por navegação, com o mês e só os lançamentos que formam o número (ADR 0018). -->
                         @if (m.idsAportes?.length) {
                           <br><a class="link link-mes" routerLink="/transacoes" [queryParams]="paramsDoMes(m, 'fii-aportes')"
                             [attr.aria-label]="'Ver em Transações as compras e vendas de FIIs de ' + rotuloMes(m)">ver lançamentos</a>

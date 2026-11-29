@@ -10,7 +10,7 @@ import { abrirShell } from '../apoio/shell';
  * Regressão #227 (ADR 0046): o menu lateral em grupos que abrem e fecham (sanfona). Os grupos são os módulos do
  * roteiro (#193); o cabeçalho é um botão com aria-expanded (WAI-ARIA APG, Disclosure); vários grupos abertos ao mesmo
  * tempo (NN/g, Accordions on Desktop); o grupo da tela atual abre sozinho; a escolha fica em financas.menuGrupos
- * (ADR 0059); a gaveta do celular não fecha ao abrir um grupo.
+ * (ADR 0017); a gaveta do celular não fecha ao abrir um grupo.
  */
 describe('Regressão: menu lateral em grupos (sanfona)', () => {
   const GRUPOS = ['movimentacao', 'planejamento', 'patrimonio', 'analises', 'ajustes', 'trabalho'];

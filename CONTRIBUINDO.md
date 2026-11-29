@@ -47,7 +47,7 @@ As issues e o andamento ficam no Project **"ClaudioFinancas"** ([users/LucasDese
 
 ### Versão e CHANGELOG
 
-**Nenhum PR sobe a versão** ([ADR 0070](docs/adr/0070-versao-changelog-e-atualizacao.md)). O número é calculado no build: parte da `<VersaoBase>` do `Directory.Build.props` e sobe a cada merge na linha principal do `develop`, pelo **tipo do título do PR**. Por isso o título no tipo certo é o que importa (um `fix` que era `feat` sai com o número errado, e depois do merge só a base conserta):
+**Nenhum PR sobe a versão** ([ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)). O número é calculado no build: parte da `<VersaoBase>` do `Directory.Build.props` e sobe a cada merge na linha principal do `develop`, pelo **tipo do título do PR**. Por isso o título no tipo certo é o que importa (um `fix` que era `feat` sai com o número errado, e depois do merge só a base conserta):
 
 | Tipo do PR | Sobe | Exemplo |
 |---|---|---|
@@ -62,7 +62,7 @@ Os merges que trazem a `main` ou uma `release/*` de volta não sobem. Para saber
 ### Publicar uma versão
 
 Para publicar uma versão ([ADR 0029](docs/adr/0029-instalador-msi-com-wix-gerado-pela-ci.md)):
-- **Antes da versão estável:** regere os prints do Manual (`cd src/frontend && npm run prints:manual`, ou o workflow manual, quando existir) e inclua o que mudou no PR da versão, para ver o antes e o depois ([ADR 0071](docs/adr/0071-manual-do-site.md)). Print novo: uma linha na tabela de `testes/navegador/prints-manual.spec.ts` e `print: { id, alt }` na seção.
+- **Antes da versão estável:** regere os prints do Manual (`cd src/frontend && npm run prints:manual`, ou o workflow manual, quando existir) e inclua o que mudou no PR da versão, para ver o antes e o depois ([ADR 0071](docs/adr/0071-manual-do-site-com-prints-gerados-das-telas.md)). Print novo: uma linha na tabela de `testes/navegador/prints-manual.spec.ts` e `print: { id, alt }` na seção.
 1. Numa branch `release/X.Y.Z`, criada do `develop` (o `X.Y.Z` é o que o `go run ./cmd/versao` dá no commit do `develop` de onde ela sai), rode `scripts/dev/lancar-versao.sh X.Y.Z`. Ele confere a branch, a árvore limpa e o número, junta os arquivos de `changelog.d/` numa seção `## [X.Y.Z] — data` do `CHANGELOG.md`, por tipo (uma seção por versão publicada), apaga os arquivos e faz o commit `chore: versão X.Y.Z`. Sem nenhum arquivo em `changelog.d/`, ele recusa: escreva uma entrada antes. As notas do Release juntam a seção da versão e as seções antigas "· desenvolvimento" abaixo dela, até a última publicada, e cortam no limite de 125 mil caracteres do GitHub, com um link para o resto (#641).
 2. PR de `release/X.Y.Z` para `main` e merge. Antes, confira que `main` e `develop` continuam protegidas contra apagar: em 2026-10-18, o merge de um PR para a `main` apagou o `develop`.
    Para conferir, `gh api repos/LucasDesenvGit/financas-local/branches/develop/protection` (precisa ser dono do repositório). Para reaplicar, em `main` e em `develop` (eram do `configurar-github.ps1`, que saiu na #655):
@@ -104,7 +104,7 @@ Escopos usados: `api`, `web`, `banco`, `scripts`, `open-finance`, `investimentos
 Exemplos:
 - `feat(investimentos): comparar cada compra de FII com a cotação atual`
 - `fix(open-finance): não duplicar transações ao renovar o consentimento`
-- `feat(banco)!: nova coluna Transacao.Emergencia` (o `!` marca que a estrutura do banco mudou; não sobe o primeiro número da versão nem pede nada de quem atualiza, porque a API aplica o esquema sozinha ao iniciar, [ADR 0070](docs/adr/0070-versao-changelog-e-atualizacao.md))
+- `feat(banco)!: nova coluna Transacao.Emergencia` (o `!` marca que a estrutura do banco mudou; não sobe o primeiro número da versão nem pede nada de quem atualiza, porque a API aplica o esquema sozinha ao iniciar, [ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md))
 
 ## O que a CI roda
 
@@ -118,21 +118,21 @@ python3 scripts/ci/versao/verificar-changelog.py                     # changelog
 
 | Workflow ou job | Quando | O que faz |
 |---|---|---|
-| **CI › o que mudou** | todo PR e push | decide quais jobs rodam: no PR, pelo que ele mudou (ADR 0051); no push do `develop`/`main`, todos |
+| **CI › o que mudou** | todo PR e push | decide quais jobs rodam: no PR, pelo que ele mudou (ADR 0047); no push do `develop`/`main`, todos |
 | **CI › API e banco** | todo PR e push | o site (Go) ligando de verdade, como o serviço (`scripts/ci/ligar-api.sh`), `verificar-sql.py`, os diagramas do banco e o cache dos arquivos do build |
-| **CI › front-end: Jest** e **navegador** (2 partes) | PR que mexe no front-end; todo push | Jest e Playwright inteiros (#774; [ADR 0041](docs/adr/0041-testes-do-front-end-jest-e-playwright.md)) |
+| **CI › front-end: Jest** e **navegador** (2 partes) | PR que mexe no front-end; todo push | Jest e Playwright inteiros (#774; [ADR 0041](docs/adr/0041-testes-no-navegador-com-playwright.md)) |
 | **CI › Go** (#231) | PR que mexe no que o Go lê (o Go, o `banco/`, a CSP); todo push | `gofmt`, `go vet`, regras de ouro (#457: `float64`, `time.Now` e `time.Sleep` de teste fora de `scripts/ci/go/regras-go-excecoes.txt`), `go test -race` com cobertura por pacote que só sobe (#370) e trava de tempo (#371), `go generate` em dia, build do Windows, govulncheck ([README do Go](src/backend/README.md)) |
 | **CI › Go (Windows)** (#459) | como o job Go | `go vet` e `go test` no `windows-latest`, para os `_windows.go` (DPAPI, serviço) |
 | **CI › gerenciador em Go** e **(Linux)** (#418, [ADR 0052](docs/adr/0052-gerenciador-em-go-com-bandeja-e-pagina-local.md)) | PR que mexe em `src/gerenciador-go/`; todo push | `go vet`, `go test`, a compilação e o govulncheck, no Windows (com `gofmt` e o ícone do `.exe`) e no Linux (com GTK e WebKitGTK) |
 | **CI › contrato** (#72) | PR que mexe no back-end ou no esquema; todo push | o contrato contra o Go sozinho, sem rede e com a Pluggy falsa (`testes/contrato/rodar.sh`); os esperados são a regressão do Go (ADR 0051) |
-| **CI › manual do site e changelog.d** (#177, [ADR 0070](docs/adr/0070-versao-changelog-e-atualizacao.md)) | todo PR | avisa quando o PR muda telas ou endpoints sem mexer no Manual (não bloqueia); confere o formato de `changelog.d/` e, em PR `feat` e `fix`, que o arquivo existe; roda os testes das notas dos Releases |
+| **CI › manual do site e changelog.d** (#177, [ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)) | todo PR | avisa quando o PR muda telas ou endpoints sem mexer no Manual (não bloqueia); confere o formato de `changelog.d/` e, em PR `feat` e `fix`, que o arquivo existe; roda os testes das notas dos Releases |
 | **CI › build** | sempre | junta os resultados (abaixo, em "Testes rápidos") |
 | **Teste de mutação (Go)** (#373, #456) | PR que mexe no Go ou no gerenciador em Go, toda segunda e à mão | no PR, os pacotes de `scripts/ci/go/mutacao-go.txt` (e os do gerenciador, em `mutacao-gerenciador-go.txt`) que ele mudou, com piso; no agendamento, as listas inteiras. Um job por grupo (a área do pacote), em paralelo (#673) |
 | **Fuzz do Go** (#372) | toda segunda e à mão | o `-fuzz` dos alvos `FuzzXxx`; não roda no PR |
-| **CodeQL** (#451, [ADR 0051](docs/adr/0051-ci-e-testes-do-back-end-em-go.md)) | todo PR e push, toda quinta e à mão | segurança do código (Go, TS, Python, workflows); achados em Security › Code scanning, sem bloquear. Na quinta, porque as consultas ganham regras novas mesmo sem o código mudar |
+| **CodeQL** (#451, [ADR 0054](docs/adr/0054-analise-de-seguranca-do-codigo-com-o-codeql.md)) | todo PR e push, toda quinta e à mão | segurança do código (Go, TS, Python, workflows); achados em Security › Code scanning, sem bloquear. Na quinta, porque as consultas ganham regras novas mesmo sem o código mudar |
 | **Teste de instalação no Linux** | PR e push que mexem em `scripts/geral/`, `scripts/linux/`, `banco/`, `src/gerenciador-go/` ou no `go.mod` do Go | instala do zero num runner limpo e restaura uma cópia, seguindo o [guia de operação](docs/OPERACAO.md) |
 | **Teste de instalação no Windows** | PR e push que mexem em `scripts/windows/`, nos `.cmd` da raiz, no `instalar.sh`, no `3-publicar-atualizar.sh`, no `comum.sh`, no `2-criar-banco.sh`, em `banco/` ou no `go.mod` do Go | o mesmo, pelo `instalar-windows.ps1` e pelo repasse do Git Bash |
-| **Prints do Manual** ([ADR 0071](docs/adr/0071-manual-do-site.md)) | só à mão, na branch da versão estável | regera os prints do Manual no `windows-latest` (`npm run prints:manual`) e os entrega no artefato `prints-manual`, para copiar por cima de `src/frontend/` e commitar |
+| **Prints do Manual** ([ADR 0071](docs/adr/0071-manual-do-site-com-prints-gerados-das-telas.md)) | só à mão, na branch da versão estável | regera os prints do Manual no `windows-latest` (`npm run prints:manual`) e os entrega no artefato `prints-manual`, para copiar por cima de `src/frontend/` e commitar |
 | **Versão (instalador .msi)** ([ADR 0050](docs/adr/0050-msi-gerado-no-merge-e-nao-no-pr.md)) | push do `develop`, tag `vX.Y.Z` e à mão | gera e testa o `.msi` (`instalador/gerar-msi.ps1`, WiX 5, ADR 0029), restaurando uma cópia pelo guia de operação (#527); na tag, publica o Release |
 
 ## Testes rápidos (padrões de CI)
@@ -143,13 +143,13 @@ Em outubro de 2026 o Jest chegou a levar ~6 min na CI (#204): um pacote pesado i
 
 | O que testar | Onde | Por quê |
 |---|---|---|
-| Lógica, cálculo, componente isolado, texto, atributo de acessibilidade | **Jest** (`testes/jest/regressao`, `testes/jest/usabilidade`) | rápido, sem navegador ([ADR 0041](docs/adr/0041-testes-do-front-end-jest-e-playwright.md)) |
-| Desenho, CSS calculado (`var()`, grid, tamanho de alvo), rota de verdade, CSP, console, celular | **Navegador** (`testes/navegador/`) | o jsdom não calcula estilo nem aplica a CSP ([ADR 0041](docs/adr/0041-testes-do-front-end-jest-e-playwright.md)) |
+| Lógica, cálculo, componente isolado, texto, atributo de acessibilidade | **Jest** (`testes/jest/regressao`, `testes/jest/usabilidade`) | rápido, sem navegador ([ADR 0013](docs/adr/0013-testes-do-front-end-com-jest.md)) |
+| Desenho, CSS calculado (`var()`, grid, tamanho de alvo), rota de verdade, CSP, console, celular | **Navegador** (`testes/navegador/`) | o jsdom não calcula estilo nem aplica a CSP ([ADR 0041](docs/adr/0041-testes-no-navegador-com-playwright.md)) |
 
 Não repita no Jest o que o navegador já confere, e vice-versa.
 
 **Antes de subir (push) mudança no front-end:** `npx playwright install chromium` uma vez; depois `cd src/frontend && NAVEGADOR=chromium npm run test:afetados`, com o Chromium do Playwright, o mesmo da CI (#264: passou no Edge daqui e falhou na CI), só no que mudou (#286). Não rode a suíte inteira a cada envio: ela roda na CI, no PR. O Edge do computador continua para o dia a dia.
-- **O que ele roda** (`scripts/dev/testes-afetados.py`, ADR 0051), contando também o que ainda não foi commitado:
+- **O que ele roda** (`scripts/dev/testes-afetados.py`, ADR 0047), contando também o que ainda não foi commitado:
   - o Jest inteiro (~8 s);
   - o build;
   - os testes no navegador das telas afetadas (as que importam o arquivo mudado). Mudou arquivo global (estilos, `core/`, configuração, a lista `GLOBAIS` do script): o navegador inteiro.
@@ -202,7 +202,7 @@ Não repita no Jest o que o navegador já confere, e vice-versa.
 
 ## Testes do back-end (Go)
 
-**No Go, toda regra nasce com teste**, além do caso de contrato ([ADR 0051](docs/adr/0051-ci-e-testes-do-back-end-em-go.md)). Um comportamento é testado num lugar só, na camada mais barata que o alcança:
+**No Go, toda regra nasce com teste**, além do caso de contrato ([ADR 0051](docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md)). Um comportamento é testado num lugar só, na camada mais barata que o alcança:
 
 | O que testar | Onde | Como |
 |---|---|---|
@@ -217,7 +217,7 @@ O banco temporário, a fábrica de dados inventados, o relógio parado em Brasí
 
 **Não repita** num lugar o que outro já confere: o contrato prova a equivalência com pelo menos um caso de sucesso e um por status de erro; o unitário cobre as variações da regra; o HTTP, cada ramo de validação.
 
-**Contrato, a regressão do Go** (#86, [ADR 0051](docs/adr/0051-ci-e-testes-do-back-end-em-go.md#decisão)):
+**Contrato, a regressão do Go** (#86, [ADR 0051](docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md#atualização-de-2026-11-03-o-contrato-vira-a-regressão-do-go-issue-86-parte-3)):
 - `testes/contrato/rodar.sh` sobe o Go sozinho, com a linha do serviço instalado (`-aplicar-esquema -rotinas-de-partida`), o relógio de teste, a Pluggy falsa e sem rede (`unshare -rn` no Linux; senão, o proxy numa porta fechada). Roda no Linux e no Git Bash do Windows; o job da CI é o "contrato". Detalhes no [README do contrato](src/backend/testes/contrato/README.md);
 - **um esperado que já existe muda só de propósito**, com o motivo de cada um no PR (bug corrigido ou mudança pedida). Diferença que aparece sem querer é regressão: o código volta, e o esperado fica;
 - **caso novo** é gravado com `rodar.sh --atualizar`, e o `git diff` de `esperado/` tem de mostrar só ele. Endpoint novo: caso de contrato, inclusive os de erro (400, 401, 404, 409), mais o teste HTTP dos ramos de validação.

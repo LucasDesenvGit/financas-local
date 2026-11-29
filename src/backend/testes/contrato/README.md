@@ -1,6 +1,6 @@
 # Testes de contrato
 
-A rede de segurança do back-end ([#72](https://github.com/LucasDesenvGit/financas-local/issues/72), [ADR 0049](../../../../docs/adr/0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md), [ADR 0051](../../../../docs/adr/0051-ci-e-testes-do-back-end-em-go.md)). Cada caso confere **o status, o JSON e o banco no estado esperado**.
+A rede de segurança do back-end ([#72](https://github.com/LucasDesenvGit/financas-local/issues/72), [ADR 0049](../../../../docs/adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md), [ADR 0051](../../../../docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md)). Cada caso confere **o status, o JSON e o banco no estado esperado**.
 
 **Da migração à regressão (#86):** os esperados (`esperado/`) foram gravados do back-end .NET, caso a caso, e foram a régua do Go durante a migração. Com o .NET fora, eles são a **regressão do Go**: congelam o que o site faz hoje. São *characterization tests*: não dizem o que o sistema deveria fazer, congelam o que ele faz. Um esperado só muda com o motivo escrito no PR (veja [Mudar um esperado](#mudar-um-esperado)).
 

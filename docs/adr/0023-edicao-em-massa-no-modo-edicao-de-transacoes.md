@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-17 (PR da issue #87)
-- **Relacionadas:** [0059](0059-organizacao-e-estado-do-front-end.md) (filtros e estado na URL), [0032](0032-componentes-padrao-de-ui.md) (componentes padrão)
+- **Relacionadas:** [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (filtros e estado na URL), [0021](0021-componentes-padrao-para-graficos-e-telas-densas.md) (componentes padrão)
 
 ## Contexto
 
@@ -37,7 +37,7 @@ A issue deixou em aberto se isso seria uma **rota nova** ou um **modo edição**
 
 ## Decisão
 
-A edição em massa é um **modo edição** da própria tela de Transações, ligado pelo botão "Editar categorias" e gravado na URL (`?editar=1`, ADR 0059).
+A edição em massa é um **modo edição** da própria tela de Transações, ligado pelo botão "Editar categorias" e gravado na URL (`?editar=1`, ADR 0018).
 - **Na linha:** cada transação ganha um seletor de categoria. A troca fica **pendente** (linha destacada, com a etiqueta "alterada") até **"Salvar alterações (N)"**. Há também "Descartar", e Esc numa linha desfaz a troca dela. Trocar de página ou de filtro, ou sair do modo, com trocas pendentes pede confirmação.
 - **Em massa:** a barra de seleção marca a troca nas linhas selecionadas, como pendência. "Todas as N do filtro" grava de uma vez, depois de uma confirmação com a quantidade, o período e a categoria.
 - **Na API:** um endpoint só, `PATCH /api/transacoes/em-lote`.

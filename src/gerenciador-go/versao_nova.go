@@ -15,7 +15,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/gerenciador-go/internal/tela"
 )
 
-// versaoNova guarda a procura e o download da versão nova (ADR 0052 e 0070), com a trava do gerenciador.
+// versaoNova guarda a procura e o download da versão nova (ADR 0028 e 0040), com a trava do gerenciador.
 type versaoNova struct {
 	cliente    atualizacao.Cliente
 	procura    tela.Procura

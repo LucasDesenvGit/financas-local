@@ -1,7 +1,7 @@
 // Pacote reservas (#82): as reservas ("cofrinhos", "caixinhas") das contas do Open Finance.
 // Quando a instituição informa o valor reservado (#168, ADR 0037), ele vale. Senão, o saldo é estimado pelos lançamentos
-// de entrada e saída de cada reserva no extrato da conta (o Mercado Pago, ADR 0037), a partir da conferência que você
-// fez no app da instituição. O Méli Dólar do Mercado Pago (#169, ADR 0037) é uma reserva em dólar, convertida pela PTAX.
+// de entrada e saída de cada reserva no extrato da conta (o Mercado Pago, ADR 0010), a partir da conferência que você
+// fez no app da instituição. O Méli Dólar do Mercado Pago (#169, ADR 0038) é uma reserva em dólar, convertida pela PTAX.
 //
 // Fica num pacote próprio porque as metas (#79), o painel (#80), a conferência do banco (#445) e a carteira (#82) usam.
 package reservas
@@ -24,7 +24,7 @@ const (
 	// toleranciaInicioJanela: a reserva cujo primeiro lançamento está até estes dias depois do primeiro lançamento
 	// importado da conta provavelmente já tinha dinheiro antes da janela importada.
 	toleranciaInicioJanela = 7
-	// NomeMeliDolar e MoedaMeliDolar: o Méli Dólar (#169, ADR 0037), que o Open Finance não informa.
+	// NomeMeliDolar e MoedaMeliDolar: o Méli Dólar (#169, ADR 0038), que o Open Finance não informa.
 	NomeMeliDolar  = "Méli Dólar"
 	MoedaMeliDolar = "USD"
 	// NomeRestanteDoBanco é o nome da linha com a parte do total informado pelo banco que não está em nenhuma reserva

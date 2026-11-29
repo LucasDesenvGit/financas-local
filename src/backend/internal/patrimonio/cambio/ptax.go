@@ -15,7 +15,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
-// URLPadraoPTAX é a API Olinda do Banco Central (ADR 0073), a mesma do Program.cs: pública, sem chave. Só o
+// URLPadraoPTAX é a API Olinda do Banco Central (ADR 0007), a mesma do Program.cs: pública, sem chave. Só o
 // código da moeda e as datas saem do computador.
 const URLPadraoPTAX = "https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"
 

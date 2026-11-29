@@ -1,6 +1,6 @@
 name: CodeQL
 
-# #451 (ADR 0051): análise de segurança do nosso código pelo CodeQL do GitHub (o govulncheck, no ci.yml, olha as
+# #451 (ADR 0054): análise de segurança do nosso código pelo CodeQL do GitHub (o govulncheck, no ci.yml, olha as
 # bibliotecas do Go; este, o código). Os achados vão para Security › Code scanning e, no PR, viram anotações nas linhas;
 # não bloqueiam o merge. Uma linguagem por job, em paralelo: o tempo do PR é o da mais lenta (a do Go, que compila).
 on:

@@ -222,7 +222,7 @@
     },
     {
       "nome": "lançamento pix",
-      "comentario": "O tipo de lançamento é calculado (ADR 0036): a conta é na memória, sobre o que os outros filtros deixaram.",
+      "comentario": "O tipo de lançamento é calculado (ADR 0025): a conta é na memória, sobre o que os outros filtros deixaram.",
       "metodo": "GET",
       "caminho": "/api/transacoes?lancamento=pix&tamanhoPagina=5"
     },
@@ -473,7 +473,7 @@
     },
     {
       "nome": "alterar para a categoria Transferências",
-      "comentario": "O tipo acompanha a categoria (transferência), o ignorar do corpo não vale para transferência, e as transferências são conferidas de novo depois (ADR 0036).",
+      "comentario": "O tipo acompanha a categoria (transferência), o ignorar do corpo não vale para transferência, e as transferências são conferidas de novo depois (ADR 0031).",
       "metodo": "PUT",
       "caminho": "/api/transacoes/154",
       "corpo": {

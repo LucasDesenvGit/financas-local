@@ -118,7 +118,7 @@ import { PrivacidadeService } from '../../core/privacidade.service';
                 <li>
                   <app-icone-categoria [nome]="c.nome" [cor]="c.cor" />
                   <span class="cresce nome-categoria">
-                    <!-- Detalhe por navegação (ADR 0059): as despesas da categoria nos mesmos meses da média. -->
+                    <!-- Detalhe por navegação (ADR 0018): as despesas da categoria nos mesmos meses da média. -->
                     @if (linkCategoria(c); as params) {
                       <a routerLink="/transacoes" [queryParams]="params"
                         [attr.aria-label]="'Ver as transações de ' + c.nome + ' dos meses da média'">{{ c.nome }}</a>

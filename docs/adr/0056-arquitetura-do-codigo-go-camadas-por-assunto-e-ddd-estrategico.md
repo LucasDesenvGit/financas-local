@@ -2,7 +2,7 @@
 
 - **Status:** Aceita (#474, épico #70; o time de acordo em 01/11/2026, pelo @JulioCezarSP)
 - **Data:** 2026-11-01
-- **Relacionadas:** [0049](0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md) (o back-end em Go), [0051](0051-ci-e-testes-do-back-end-em-go.md) (testes, inclusive o de arquitetura local), [0032](0032-componentes-padrao-de-ui.md) (glossário de quem usa), [0055](0055-documentacao-de-arquitetura-em-diagramas-mermaid.md) (o mapa de contextos em diagrama)
+- **Relacionadas:** [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (o back-end em Go), [0051](0051-testes-do-back-end-em-go-cada-regra-com-teste.md) (testes, inclusive o de arquitetura local), [0020](0020-glossario-unico-com-balao-na-top-layer.md) (glossário de quem usa), [0055](0055-documentacao-de-arquitetura-em-diagramas-mermaid.md) (o mapa de contextos em diagrama)
 
 ## Contexto
 
@@ -24,7 +24,7 @@ Nada conferia essas regras. A #476 criou o teste de arquitetura local (ADR 0051)
 - **Clean Architecture completa:** entidades, casos de uso e adaptadores, com uma interface de repositório para cada agregado:
   - **prós:** a regra fica testável com um banco falso;
   - **contras:** contraria a ADR 0051 (SQLite de verdade, sem mock, cerca de 0,02 s por banco) e o costume do Go de declarar a interface onde ela é usada, só quando há mais de uma implementação ([Effective Go, Interfaces](https://go.dev/doc/effective_go#interfaces)). Multiplica arquivos e cópias de dados entre camadas sem um problema concreto, num sistema local de uma pessoa.
-- **N-tier físico** (camadas em processos ou máquinas separadas): contraria o "tudo local" e o SQLite (ADR 0049).
+- **N-tier físico** (camadas em processos ou máquinas separadas): contraria o "tudo local" e o SQLite (ADR 0002).
 - **Ferramenta pronta de arquitetura** (`arch-go`, `go-arch-lint`, o `depguard` do `golangci-lint`): seria dependência nova, fora da lista das ADRs 0049 e 0051. As regras de "quem importa quem" cabem num teste em Go puro (#476). Reavaliar se as regras passarem disso.
 - **Só o padrão da #77, sem escrever:** custo zero, mas a regra continua dependendo de quem revisa lembrar.
 - **Camadas dentro de cada assunto, regra sem HTTP e DDD estratégico (escolhida).**
@@ -49,7 +49,7 @@ Cada assunto é um pacote `internal/<area>/<assunto>` com **HTTP → regra → b
 - **Cada assunto é um contexto delimitado** (o conceito central do DDD: Evans, *Domain-Driven Design*, 2003).
 - **O mapa de contextos é a tabela `dependencias` do teste de arquitetura:** quem importa quem, com o motivo. Ela é a fonte e o teste a confere. O diagrama do [mapa de contextos](../ARQUITETURA.md#mapa-de-contextos) agrupa os mesmos pares por assunto, para quem lê.
 - Dependência nova entre assuntos é uma linha nova na tabela, com o motivo, **no mesmo PR**. O diagrama acompanha quando a seta entre grupos muda.
-- **A linguagem ubíqua** é a lista de [termos para quem desenvolve](../arquitetura/dominio.md#termos-para-quem-desenvolve), ligada ao glossário de quem usa (ADR 0032). O código usa os mesmos nomes. Termo novo do domínio entra lá.
+- **A linguagem ubíqua** é a lista de [termos para quem desenvolve](../arquitetura/dominio.md#termos-para-quem-desenvolve), ligada ao glossário de quem usa (ADR 0020). O código usa os mesmos nomes. Termo novo do domínio entra lá.
 
 ### Módulos (#190, #191)
 
@@ -72,7 +72,7 @@ O núcleo não importa módulo, e um módulo não importa outro. O teste de arqu
 **Interface pequena, declarada por quem usa**, quando há duas implementações de verdade: a real e a falsa dos testes.
 - É o que a `carteira`, a `conferenciabanco` e o `cambio` (`fonteDeCotacoes`) já fazem.
 - **Fonte de cotação:**
-  - hoje, cada assunto tem uma fonte só: as ações e os FIIs, o Yahoo (a brapi, que era a reserva, saiu na #763, ADR 0073); o câmbio, a PTAX; a cripto, o Mercado Bitcoin. Quando um deles ganhar uma segunda, a fonte vira uma interface declarada pelo `cotacoes`, pelo `cambio` ou pelo `cripto`, com a troca quando uma falha;
+  - hoje, cada assunto tem uma fonte só: as ações e os FIIs, o Yahoo (a brapi, que era a reserva, saiu na #763, ADR 0072); o câmbio, a PTAX; a cripto, o Mercado Bitcoin. Quando um deles ganhar uma segunda, a fonte vira uma interface declarada pelo `cotacoes`, pelo `cambio` ou pelo `cripto`, com a troca quando uma falha;
   - uma interface comum entre as três não entra: elas dão dados diferentes (moeda, cripto, ativo da B3).
 - **A Pluggy não ganha interface** enquanto for a única fonte de transações.
 
@@ -91,7 +91,7 @@ Vale para assunto novo e para assunto que ainda vai migrar (#79, #80, #83, #84).
   - **o teste é só local** (decisão de 29/10/2026): quem não roda antes de subir só descobre na revisão;
   - **a tabela e o diagrama são dois lugares:** a tabela vale e o teste confere; o diagrama pode ficar para trás e depende da revisão;
   - **objetos de valor aos poucos:** até o `Dinheiro` existir, misturar dinheiro com quantidade continua compilando. A #457 confere o `float64` na CI;
-  - **a regra fica perto do banco:** sem repositório, trocar o SQLite exigiria mexer em cada assunto. *Julgamento:* não está nos planos (ADR 0049).
+  - **a regra fica perto do banco:** sem repositório, trocar o SQLite exigiria mexer em cada assunto. *Julgamento:* não está nos planos (ADR 0002).
 - **Na prática:**
   - **assunto novo:** `internal/<area>/<assunto>` com HTTP, regra e banco, uma linha em `dependencias` (com quem ele importa e por quê) e o termo novo na lista de termos;
   - **regra usada por outro assunto:** pacote próprio, na lista `regraSemHTTP`;

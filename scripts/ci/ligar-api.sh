@@ -14,7 +14,7 @@
 # Espera GET /api/auth/estado responder 200 com "configurado"; desliga.
 #
 # O que é só do Windows (serviço, certificado do instalador) continua com o
-# teste do .msi (ADR 0051).
+# teste do .msi (ADR 0047).
 #
 # Uso:  scripts/ci/ligar-api.sh
 # =====================================================================

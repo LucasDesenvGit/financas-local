@@ -3,7 +3,7 @@
 // responde HTTP é o assunto que chama.
 //
 // O que está aqui:
-//   - Relevantes: as transações que entram nos relatórios (sem transferências entre contas suas, ADR 0036, e sem as
+//   - Relevantes: as transações que entram nos relatórios (sem transferências entre contas suas, ADR 0031, e sem as
 //     marcadas para ignorar, ADR 0036);
 //   - TotaisPorCategoria e OrcamentosDoMes: total por categoria, com estorno abatendo a despesa (ADR 0036), e o
 //     orçamento contra o gasto do mês;
@@ -48,7 +48,7 @@ type Lancamento struct {
 }
 
 // Relevantes são as transações que entram nos relatórios, entre inicio e fim (as duas datas valem): sem as
-// transferências (Tipo 3, entre contas suas, ADR 0036) e sem as marcadas para ignorar nos relatórios (ADR 0036).
+// transferências (Tipo 3, entre contas suas, ADR 0031) e sem as marcadas para ignorar nos relatórios (ADR 0036).
 // Pendente entra: o Status não é conferido. A ordem é a do Id, e nenhuma soma depende dela.
 func (s *Servico) Relevantes(ctx context.Context, inicio, fim tipos.Data) ([]Lancamento, error) {
 	linhas, err := s.db.QueryContext(ctx, `SELECT "Id", "ContaId", "Data", "Valor", "Tipo", "CategoriaId", "ParcelaTotal",

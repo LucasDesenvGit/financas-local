@@ -41,7 +41,7 @@ import { PlanoDaMeta, planejarMetas } from './metas-plano';
     }
 
     <!-- #335: cada meta é uma sanfona (o cartão), como os grupos de "Assinaturas e recorrentes" (ADR 0046): todas abertas
-         no começo, as fechadas lembradas neste navegador (ADR 0059). -->
+         no começo, as fechadas lembradas neste navegador (ADR 0017). -->
     @if (metas().length > 1) {
       <div class="acoes-metas">
         <button type="button" class="link" (click)="alternarTodasMetas()">{{ algumaMetaAberta() ? 'Fechar todas' : 'Abrir todas' }}</button>
@@ -89,7 +89,7 @@ export class MetasComponent implements OnInit {
   private readonly privacidade = inject(PrivacidadeService);
 
   readonly posicaoNaOrdem = posicaoNaOrdem;
-  /** #335: metas fechadas na sanfona, lembradas neste navegador (ADR 0059); todas abertas no começo. */
+  /** #335: metas fechadas na sanfona, lembradas neste navegador (ADR 0017); todas abertas no começo. */
   static readonly CHAVE_FECHADAS = 'financas.metasFechadas';
   private readonly metasFechadas = signal<ReadonlySet<number>>(MetasComponent.lerFechadas());
   readonly algumaMetaAberta = computed(() => this.metas().some((m) => !this.metasFechadas().has(m.id)));
@@ -175,7 +175,7 @@ export class MetasComponent implements OnInit {
     return this.calculado()?.metas.find((x) => x.metaId === m.id) ?? null;
   }
 
-  /* ---- sanfonas (lembradas neste navegador, ADR 0059) */
+  /* ---- sanfonas (lembradas neste navegador, ADR 0017) */
 
   metaAberta(id: number): boolean {
     return !this.metasFechadas().has(id);

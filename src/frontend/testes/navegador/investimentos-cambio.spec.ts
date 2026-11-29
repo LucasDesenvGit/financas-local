@@ -54,7 +54,7 @@ test('#278: "Mais moedas" mostra as outras da PTAX, pelo teclado também, e lemb
   await expect(bloco.getByRole('listitem').filter({ hasText: 'Libra esterlina' })).toContainText('R$ 7,22');
   await expect(bloco.getByRole('listitem').filter({ hasText: 'Coroa sueca' })).toContainText('sem cotação guardada ainda');
 
-  // A escolha fica lembrada neste navegador (ADR 0059).
+  // A escolha fica lembrada neste navegador (ADR 0017).
   await page.reload();
   await expect(page.getByRole('region', { name: 'Câmbio' }).getByRole('listitem')).toHaveCount(10);
   expect(problemas.lista).toEqual([]);

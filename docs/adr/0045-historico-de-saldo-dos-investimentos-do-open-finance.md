@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-20
-- **Relacionadas:** [0003](0003-esquema-por-scripts-sql-idempotentes.md) (estrutura só acrescenta), [0044](0044-conferencia-de-investimentos.md) (renda variável pelo extrato)
+- **Relacionadas:** [0003](0003-esquema-por-scripts-sql-idempotentes.md) (estrutura só acrescenta), [0027](0027-conferencia-de-investimentos-com-previa-e-desfazer.md) (renda variável pelo extrato)
 
 ## Contexto
 

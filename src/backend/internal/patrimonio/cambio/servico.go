@@ -1,4 +1,4 @@
-// Pacote cambio é o câmbio (ADR 0073, #81): a PTAX do Banco Central guardada no banco para funcionar sem internet,
+// Pacote cambio é o câmbio (ADR 0007, #81): a PTAX do Banco Central guardada no banco para funcionar sem internet,
 // o conversor para reais e as rotas de /api/cambio.
 // O contrato (casos/02-cambio.json) confere o comportamento.
 package cambio
