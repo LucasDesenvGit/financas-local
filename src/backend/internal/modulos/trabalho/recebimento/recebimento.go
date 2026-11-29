@@ -70,7 +70,8 @@ var ParteMinima = decimal.RequireFromString("0.20")
 // menos um motivo forte (o valor, o banco marcou como salário, cita o empregador): a parte e a conta do salário, sozinhas,
 // não bastam (revisão do #703). A transferência entre contas suas nunca vira sugestão. Com o adiantamento descontado
 // no holerite (#768), o líquido é o saldo e o crédito é comparado com os dois: o mais perto dá o motivo, e no empate
-// vale o adiantamento, que vem primeiro no mês.
+// vale o adiantamento, que vem primeiro no mês. "Parte" (menor que o líquido) só existe sem adiantamento: com ele a
+// sugestão já nomeia os dois.
 func Pontuar(t Transacao, liquido *tipos.Decimal, adiantamento decimal.Decimal, empregador string, contaDoSalario *int64) (int, []string) {
 	pontos, motivos := 0, []string{}
 	if t.Transferencia {
@@ -89,7 +90,7 @@ func Pontuar(t Transacao, liquido *tipos.Decimal, adiantamento decimal.Decimal, 
 				motivo = MotivoSaldo
 			}
 			pontos, motivos = pontos+3, append(motivos, motivo)
-		} else if livre.LessThan(l) && !livre.LessThan(l.Mul(ParteMinima)) {
+		} else if !adiantamento.IsPositive() && livre.LessThan(l) && !livre.LessThan(l.Mul(ParteMinima)) {
 			pontos, motivos = pontos+1, append(motivos, MotivoParte)
 		}
 	}

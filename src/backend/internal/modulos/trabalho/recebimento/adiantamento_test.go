@@ -36,6 +36,10 @@ func TestPontuarComAdiantamento(t *testing.T) {
 		{"sem adiantamento o de 3.200 é só a parte", "3200.00", decimal.Zero, 1, MotivoParte},
 		{"entre os dois, mais perto do saldo", "3600.00", adiantamento, 3, MotivoSaldo},
 		{"perto dos dois: vale o mais perto (o adiantamento)", "3600.00", decimal.RequireFromString("3700.00"), 3, MotivoAdiantamento},
+		// Exatamente no meio (3711,875) entre o adiantamento (3700) e o líquido (3723,75): vale o adiantamento (#768).
+		{"empate exato entre os dois: o adiantamento", "3711.875", decimal.RequireFromString("3700.00"), 3, MotivoAdiantamento},
+		// Com o adiantamento descontado, "pode ser o adiantamento ou o saldo" não se aplica: a sugestão já nomeia os dois.
+		{"com adiantamento, longe dos dois, não é 'a parte'", "1000.00", adiantamento, 0, ""},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {
