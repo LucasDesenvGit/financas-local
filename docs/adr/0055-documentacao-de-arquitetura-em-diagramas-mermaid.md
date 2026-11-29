@@ -24,7 +24,7 @@ Usamos **diagramas Mermaid em `flowchart`, com a notação do C4 escrita nas cai
 | | HLD | LLD |
 |---|---|---|
 | **Pergunta** | Quais são as partes, onde rodam e com quem falam? | Como uma parte funciona por dentro? |
-| **O que tem** | C4 nível 1 (Contexto) e 2 (Contêineres), mapa de contextos, implantação e decisões em resumo | C4 nível 3 (Componentes, só do Go, #464), modelo de dados e fluxos em sequência (#463) |
+| **O que tem** | C4 nível 1 (Contexto) e 2 (Contêineres), mapa de contextos e implantação (as decisões ficam no índice das ADRs) | C4 nível 3 (Componentes, só do Go, #464), modelo de dados e fluxos em sequência (#463) |
 | **Onde mora** | `docs/ARQUITETURA.md` | `docs/BANCO-DE-DADOS.md`, `docs/ARQUITETURA.md` ou `docs/arquitetura/` (os Componentes em `docs/arquitetura/componentes.md`) |
 
 - O nível 4 do C4 (Código) fica de fora.
