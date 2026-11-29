@@ -270,6 +270,9 @@ erDiagram
         INTEGER Id PK
         INTEGER EmpregoId FK
     }
+    FeriadoLocal {
+        INTEGER Id PK
+    }
     Conta |o--o{ Emprego : "ContaId: SET NULL"
     Emprego ||--o{ SalarioVigencia : "EmpregoId: CASCADE"
     InssVigencia ||--o{ InssFaixa : "Inicio: CASCADE"

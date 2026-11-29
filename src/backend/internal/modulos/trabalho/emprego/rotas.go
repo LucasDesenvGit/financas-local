@@ -44,6 +44,8 @@ type dadosDto struct {
 	SalarioBruto       *tipos.Decimal `json:"salarioBruto"`
 	// AdiantamentoQuinzenal ausente é false: o emprego paga uma vez no mês.
 	AdiantamentoQuinzenal bool `json:"adiantamentoQuinzenal"`
+	// SemanaDeTrabalho ausente: no POST, 5 (segunda a sexta); no PUT, a que o emprego já tem.
+	SemanaDeTrabalho *int64 `json:"semanaDeTrabalho"`
 }
 
 func (d dadosDto) dados() (Dados, error) {
@@ -58,6 +60,12 @@ func (d dadosDto) dados() (Dados, error) {
 	}
 	if d.JornadaMensalHoras != nil {
 		r.JornadaMensalHoras = *d.JornadaMensalHoras
+	}
+	if d.SemanaDeTrabalho != nil {
+		if *d.SemanaDeTrabalho != SemanaSegundaASexta && *d.SemanaDeTrabalho != SemanaSegundaASabado { // 0 também: ausente é nil
+			return Dados{}, invalido(MensagemSemana)
+		}
+		r.SemanaDeTrabalho = *d.SemanaDeTrabalho
 	}
 	return r, nil
 }
