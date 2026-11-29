@@ -27,12 +27,12 @@ Não precisa de ADR: correção de bug, refatoração local, ajuste visual, nova
 |---|---|
 | Proposta | Em discussão (pull request aberto). |
 | Aceita | Vale para o código atual. |
-| Substituída por NNNN | Trocada por outra decisão. A ADR antiga **não é apagada**: muda o status e aponta para a nova. |
-| Descontinuada | Deixou de valer sem substituta (ex.: a funcionalidade foi removida). |
 
-Uma ADR aceita só é **editada** para correções, novos detalhes da mesma decisão ou atualização de consequências. Se a decisão em si mudou, crie uma ADR nova e marque a antiga como substituída.
+- **Mesma decisão, novo detalhe ou nova consequência:** edite o texto. Ele diz o que vale hoje, sem seção "Atualização de <data>"; a história fica no git e no PR.
+- **A decisão mudou:** crie uma ADR nova.
+- **Substituída, descontinuada ou juntada a outra:** a ADR sai da pasta. O índice guarda uma linha por número antigo ("0039 · substituída pela 0070", "0040 · juntada à 0070"), com o link para o texto antigo num commit fixo do GitHub. O número nunca é reusado.
 
-As ADRs 0002 a 0006 e 0014 a 0021 foram escritas depois das decisões, a partir do código, da documentação e dos pull requests que as introduziram (citados em cada uma). O contexto delas é reconstruído; o que não estava registrado está marcado como *inferido*.
+As ADRs mais antigas foram escritas depois das decisões, a partir do código e dos pull requests; o que não estava registrado está marcado como *inferido*.
 
 ## Índice
 
