@@ -394,15 +394,26 @@ func lerCorpo(corpo []byte, caminho string, destino any) error {
 func erroDeStatus(r *resposta, caminho string) *Erro {
 	var mensagem string
 	limpo := sanitizarParaLog(caminhoSemQuery(caminho))
-	switch r.status {
-	case http.StatusUnauthorized, http.StatusForbidden:
+	switch {
+	case r.status == http.StatusUnauthorized, r.status == http.StatusForbidden:
 		mensagem = "Acesso negado pela Pluggy. Verifique as credenciais e a autorização do Meu Pluggy."
-	case http.StatusNotFound:
+	case r.status == http.StatusNotFound:
 		mensagem = "Recurso não encontrado na Pluggy (" + limpo + "). Confira o Item ID."
+	case r.status >= 500:
+		// O 502/504 do gateway vem em HTML: o corpo não ajuda quem lê o histórico (#849).
+		mensagem = fmt.Sprintf("A Pluggy está fora do ar ou instável (HTTP %d). Tente de novo mais tarde.", r.status)
+	case !ehObjetoJSON(r.corpo):
+		mensagem = fmt.Sprintf("A Pluggy respondeu com um erro inesperado (HTTP %d em %s).", r.status, limpo)
 	default:
 		mensagem = fmt.Sprintf("Erro HTTP %d da Pluggy em %s: %s", r.status, limpo, respostas.CortarUtf16(string(r.corpo), corpoNoErro))
 	}
 	return &Erro{Mensagem: mensagem, Status: r.status}
+}
+
+// ehObjetoJSON: o erro da Pluggy é um objeto JSON; HTML, texto solto e corpo vazio não são.
+func ehObjetoJSON(corpo []byte) bool {
+	limpo := bytes.TrimSpace(corpo)
+	return bytes.HasPrefix(limpo, []byte("{")) && json.Valid(limpo)
 }
 
 func caminhoSemQuery(caminho string) string {
