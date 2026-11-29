@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/decimoterceiro"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/holerite"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/leitor"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/desfazer"
@@ -117,7 +118,7 @@ func (s *Servico) confirmarHTTP(w http.ResponseWriter, r *http.Request) {
 		respostas.JSON(w, http.StatusCreated, respostas.ConteudoJSON, g)
 	case errors.Is(err, ErrNaoEncontrado) || errors.Is(err, holerite.ErrNaoEncontrado):
 		respostas.SemCorpo(w, http.StatusNotFound)
-	case errors.As(err, &v) || errors.Is(err, holerite.ErrInvalido):
+	case errors.As(err, &v) || errors.Is(err, holerite.ErrInvalido) || errors.Is(err, decimoterceiro.ErrInvalido):
 		respostas.Mensagem(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, holerite.ErrFechado):
 		respostas.Mensagem(w, http.StatusConflict, MensagemFechado)

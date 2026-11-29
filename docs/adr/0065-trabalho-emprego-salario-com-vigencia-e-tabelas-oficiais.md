@@ -55,6 +55,8 @@ O holerite de um mês (`Holerite`, com os `HoleriteLancamento`), depois de fecha
 
 O 13º (#214), os períodos de férias (#213) e a simulação da rescisão (#215) saem do emprego, dos salários e dos holerites a cada leitura. As tabelas guardam só o que a pessoa informa ou registra: `DecimoTerceiro` (a 1ª parcela que veio), `FeriasFaltas`, `FeriasAgendamento` e `Rescisao` (a conta registrada, em JSON como o holerite fechado, e a saída anterior, que o desfazer devolve). As regras da CLT estão no código, com os testes, e no Manual. O 13º pede às férias a 1ª parcela paga junto com elas por uma interface (`decimoterceiro.Ferias`), sem ler a tabela delas.
 
+**O holerite do 13º em PDF (#766)** vai para o 13º do ano, e não para o holerite do mês: a 1ª parcela lida vale como a informada (data e valor), e a 2ª guarda o INSS, o IRRF e o líquido lidos; os dois guardam o FGTS que o PDF imprimia, em colunas `...Lida...` da `DecimoTerceiro`. O reconhecimento é pelo título e pelo nome das rubricas, e a tela do 13º mostra o lido ao lado do calculado. O PDF que traz o mês e o 13º juntos continua sendo o holerite do mês (`Calculo.TrazDecimo`).
+
 ### O recebimento (#212)
 
 - `HoleriteRecebimento` liga a transação (o crédito na conta) ao holerite, com a parte do valor: um holerite pode vir em vários créditos (adiantamento e saldo), e um crédito pode pagar mais de um holerite.
@@ -72,6 +74,7 @@ O que a lei ou a fonte não fecha e o site escolheu (*inferido* ou *julgamento*)
 - **Holerite:** o salário proporcional na admissão e na saída é pelo **mês comercial de 30 dias**, também em fevereiro (há empresas que pagam pelos dias do calendário; o comercial é o mais comum na folha). Ficam de fora a hora extra noturna com o adicional na base (OJ 97 da SDI-1 do TST) e a hora noturna reduzida; o Manual diz como lançar.
 - **13º:** a média das horas divide a soma pelos avos, e só os holerites dos meses que contam avo entram na soma (#750); bônus e comissão não entram.
 - **Férias:** a média das horas é a soma dos 12 meses antes ÷ 12; as tabelas são as do mês do início para a fração inteira; o INSS das férias é calculado à parte do salário do mês (a folha costuma somar os dois); a dobra entra no IRRF, e o 1/3 dela fica fora do INSS junto com ela. Fica de fora não começar nos 2 dias antes de feriado ou do descanso (art. 134, § 3º).
+- **13º em PDF (#766), *inferido*:** o lido fica em colunas novas da `DecimoTerceiro`, e não numa tabela própria. O PDF com salário comum do mês não se separa: fica no holerite do mês, e a prévia diz. Cada FGTS lido troca os 8% estimados da parcela dele (a 1ª no mês em que veio, a 2ª em dezembro), nunca soma; sem FGTS impresso, a estimativa segue. O mês cujo holerite lido traz o 13º junto já tem o FGTS dele e não ganha o do 13º de novo. A 2ª parcela lida não preenche a 1ª, mesmo trazendo a 1ª abatida.
 - **Rescisão (#704):** a multa do FGTS é sobre todos os depósitos corrigidos, sem descontar os saques, que voltam sem a correção deles; no acordo, a projeção do aviso pela metade conta os dias inteiros.
 
 ## Consequências

@@ -1406,7 +1406,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'holerites',
         titulo: 'Holerites',
         paraQueServe: 'Montar o holerite de cada mês pelo salário bruto, com as horas extras e os descontos, ou ler o PDF que a empresa manda, e guardar o histórico.',
-        topicos: ['Abra Trabalho › Holerites, escolha o mês e clique em “Abrir o holerite do mês”. O salário vem do Trabalho ›…'],
+        topicos: ['Abra Trabalho › Holerites, escolha o mês e clique em “Abrir o holerite do mês”. O salário vem do Trabalho ›…', 'O PDF do 13º vai para Trabalho › 13º; o que traz o 13º junto com o mês fica no holerite do mês.'],
         detalhes: [
           'Abra Trabalho › Holerites, escolha o mês e clique em “Abrir o holerite do mês”. O salário vem do Trabalho › Salário, proporcional se você entrou ou saiu no meio do mês (o mês tem 30 dias, como na folha).',
           'Os lançamentos que você marcou “Repetir nos próximos meses” no último holerite (plano de saúde, pensão) já vêm no mês novo.',
@@ -1426,6 +1426,8 @@ export const MANUAL: CapituloManual[] = [
           'A prévia também mostra o INSS, o IRRF e o líquido lidos ao lado dos calculados pelas tabelas, e avisa do que não confere: o CNPJ do PDF não é o do emprego, o salário base é outro (se foi aumento, registre em Trabalho › Salário), o mês já está fechado, o emprego recebe em duas vezes e o PDF não desconta o adiantamento (costuma ser o recibo do dia 15, que não se grava: o do mês é o do fim do mês).',
           'Nada é gravado até “Confirmar e gravar”. O holerite lido entra fechado e marcado “Lido do PDF”: vale o que a empresa pagou, e o 13º, as férias, o FGTS e a rescisão passam a usar esses números. O aviso traz “Desfazer” por alguns segundos; depois, “Reabrir” volta para a estimativa do site.',
           'Rubrica que o site não conhece (“escolha o tipo”): ela vem sem tipo, e o “Confirmar e gravar” espera você escolher (ou deixar a linha de fora). Escolha uma vez, e no mês seguinte do mesmo emprego ela já vem reconhecida. Vale também para a que você corrigiu.',
+          'O PDF do 13º salário (o recibo só do 13º, 1ª ou 2ª parcela) é reconhecido pelo título e pelas linhas (“13º salário”, “décimo terceiro”, “1ª parcela”). A prévia diz “É o 13º salário” e pede o ano, a parcela e, na 1ª, quando veio: ele vai para Trabalho › 13º, e o holerite do mês não muda. A 1ª parcela lida vale como a que você informou; a 2ª guarda o INSS, o IRRF, o líquido e o FGTS lidos, para ver ao lado do calculado. O “Desfazer” devolve o que havia.',
+          'O PDF que junta o mês e o 13º no mesmo holerite (a 2ª parcela paga com dezembro) continua sendo o holerite do mês: a prévia avisa “traz o 13º junto”, e o site não separa os dois. O FGTS do 13º desse mês não é contado de novo.',
           'O PDF é lido no seu computador, sem nenhum serviço de fora, e não fica guardado: só os valores do holerite.',
           'PLR tem tributação própria, fora do holerite do mês: deixe “Tem INSS” e “Tem IRRF” desmarcados.',
           'Hora extra feita à noite: o adicional noturno entra na base dela (OJ 97 do TST), e o site não junta os dois sozinho. Lance essas horas com o percentual somado: 50% de hora extra sobre a hora noturna de 20% dá 1,2 × 1,5 = 1,8, ou seja, 80%. Nessas horas, não lance também o adicional noturno: os 80% já o contam, e lançar os dois paga a noite duas vezes. E lance as horas noturnas já convertidas: a hora noturna tem 52 minutos e 30 segundos, então 7 horas de relógio entre 22h e 5h valem 8.',
@@ -1442,7 +1444,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'decimo-terceiro',
         titulo: '13º salário',
         paraQueServe: 'Saber quanto vem de 13º, em quais datas, e quanto já veio adiantado.',
-        topicos: ['Abra Trabalho › 13º salário e escolha o ano em ‹ ›.'],
+        topicos: ['Abra Trabalho › 13º salário e escolha o ano em ‹ ›.', 'Leu o holerite do 13º em PDF? Ele aparece aqui, lido ao lado do calculado.'],
         detalhes: [
           'Abra Trabalho › 13º salário e escolha o ano em ‹ ›.',
           'O 13º é proporcional: conta cada mês do ano em que você trabalhou 15 dias ou mais (os avos, de 12). O salário é o de dezembro (ou o do mês da saída), mais a média das horas extras, do adicional noturno e do DSR dos holerites do ano. O mês da admissão ou da saída com menos de 15 dias não conta avo, e as horas dele também ficam fora da média. As horas de cada mês valem pelo salário de agora (Súmula 347 do TST): um aumento no ano não deixa a média menor. O mês sem holerite entra como zero, e a tela avisa quantos meses têm.',
@@ -1450,6 +1452,7 @@ export const MANUAL: CapituloManual[] = [
           'O IR do 13º é separado do salário: só as deduções da lei (INSS e dependentes), e a redução da Lei 15.270/2025 também vale para ele.',
           'Se a 1ª parcela veio antes (com as férias) ou num valor diferente, informe em “A 1ª parcela que veio”: a 2ª é recalculada. Só a data, sem o valor, mantém a metade calculada. “Voltar ao padrão” desfaz.',
           '“Como calculei” mostra cada passo da conta.',
+          '“Lido do PDF × calculado” aparece depois de ler o holerite do 13º em Trabalho › Holerites: a 1ª parcela, o INSS, o IRRF, o líquido da 2ª e o FGTS que o PDF trouxe, ao lado do que o site calculou e a diferença. O que vale é o lido. A 1ª parcela lida já vale como a informada. O FGTS do 13º, em Trabalho › FGTS, usa o FGTS lido no lugar da estimativa, sem contar duas vezes.',
           'Se você saiu no ano, o 13º proporcional vem na rescisão, e a tela avisa.',
           '“Estágio e PJ não têm 13º salário pela CLT”: o emprego cadastrado não é CLT.',
           '“A 1ª parcela informada passa do 13º líquido”: a 2ª fica zero, e a diferença a empresa desconta. Confira o valor informado; ele não pode passar do 13º do ano inteiro.'

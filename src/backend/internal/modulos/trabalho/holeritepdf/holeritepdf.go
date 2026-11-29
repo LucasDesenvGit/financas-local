@@ -14,6 +14,7 @@ import (
 
 	"github.com/shopspring/decimal"
 
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/decimoterceiro"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/emprego"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/encargos"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/holerite"
@@ -49,12 +50,7 @@ type RubricaLida struct {
 }
 
 // Comparacao é um valor lido do PDF ao lado do calculado pelas tabelas (#210) para o mês.
-type Comparacao struct {
-	Descricao string        `json:"descricao"`
-	Lido      tipos.Decimal `json:"lido"`
-	Calculado tipos.Decimal `json:"calculado"`
-	Diferenca tipos.Decimal `json:"diferenca"` // lido - calculado
-}
+type Comparacao = holerite.Comparacao
 
 // Previa é o holerite lido, antes de gravar: nada é gravado até a confirmação.
 type Previa struct {
@@ -63,6 +59,7 @@ type Previa struct {
 	Comparacoes []Comparacao       `json:"comparacoes"`
 	Avisos      []string           `json:"avisos"`
 	Existente   *holerite.Holerite `json:"existente"` // o holerite que o mês já tem
+	Decimo      *Decimo            `json:"decimo"`    // o PDF é do 13º (#766); nulo, é um holerite comum
 }
 
 // RubricaConfirmada é a linha que a pessoa confirmou (ou corrigiu) na prévia.
@@ -83,18 +80,21 @@ type Confirmacao struct {
 	BaseInss    *tipos.Decimal      `json:"baseInss"`
 	BaseFgts    *tipos.Decimal      `json:"baseFgts"`
 	FgtsDoMes   *tipos.Decimal      `json:"fgtsDoMes"`
+	Decimo      *DecimoConfirmado   `json:"decimo"` // com ele, o holerite vai para o 13º do ano (#766)
 }
 
-// Gravado é o holerite gravado e a chave do "Desfazer" (10 minutos).
+// Gravado é o holerite gravado (ou, no PDF do 13º, o 13º do ano) e a chave do "Desfazer" (10 minutos).
 type Gravado struct {
-	Holerite holerite.Holerite `json:"holerite"`
-	Desfazer string            `json:"desfazer"`
+	Holerite *holerite.Holerite       `json:"holerite"`
+	Decimo   *decimoterceiro.Resposta `json:"decimo"`
+	Desfazer string                   `json:"desfazer"`
 }
 
 // antes é o que o "Desfazer" precisa: qual holerite e se ele já existia (a estimativa que o lido substituiu).
 type antes struct {
 	empregoId, holeriteId int64
 	existia               bool
+	decimo                *decimoterceiro.Anterior // o PDF era do 13º: o que a parcela tinha antes
 }
 
 // Servico lê o PDF, monta a prévia e grava o holerite confirmado.
@@ -102,13 +102,15 @@ type Servico struct {
 	db        *sql.DB
 	empregos  *emprego.Servico
 	holerites *holerite.Servico
+	decimo    *decimoterceiro.Servico
 	memoria   *desfazer.Memoria[antes]
 	relogio   relogio.Relogio
 	log       *slog.Logger
 }
 
-func NovoServico(db *sql.DB, empregos *emprego.Servico, holerites *holerite.Servico, r relogio.Relogio, log *slog.Logger) *Servico {
-	return &Servico{db: db, empregos: empregos, holerites: holerites, memoria: desfazer.Nova[antes](r), relogio: r, log: log}
+func NovoServico(db *sql.DB, empregos *emprego.Servico, holerites *holerite.Servico, decimo *decimoterceiro.Servico, r relogio.Relogio,
+	log *slog.Logger) *Servico {
+	return &Servico{db: db, empregos: empregos, holerites: holerites, decimo: decimo, memoria: desfazer.Nova[antes](r), relogio: r, log: log}
 }
 
 func (s *Servico) emprego(ctx context.Context, id int64) (emprego.Emprego, error) {
@@ -147,6 +149,16 @@ func (s *Servico) Ler(ctx context.Context, empregoId int64, pdf []byte, senha st
 			como = ComoDesconhecida
 		}
 		p.Rubricas = append(p.Rubricas, RubricaLida{Rubrica: r, Tipo: tipo, Como: como})
+	}
+	if decimo, junto, parcela := reconhecerDecimo(lido, p.Rubricas); decimo {
+		p.Decimo = &Decimo{Junto: junto, Parcela: parcela}
+		if junto {
+			p.Avisos = append(p.Avisos, MensagemDecimoJunto)
+		} else {
+			ano, em, achou := s.anoEDataDoDecimo(lido)
+			p.Decimo.Ano, p.Decimo.Em = ano, &em
+			return p, s.avisarDecimo(ctx, e, &p, achou)
+		}
 	}
 	if err := s.avisar(ctx, e, &p); err != nil {
 		return Previa{}, err
@@ -194,6 +206,11 @@ func (s *Servico) avisar(ctx context.Context, e emprego.Emprego, p *Previa) erro
 	}
 	return s.comparar(ctx, e.Id, mes, p)
 }
+
+// MensagemDecimoJunto: o PDF traz o 13º no mesmo holerite do mês (a 2ª parcela paga com dezembro, por exemplo). Não se
+// separa: ele é o holerite do mês, com o 13º dentro, e o FGTS do 13º daquele mês não conta de novo (#766).
+const MensagemDecimoJunto = "Este holerite traz o 13º junto com o mês; ele fica no holerite do mês, e o FGTS do 13º desse mês não é " +
+	"contado de novo. Para o 13º ir para Trabalho › 13º, use o holerite que só tem o 13º."
 
 // MensagemSemAdiantamento: o emprego paga em duas vezes, e o PDF não desconta o adiantamento. Costuma ser o recibo do
 // adiantamento (o do dia 15), que não é o holerite do mês: o mês tem um holerite só, o do fim do mês.
@@ -311,6 +328,9 @@ func (s *Servico) Confirmar(ctx context.Context, empregoId int64, c Confirmacao)
 	if err != nil {
 		return Gravado{}, err
 	}
+	if c.Decimo != nil {
+		return s.confirmarDecimo(ctx, e, c)
+	}
 	calculo, err := montar(e, c)
 	if err != nil {
 		return Gravado{}, err
@@ -323,7 +343,7 @@ func (s *Servico) Confirmar(ctx context.Context, empregoId int64, c Confirmacao)
 		return Gravado{}, err
 	}
 	chave := s.memoria.Guardar(antes{empregoId: empregoId, holeriteId: h.Id, existia: existia})
-	return Gravado{Holerite: h, Desfazer: chave}, nil
+	return Gravado{Holerite: &h, Desfazer: chave}, nil
 }
 
 // Desfazer volta o holerite ao que era antes da confirmação. False se a chave venceu, já foi usada ou é de outro
@@ -332,6 +352,10 @@ func (s *Servico) Desfazer(ctx context.Context, empregoId int64, chave string) (
 	a, ok := s.memoria.TirarSe(chave, func(a antes) bool { return a.empregoId == empregoId })
 	if !ok {
 		return false, nil
+	}
+	if a.decimo != nil {
+		err := s.decimo.DesfazerLido(ctx, empregoId, *a.decimo)
+		return err == nil, err
 	}
 	err := s.holerites.DesfazerLido(ctx, a.holeriteId, a.existia)
 	if errors.Is(err, holerite.ErrNaoELido) {
@@ -385,6 +409,7 @@ func montar(e emprego.Emprego, c Confirmacao) (holerite.Calculo, error) {
 			descontos = descontos.Add(v)
 		}
 	}
+	calc.TrazDecimo = algumaDoDecimo(c.Rubricas)
 	calc.TotalProventos, calc.TotalDescontos = tipos.DeDecimal(proventos), tipos.DeDecimal(descontos)
 	calc.Liquido = tipos.DeDecimal(proventos.Sub(descontos))
 	contratual := salario

@@ -1,6 +1,6 @@
 import { PreviaHoleritePdf, RubricaLida, TipoLinhaHolerite as T } from '../../../src/app/core/modelos';
 import {
-  LinhaPrevia, TAMANHO_MAXIMO, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, faltaParaConfirmar, linhasDaPrevia, mesDoPdf,
+  LinhaPrevia, TAMANHO_MAXIMO, escolhaDoDecimo, faltaNoDecimo, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, faltaParaConfirmar, linhasDaPrevia, mesDoPdf,
   motivoDaRecusa, paraBase64, paraConfirmar, precisaEscolher, problemaDoArquivo, provasAtuais, situacaoDaLinha, textoDaProva,
   tipoEhProvento
 } from '../../../src/app/paginas/trabalho/holerite-pdf';
@@ -12,7 +12,7 @@ const rubrica = (descricao: string, valor: number, provento: boolean, tipo: T, c
 const previa = (rubricas: RubricaLida[], totais: Partial<PreviaHoleritePdf> = {}): PreviaHoleritePdf => ({
   empregador: 'EMPRESA FICTÍCIA LTDA', cnpj: '12345678000195', mes: '2026-10-01', rubricas, totalVencimentos: 5000.1,
   totalDescontos: 600.3, liquido: 4399.8, salarioBase: 5000, baseInss: 5000.1, baseFgts: null, fgtsDoMes: 400, baseIrrf: null,
-  provas: [], comparacoes: [], avisos: [], existente: null, ...totais
+  provas: [], comparacoes: [], avisos: [], existente: null, decimo: null, ...totais
 });
 
 describe('Trabalho › Holerite em PDF (#228)', () => {
@@ -109,5 +109,30 @@ describe('Trabalho › Holerite em PDF (#228)', () => {
     expect(motivoDaRecusa(null)).toBeNull();
     expect(mesDoPdf(p)).toBe('2026-10-01');
     expect(mesDoPdf({ ...p, mes: null })).toBeNull();
+  });
+
+  it('o PDF do 13º (#766): o que vai para o 13º do ano, e o que falta para confirmar', () => {
+    const decimo = (d: Partial<NonNullable<PreviaHoleritePdf['decimo']>>): PreviaHoleritePdf =>
+      previa(p.rubricas, { decimo: { junto: false, ano: 2026, parcela: 1, em: '2026-11-30', ...d } });
+    expect(escolhaDoDecimo(p)).toBeNull();
+    expect(escolhaDoDecimo(decimo({ junto: true, parcela: 0, em: null }))).toBeNull(); // junto: fica no holerite do mês
+    const escolha = escolhaDoDecimo(decimo({}))!;
+    expect(escolha).toEqual({ ano: 2026, parcela: 1, em: '2026-11-30' });
+    expect(faltaNoDecimo(escolha)).toBeNull();
+    expect(faltaNoDecimo({ ...escolha, ano: null })).toBe('Informe o ano do 13º (de 1900 a 2200).');
+    expect(faltaNoDecimo({ ...escolha, ano: 1800 })).toBe('Informe o ano do 13º (de 1900 a 2200).');
+    expect(faltaNoDecimo({ ...escolha, em: null })).toBe('Informe quando a 1ª parcela veio, em 2026.');
+    expect(faltaNoDecimo({ ...escolha, em: '2025-11-30' })).toBe('Informe quando a 1ª parcela veio, em 2026.');
+    expect(faltaNoDecimo({ ano: 2026, parcela: 2, em: null })).toBeNull(); // a 2ª não tem data
+    // No 13º o mês não vale; o resto continua valendo.
+    const linhas = linhasDaPrevia(p).map((l) => (l.tipo === null ? { ...l, tipo: T.OutroDesconto } : l));
+    expect(faltaParaConfirmar(linhas, null, escolha)).toBeNull();
+    expect(faltaParaConfirmar(linhas, null, { ...escolha, em: null })).toBe('Informe quando a 1ª parcela veio, em 2026.');
+    expect(faltaParaConfirmar(linhas, null)).toBe('Escolha o mês do holerite.');
+    // O corpo leva o ano, a parcela e a data (só na 1ª); o mês é dezembro do ano, que a API ignora.
+    const c1 = paraConfirmar(p, linhas, '2026-09-01', escolha);
+    expect(c1.mes).toBe('2026-12-01');
+    expect(c1.decimo).toEqual({ ano: 2026, parcela: 1, em: '2026-11-30' });
+    expect(paraConfirmar(p, linhas, '2026-09-01', { ano: 2026, parcela: 2, em: '2026-12-20' }).decimo).toEqual({ ano: 2026, parcela: 2, em: null });
   });
 });

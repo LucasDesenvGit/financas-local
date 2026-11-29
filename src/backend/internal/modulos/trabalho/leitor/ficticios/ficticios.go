@@ -204,3 +204,57 @@ func EventosEReais() []Texto {
 		Linha(0, 30, "8.800,00", 110, "8.800,00", 190, "704,00", 250, "7.811,93"),
 	)
 }
+
+// Decimo1aParcela é o holerite só do 13º, 1ª parcela (novembro): uma linha de provento, sem desconto, com o FGTS
+// impresso (#766).
+func Decimo1aParcela() []Texto {
+	return Pagina(
+		Linha(0, 30, "EMPRESA FICTÍCIA DE TESTES LTDA", 330, "Recibo de 13º Salário - 1ª Parcela"),
+		Linha(0, 30, "CNPJ: 12.345.678/0001-95", 330, "Competência: Novembro/2026"),
+		Linha(0, 30, "Cód.", 65, "Descrição", 250, "Referência", 330, "Vencimentos", 430, "Descontos"),
+		Linha(0, 30, "050", 65, "13º SALARIO 1ª PARCELA", 265, "6,00", 340, "2.500,00"),
+		Linha(0, 300, "Total de Vencimentos", 430, "Total de Descontos"),
+		Linha(0, 340, "2.500,00", 470, "0,00"),
+		Linha(0, 300, "Valor Líquido", 385, "->", 470, "2.500,00"),
+		Linha(0, 30, "Salário Base", 115, "Base Cálc. FGTS", 215, "F.G.T.S do Mês"),
+		Linha(0, 40, "5.000,00", 125, "2.500,00", 225, "200,00"),
+	)
+}
+
+// Decimo2aParcela é o holerite só do 13º, 2ª parcela (dezembro): o 13º inteiro, a 1ª parcela abatida, o INSS e o IRRF
+// do 13º, com o FGTS impresso (#766).
+func Decimo2aParcela() []Texto {
+	return Pagina(
+		Linha(0, 30, "EMPRESA FICTÍCIA DE TESTES LTDA", 330, "Recibo de 13º Salário - 2ª Parcela"),
+		Linha(0, 30, "CNPJ: 12.345.678/0001-95", 330, "Competência: Dezembro/2026"),
+		Linha(0, 30, "Cód.", 65, "Descrição", 250, "Referência", 330, "Vencimentos", 430, "Descontos"),
+		Linha(0, 30, "050", 65, "13º SALARIO", 265, "12,00", 340, "5.000,00"),
+		Linha(0, 30, "051", 65, "ADIANTAMENTO 13º SALARIO", 445, "2.500,00"),
+		Linha(0, 30, "998", 65, "INSS S/ 13º", 265, "14,00", 445, "988,07"),
+		Linha(0, 30, "999", 65, "IRRF S/ 13º", 445, "400,00"),
+		Linha(0, 300, "Total de Vencimentos", 430, "Total de Descontos"),
+		Linha(0, 340, "5.000,00", 470, "3.888,07"),
+		Linha(0, 300, "Valor Líquido", 385, "->", 470, "1.111,93"),
+		Linha(0, 30, "Salário Base", 115, "Base Cálc. FGTS", 215, "F.G.T.S do Mês"),
+		Linha(0, 40, "5.000,00", 125, "5.000,00", 225, "400,00"),
+	)
+}
+
+// DecimoJunto é o holerite de dezembro com o 13º dentro (a 2ª parcela paga com o mês): o título é o do mês, e o salário
+// e o 13º estão na mesma tabela (#766).
+func DecimoJunto() []Texto {
+	return Pagina(
+		Linha(0, 30, "EMPRESA FICTÍCIA DE TESTES LTDA", 330, "Recibo de Pagamento de Salário"),
+		Linha(0, 30, "CNPJ: 12.345.678/0001-95", 330, "Referente ao Mês: Dezembro/2026"),
+		Linha(0, 30, "Cód.", 65, "Descrição", 250, "Referência", 330, "Vencimentos", 430, "Descontos"),
+		Linha(0, 30, "001", 65, "SALARIO", 265, "30,00", 340, "5.000,00"),
+		Linha(0, 30, "050", 65, "13º SALARIO 2ª PARCELA", 265, "12,00", 340, "2.500,00"),
+		Linha(0, 30, "998", 65, "INSS", 265, "14,00", 445, "988,07"),
+		Linha(0, 30, "999", 65, "IRRF", 445, "600,00"),
+		Linha(0, 300, "Total de Vencimentos", 430, "Total de Descontos"),
+		Linha(0, 340, "7.500,00", 470, "1.588,07"),
+		Linha(0, 300, "Valor Líquido", 385, "->", 470, "5.911,93"),
+		Linha(0, 30, "Salário Base", 115, "Base Cálc. FGTS", 215, "F.G.T.S do Mês"),
+		Linha(0, 40, "5.000,00", 125, "7.500,00", 225, "600,00"),
+	)
+}

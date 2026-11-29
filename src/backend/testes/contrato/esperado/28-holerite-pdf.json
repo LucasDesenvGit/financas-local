@@ -34,6 +34,7 @@
           "lido": 3920.42
         }
       ],
+      "decimo": null,
       "empregador": "EMPRESA FICTÍCIA DE TESTES LTDA",
       "existente": null,
       "fgtsDoMes": 432.73,
@@ -174,6 +175,7 @@
     "status": 201,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "decimo": null,
       "desfazer": "<texto>",
       "holerite": {
         "aviso": null,
@@ -303,6 +305,7 @@
           "lido": 3920.42
         }
       ],
+      "decimo": null,
       "empregador": "EMPRESA FICTÍCIA DE TESTES LTDA",
       "existente": {
         "aviso": null,

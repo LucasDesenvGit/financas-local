@@ -47,6 +47,11 @@ type Lido struct {
 	FgtsDoMes        *tipos.Decimal `json:"fgtsDoMes"`
 	BaseIrrf         *tipos.Decimal `json:"baseIrrf"`
 	Provas           []Prova        `json:"provas"`
+
+	// O que o título do PDF diz do 13º (#766): não vai para a API, o holeritepdf decide com as rubricas.
+	DecimoNoTitulo  bool `json:"-"`
+	ParcelaNoTitulo int  `json:"-"` // 1, 2 ou 0 (o título não diz)
+	AnoNoTitulo     int  `json:"-"` // 0 se o título não diz
 }
 
 var (
@@ -147,6 +152,7 @@ func Interpretar(paginas [][]Linha) (Lido, error) {
 	}
 	lido := Lido{Rubricas: []Rubrica{}, Provas: []Prova{}}
 	lerCabecalho(&lido, linhas[:inicio])
+	lido.lerTituloDoDecimo(linhas[:inicio])
 	fim := len(linhas)
 	for i := inicio + 1; i < len(linhas); i++ {
 		if fimDaTabela(linhas[i]) || ehRodapeSemTotais(linhas[i]) {

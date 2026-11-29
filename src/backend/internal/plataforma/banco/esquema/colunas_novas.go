@@ -38,4 +38,10 @@ var ColunasNovas = []ColunaNova{
 	{"Transacao", "ReservaNome", "TEXT NULL"},
 	{"Holerite", "Origem", "INTEGER NOT NULL DEFAULT 1"},
 	{"Emprego", "AdiantamentoQuinzenal", "INTEGER NOT NULL DEFAULT 0"},
+	{"DecimoTerceiro", "PrimeiraLidaValor", "TEXT NULL"},
+	{"DecimoTerceiro", "PrimeiraLidaFgts", "TEXT NULL"},
+	{"DecimoTerceiro", "SegundaLidaInss", "TEXT NULL"},
+	{"DecimoTerceiro", "SegundaLidaIrrf", "TEXT NULL"},
+	{"DecimoTerceiro", "SegundaLidaLiquido", "TEXT NULL"},
+	{"DecimoTerceiro", "SegundaLidaFgts", "TEXT NULL"},
 }
