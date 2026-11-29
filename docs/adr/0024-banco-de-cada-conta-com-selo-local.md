@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-17
-- **Relacionadas:** [0016](0016-icones-do-lucide-empacotados-no-build.md) (ícones empacotados no build), [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (`?faturas=` na URL), [0021](0021-componentes-padrao-para-graficos-e-telas-densas.md) (detalhe sob demanda)
+- **Relacionadas:** [0032](0032-componentes-padrao-de-ui.md) (ícones empacotados no build, detalhe sob demanda), [0059](0059-organizacao-e-estado-do-front-end.md) (`?faturas=` na URL)
 
 ## Contexto
 
@@ -11,7 +11,7 @@ Na tela de Contas e cartões não dava para reconhecer de relance qual conta ou 
 - ver o logo de cada banco.
 
 Restrições:
-- a CSP não deixa carregar imagem de fora (ADR 0016);
+- a CSP não deixa carregar imagem de fora (ADR 0032);
 - tudo roda local;
 - sair para um domínio novo exige o padrão das saídas de rede (README › Segurança).
 
@@ -52,7 +52,15 @@ O **selo** é desenhado no front-end (`compartilhado/bancos/bancos.ts` e `app-lo
 - **Leitor de tela:** o selo é decorativo quando o nome do banco vem escrito ao lado (WCAG 1.1.1).
 - **Cor do cartão:** o cartão desenhado usa a cor do banco.
 
-Na mesma mudança, o cartão passa a mostrar a **fatura do mês** (o que entrou no mês, a mesma conta do Painel, que foi para o `ContaService`) separada da **dívida total** (com parcelas futuras). O **histórico de faturas** sai do modal e fica recolhido no próprio cartão; `?faturas=ID` abre o histórico daquele cartão (ADR 0018).
+O mesmo selo identifica o **serviço de cada cobrança** (YouTube, Netflix, TIM, iFood…) em Transações, no Painel e em Contas a pagar, pelo componente `<app-selo-servico>`, sobre o `<app-logo-banco>`:
+- lista mantida à mão em `compartilhado/bancos/servicos.ts`: o desenho do Simple Icons quando houver, senão cor da marca e sigla (a maioria das marcas brasileiras), nunca o logotipo oficial;
+- reconhecido no front-end pelo texto do banco, depois pelo estabelecimento e pelo nome, do mais específico para o mais geral; termo de até 4 letras só casa com a palavra inteira ("TIM" não casa com "TIMBRE");
+- sem serviço conhecido, o ícone da categoria (`IconesCategoria`) num quadrado neutro; sem categoria, um recibo;
+- sem mudar a API e sem rede: o texto já vem na lista.
+
+No Câmbio de Investimentos, cada moeda da PTAX mostra a **bandeira do país**: SVGs do [flag-icons](https://github.com/lipis/flag-icons) (MIT, pasta `flags/4x3`), copiados sem alteração para `src/frontend/public/bandeiras/` com a licença ao lado e conferidos antes (só desenho, sem script nem link). Arquivo, e não SVG no HTML, porque a CSP já permite `img-src 'self'` e o SVG inline passaria pelo sanitizador do Angular; emoji de bandeira foi descartado (no Windows vira duas letras). Decorativa (`alt=""`), com borda suave para a bandeira do Japão não sumir no tema claro.
+
+Na mesma mudança, o cartão passa a mostrar a **fatura do mês** (o que entrou no mês, a mesma conta do Painel, que foi para o `ContaService`) separada da **dívida total** (com parcelas futuras). O **histórico de faturas** sai do modal e fica recolhido no próprio cartão; `?faturas=ID` abre o histórico daquele cartão (ADR 0059).
 
 ## Consequências
 
@@ -66,48 +74,11 @@ Na mesma mudança, o cartão passa a mostrar a **fatura do mês** (o que entrou 
   - **banco novo entra em dois lugares:** `BancoService.Catalogo` (código, nome, termos) e `compartilhado/bancos/bancos.ts` (selo). Sem os dois, o banco aparece sem selo (ícone neutro);
   - a detecção por palavras pode errar (ex.: conta chamada "Next" sem ser do banco Next). Por isso o banco é sempre editável, e "Outro" desliga;
   - `ContaVinculadaId` não tem FK no banco (coluna nova num SQLite já existente): a API limpa a referência ao excluir a conta;
+  - a lista de serviços é mantida à mão: serviço novo, ou que mudou de nome no extrato, fica com o ícone da categoria até entrar em `servicos.ts`; um termo pode casar com texto de outro serviço (o efeito é só o selo errado, com o nome escrito ao lado);
   - as marcas continuam sendo dos donos; aqui servem só para identificar a conta na tela do próprio usuário.
 - **Na prática:**
   - **Banco novo:** acrescentar no `BancoService` e em `bancos.ts`; o desenho, quando houver no Simple Icons, é o `path` do SVG dele.
   - **Selo em outra tela:** use `<app-logo-banco [codigo]="...">`, decorativo quando o nome vem escrito ao lado e com `rotulo` quando aparece sozinho.
   - **Fatura do mês:** é só o `ContaService.FaturasDoMesAsync`, para o Painel e Contas não divergirem.
-
-## Atualização de 2026-10-20: selo das cobranças (issue #265)
-
-- **O que mudou:** o mesmo selo local identifica também o **serviço de cada cobrança** em Contas a pagar (aba Contas a
-  pagar, Assinaturas e recorrentes e Sugestões do extrato): YouTube, Netflix, Spotify, iFood, TIM, Claro, Esfera…
-  - Lista em `compartilhado/bancos/servicos.ts`, gerada a partir do pacote `simple-icons` 16.35.0 (CC0): o desenho quando o
-    Simple Icons tem a marca (46 dos 123), senão um selo próprio com a cor da marca e uma sigla, como os bancos sem desenho.
-    A maioria das marcas brasileiras (TIM, Claro, Oi, 99, Rappi, Magalu, Sem Parar, Sabesp, Enel, Unimed…) não está no
-    Simple Icons e fica com a sigla; as cores são aproximadas, e o selo não é o logotipo oficial. O Petlove (uma pata) e o
-    Bilhete Único (um ônibus) têm desenho próprio, também não oficial (#269). O Pix fica por último (marca específica ganha) e o Mercado Pago depois do
-    Mercado Livre ("MP*MERCADOLIVRE" é do Mercado Livre).
-  - O serviço é reconhecido no front-end pelo texto da cobrança (e depois pelo nome), em ordem do mais específico para o
-    mais geral; termo de até 4 letras só casa com a palavra inteira ("TIM" não casa com "TIMBRE").
-  - Sem serviço conhecido: o **ícone da categoria** (Lucide, `IconesCategoria` em `icones.ts`) num quadrado neutro;
-    categoria criada pela pessoa ou sem categoria: um recibo.
-  - Componente **`<app-selo-servico>`**, sobre o `<app-logo-banco>` (que ganhou `visualPronto` e `iconeGenerico`).
-    Decorativo: o nome vem escrito ao lado. É genérico, para qualquer lista de lançamentos: procura o serviço no texto
-    do banco (`texto`), no estabelecimento e no nome, nessa ordem, e cai no ícone da categoria (as de receita e
-    transferência também têm ícone). Usado em Transações (cada linha), Painel (Próximos vencimentos e Últimas
-    transações) e Contas a pagar (lista, Assinaturas e recorrentes e Sugestões do extrato).
-- **Por que no front-end, sem mudar a API:** é só a cara da cobrança; o texto já vem na lista. Sem rede: nada é
-  baixado, a CSP não muda.
-- **Custo aceito:** a lista de serviços é mantida à mão; serviço novo (ou que mudou de nome no extrato) fica com o ícone
-  da categoria até entrar em `servicos.ts`. Um termo pode casar com um texto que não é do serviço (ex.: "VIVO" num nome
-  próprio); o efeito é só o selo errado, e o nome continua escrito ao lado.
-- **Na prática:** tela nova com lançamentos ou cobranças usa `<app-selo-servico>` com os textos que tiver (exemplos no
-  comentário do componente). Serviço novo entra em `servicos.ts` (o `path` do SVG do Simple Icons, quando houver, ou cor e sigla),
-  com o termo do extrato; o teste `testes/jest/regressao/selo-cobranca.spec.ts` confere que todo serviço tem desenho ou sigla.
-
-## Atualização de 2026-10-21: bandeiras do Câmbio (issue #278)
-
-- **O que mudou:** o bloco Câmbio de Investimentos mostra a **bandeira do país** de cada moeda, à direita do código (a do euro é a da União Europeia), nas 10 moedas da PTAX.
-- **De onde vêm:** arquivos SVG do pacote [flag-icons](https://github.com/lipis/flag-icons) 7.2.3 (MIT), pasta `flags/4x3`, copiados sem alteração para `src/frontend/public/bandeiras/`, com a licença ao lado (`LICENSE.txt`). Foram conferidos antes de copiar: só desenho, sem script nem link externo.
-- **Por que arquivo e não desenho no código:**
-  - a CSP já permite imagem do próprio site (`img-src 'self'`), então nada é baixado da internet e a CSP não muda;
-  - os dez arquivos somam cerca de 6 KB e só são pedidos quando a tela abre;
-  - colocar o SVG dentro do HTML exigiria passar pelo sanitizador do Angular.
-- **Emoji de bandeira foi descartado:** no Windows, ele costuma aparecer como duas letras ("US").
-- **Decorativa:** `alt=""`, porque o nome da moeda está escrito ao lado (WCAG 1.1.1). Ela tem uma borda suave, para a bandeira branca do Japão não sumir no tema claro.
-- **Moeda nova na PTAX:** acrescente a bandeira de `flags/4x3` do mesmo pacote e a entrada em `MOEDAS_CAMBIO` (`investimentos-cambio.component.ts`).
+  - **Serviço novo:** entra em `servicos.ts` com o termo do extrato; o teste `testes/jest/regressao/selo-servico.spec.ts` confere que todo serviço tem desenho ou sigla. Tela nova com lançamentos usa `<app-selo-servico>`.
+  - **Moeda nova na PTAX:** a bandeira de `flags/4x3` do mesmo pacote e a entrada em `MOEDAS_CAMBIO` (`investimentos-cambio.component.ts`).
