@@ -143,7 +143,7 @@ export const MANUAL: CapituloManual[] = [
           'Pix e TED para outra pessoa contam como despesa ou receita.',
           'Pagamento de fatura que veio como boleto ou “outros” sai dos gastos quando o crédito do mesmo valor aparece no cartão.',
           'A compra e a venda de Méli Dólar foram para “Investimentos”.',
-          'O lançamento pendente que o banco efetivou com outro código sai na próxima sincronização.'
+          'O lançamento pendente que o banco efetivou com outro código não conta em dobro: sai (ou nem entra) na sincronização, mesmo que o banco continue mandando a pendente.'
         ]
       },
       {
@@ -305,7 +305,7 @@ export const MANUAL: CapituloManual[] = [
         abrir: [{ rotulo: 'Ajustar a sincronização', rota: '/configuracoes', params: { aba: 'parametrizacao' } }],
         detalhes: [
           'O aviso do resultado (“Sincronizado: 3 nova(s), 2 atualizada(s).”) tem “Ver em Transações”: abre as Transações só com essas, no período delas, com o filtro “Novas e atualizadas na sincronização” em “Filtrando:”. Atualizada é a que já existia e mudou de verdade nessa sincronização. O aviso de “Adicionar” conexão traz o mesmo botão, com as transações da primeira carga. Sem nada novo, o aviso vem sem o botão. Com mais de 200, o botão abre o período inteiro, porque são muitas para listar uma a uma. O aviso fica 10 segundos e não some enquanto o mouse ou o foco estão nele.',
-          'Lançamento pendente que o banco efetivou com outro código sai sozinho, mesmo que seja de antes dos dias relidos: o site acha a efetivada do mesmo valor na mesma conta (até 10 dias depois), para não contar em dobro.',
+          'Lançamento pendente que o banco efetivou com outro código não conta em dobro, mesmo que o banco continue mandando a pendente: o site acha a efetivada do mesmo valor na mesma conta (de 2 dias antes a 10 dias depois da pendente) e deixa só ela. Vale também para a pendente de antes dos dias relidos.',
           'Conta em outra moeda (ex.: em dólar) gera um aviso nas notificações (o sino da barra do topo): o site soma as contas como reais, sem conversão.'
         ]
       },
