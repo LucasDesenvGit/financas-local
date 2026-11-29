@@ -4,33 +4,27 @@ Cada ADR registra **uma** decisão técnica que afeta a forma do sistema: o prob
 
 ## Quando escrever uma ADR
 
-Escreva (ou atualize) uma ADR quando a mudança:
+Só para decisão difícil de desfazer ou com alternativas de peso:
 
-- adiciona ou troca uma **dependência, biblioteca ou integração externa** (nova API, novo domínio de saída de rede);
-- muda o **banco** além de uma tabela/coluna rotineira (motor, estratégia de esquema, cache, forma de guardar um tipo de dado);
-- muda **segurança**: autenticação, segredos, CSP, exposição de rede, permissões;
-- muda **infraestrutura** ou publicação: hospedagem, serviço do sistema, scripts, CI;
-- estabelece ou quebra um **padrão de código** que vale para o projeto todo (camadas, nomes, forma de chamar a API).
+- **dependência ou integração externa** (biblioteca, API, domínio de saída de rede novo);
+- **segurança:** login, segredos, CSP, exposição de rede, permissões;
+- **banco** além da tabela ou coluna rotineira (motor, estratégia de esquema, forma de guardar um tipo de dado);
+- **infraestrutura ou publicação:** CI, instalação, serviço do sistema.
 
-Não precisa de ADR: correção de bug, refatoração local, ajuste visual, nova tela ou endpoint que só segue padrões já registrados.
+O resto (padrão de código, tela, endpoint, detalhe de uma decisão que já existe) vira uma linha no [docs/ARQUITETURA.md](../ARQUITETURA.md) ou no guia do assunto.
 
 ## Como escrever
 
 1. Copie [0000-modelo.md](0000-modelo.md) para `NNNN-titulo-em-kebab-case.md`, com o próximo número livre.
-2. Preencha contexto, alternativas, decisão e consequências — **as consequências negativas são obrigatórias**.
-3. Adicione a linha no índice abaixo.
-4. Inclua a ADR no mesmo pull request da mudança que ela justifica.
+2. Contexto, alternativas, decisão e consequências, **com as negativas**, até ~1,5 mil palavras.
+3. Uma linha no índice, no assunto certo.
+4. No mesmo pull request da mudança.
 
 ## Ciclo de vida
 
-| Status | Significado |
-|---|---|
-| Proposta | Em discussão (pull request aberto). |
-| Aceita | Vale para o código atual. |
-
-- **Mesma decisão, novo detalhe ou nova consequência:** edite o texto. Ele diz o que vale hoje, sem seção "Atualização de <data>"; a história fica no git e no PR.
-- **A decisão mudou:** crie uma ADR nova.
-- **Substituída, descontinuada ou juntada a outra:** a ADR sai da pasta. O índice guarda uma linha por número antigo ("0039 · substituída pela 0070", "0040 · juntada à 0070"), com o link para o texto antigo num commit fixo do GitHub. O número nunca é reusado.
+- **Proposta:** em discussão (pull request aberto). **Aceita:** vale para o código atual.
+- **Mesma decisão, novo detalhe:** edite o texto. Ele diz o que vale hoje, sem seção "Atualização de <data>"; a história fica no git e no PR.
+- **A decisão mudou:** ADR nova. A antiga **sai da pasta** e fica uma linha em "Números que saíram", com o link para o texto num commit fixo do GitHub. O mesmo vale para a descontinuada e a juntada a outra. O número nunca é reusado.
 
 As ADRs mais antigas foram escritas depois das decisões, a partir do código e dos pull requests; o que não estava registrado está marcado como *inferido*.
 
