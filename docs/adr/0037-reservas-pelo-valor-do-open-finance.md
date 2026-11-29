@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-19
-- **Relacionadas:** [0006](0006-cliente-http-proprio-para-a-pluggy.md), [0008](0008-moeda-estrangeira-somente-em-investimentos.md), [0063](0063-gasto-pago-direto-de-um-cofrinho.md), [0073](0073-fontes-de-cotacao.md); issues #25, #89, #168, #169, #237
+- **Relacionadas:** [0006](0006-cliente-http-proprio-para-a-pluggy.md), [0008](0008-moeda-estrangeira-somente-em-investimentos.md), [0063](0063-gasto-pago-direto-de-um-cofrinho.md), [0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md); issues #25, #89, #168, #169, #237
 
 ## Contexto
 

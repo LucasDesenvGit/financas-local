@@ -1,5 +1,5 @@
 {
-  "descricao": "Investimentos (#82, CarteiraController e ReservasController): parte 1, as reservas (ReservaService, ADRs 0010, 0037 e 0038): a lista, conferir e tirar a conferência; parte 3, a leitura da carteira; parte 4, as cotações; parte 5, a escrita; parte 6, o extrato; parte 7, o painel dos FIIs. Roda com a sessão 'principal', logada pelo 00-auth, depois do 07. No fim, as 3 rotas de /api/investimentos (#80): os investimentos do Open Finance, o histórico e o renomear, que volta ao nome automático.",
+  "descricao": "Investimentos (#82, CarteiraController e ReservasController): parte 1, as reservas (ReservaService, ADR 0037): a lista, conferir e tirar a conferência; parte 3, a leitura da carteira; parte 4, as cotações; parte 5, a escrita; parte 6, o extrato; parte 7, o painel dos FIIs. Roda com a sessão 'principal', logada pelo 00-auth, depois do 07. No fim, as 3 rotas de /api/investimentos (#80): os investimentos do Open Finance, o histórico e o renomear, que volta ao nome automático.",
   "tabelas": ["Ativo", "OperacaoAtivo", "Investimento", "ReservaConferencia", "Transacao"],
   "casos": [
     {
@@ -44,7 +44,7 @@
     },
     {
       "nome": "conferir o Méli Dólar em reais",
-      "comentario": "#169 (ADR 0038): o Méli Dólar guarda a quantidade em dólar, convertida pela PTAX de compra da data (já gravada na base), com 8 casas; o nome fica o padrão.",
+      "comentario": "#169 (ADR 0037): o Méli Dólar guarda a quantidade em dólar, convertida pela PTAX de compra da data (já gravada na base), com 8 casas; o nome fica o padrão.",
       "metodo": "PUT",
       "caminho": "/api/reservas/conferencia",
       "corpo": {

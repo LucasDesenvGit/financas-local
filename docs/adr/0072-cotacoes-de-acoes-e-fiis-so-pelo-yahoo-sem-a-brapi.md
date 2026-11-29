@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-18
-- **Relacionadas:** [0005](0005-segredos-criptografados-com-data-protection.md), [0048](0048-cotacao-de-criptomoedas-pelo-mercado-bitcoin.md), [0056](0056-arquitetura-do-codigo-go-camadas-por-assunto-e-ddd-estrategico.md)
+- **Relacionadas:** [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md), [0073](0073-cotacao-de-criptomoedas-pela-binance.md), [0056](0056-arquitetura-do-codigo-go-camadas-por-assunto-e-ddd-estrategico.md)
 
 ## Contexto
 
@@ -21,7 +21,7 @@ Na troca para o Go (#85, ADR 0049), o token gravado pelo .NET deixou de abrir. Q
 ## Alternativas consideradas
 
 - **Manter as duas fontes.** A reserva cobre o Yahoo fora do ar. Contra: só vale para quem cria uma conta na brapi e informa o token, e não traz histórico nem proventos. Também mantém o segredo, a saída de rede e a tela.
-- **Trocar a principal pela brapi.** Ela é feita para a B3. Contra: exige token, e o plano gratuito tem limite de pedidos e não traz histórico e proventos no formato de que a carteira precisa. Também não atende os ativos no exterior (ADR 0009), que o Yahoo atende.
+- **Trocar a principal pela brapi.** Ela é feita para a B3. Contra: exige token, e o plano gratuito tem limite de pedidos e não traz histórico e proventos no formato de que a carteira precisa. Também não atende os ativos no exterior (ADR 0008), que o Yahoo atende.
 - **Só o Yahoo (escolhida).**
 
 ## Decisão

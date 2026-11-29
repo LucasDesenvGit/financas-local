@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-17
-- **Relacionadas:** [0023](0023-edicao-em-massa-no-modo-edicao-de-transacoes.md) (prévia e desfazer), [0059](0059-organizacao-e-estado-do-front-end.md) (detalhe por navegação), [0073](0073-fontes-de-cotacao.md) (Yahoo); issues #170, #173
+- **Relacionadas:** [0023](0023-edicao-em-massa-no-modo-edicao-de-transacoes.md) (prévia e desfazer), [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (detalhe por navegação), [0072](0072-cotacoes-de-acoes-e-fiis-so-pelo-yahoo-sem-a-brapi.md) (Yahoo); issues #170, #173
 
 ## Contexto
 

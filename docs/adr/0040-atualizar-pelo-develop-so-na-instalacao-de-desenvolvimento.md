@@ -2,7 +2,7 @@
 
 - **Status:** Aceita (em parte substituída pela [0053](0053-receber-versoes-de-desenvolvimento-por-escolha.md): no gerenciador em Go, receber versões de desenvolvimento é uma escolha)
 - **Data:** 2026-10-20 (issue #154, parte 2)
-- **Relacionadas:** substitui em parte a [0028](0028-gerenciador-do-windows-e-atualizacao-pelo-github.md) (o gerenciador só instala versão publicada; na instalação pelos scripts, não procura nem instala versões) e a [0033](0033-gerenciador-no-linux-com-avalonia.md) (o gerenciador do Linux não acessa a internet; a atualização só mostra o comando); ajusta a [0029](0029-instalador-msi-com-wix-gerado-pela-ci.md) (o gerenciador só consulta `releases/latest`); [0039](0039-versao-sobe-a-cada-pr-pelo-tipo-do-commit.md) (versão de desenvolvimento `X.Y.Z-dev.N`)
+- **Relacionadas:** substitui em parte a 0028 e a 0033, do gerenciador em C# (hoje [0052](0052-gerenciador-em-go-com-bandeja-e-pagina-local.md)): ele só instalava versão publicada, e o do Linux não acessava a internet; ajusta a [0029](0029-instalador-msi-com-wix-gerado-pela-ci.md) (o gerenciador só consulta `releases/latest`); [0070](0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md) (versão de desenvolvimento `X.Y.Z-dev.N`)
 
 ## Contexto
 
@@ -11,7 +11,7 @@ Quem desenvolve testa o `develop` instalado de verdade, em dois jeitos:
 - **pelo `.msi` de desenvolvimento** (`FinancasLocal-desenvolvimento.msi`, versão `X.Y.Z-dev.N`), gerado a cada merge no `develop` depois de todos os testes de instalação (ADR 0029);
 - **pelos scripts, num clone git** na branch `develop`.
 
-Nos dois, pegar a versão mais nova exigia sair do gerenciador: baixar o `.msi` de novo à mão, ou abrir o terminal (`git pull` e os scripts). Isso contraria o motivo de o gerenciador existir, que é usar o sistema sem terminal (Nielsen 2, ADR 0028).
+Nos dois, pegar a versão mais nova exigia sair do gerenciador: baixar o `.msi` de novo à mão, ou abrir o terminal (`git pull` e os scripts). Isso contraria o motivo de o gerenciador existir, que é usar o sistema sem terminal (Nielsen 2, ADR 0052).
 
 As ADRs 0028 e 0033 tinham fechado essa porta de propósito: código que ainda não saiu numa versão não deve chegar a quem usa, e no Windows o site roda como serviço com privilégio. O usuário decidiu (#154) que a atualização pelo `develop` é **só para quem desenvolve**: a instalação de uma versão publicada continua exatamente como antes.
 

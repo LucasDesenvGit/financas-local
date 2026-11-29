@@ -2,11 +2,11 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-16
-- **Relacionadas:** [0073](0073-fontes-de-cotacao.md) (PTAX)
+- **Relacionadas:** [0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md) (PTAX)
 
 ## Contexto
 
-Com a cotação de câmbio guardada ([0073](0073-fontes-de-cotacao.md)), falta decidir em quais registros a moeda vale. A necessidade é de investimentos em outras moedas: os do Open Finance e ativos comprados no exterior lançados à mão (ex.: AAPL, VOO). Contas, transações, orçamentos e empréstimos continuam em reais.
+Com a cotação de câmbio guardada ([0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md)), falta decidir em quais registros a moeda vale. A necessidade é de investimentos em outras moedas: os do Open Finance e ativos comprados no exterior lançados à mão (ex.: AAPL, VOO). Contas, transações, orçamentos e empréstimos continuam em reais.
 
 A Pluggy envia `currencyCode` em contas, investimentos e empréstimos, e a sincronização o grava na coluna `Moeda` (padrão `'BRL'`) de `Conta`, `Investimento` e `Emprestimo`. Transações não têm moeda. Para o investidor brasileiro, o que importa é o resultado em reais: o custo de cada compra é o preço em dólar vezes o câmbio daquele dia, e o ganho inclui a variação do dólar.
 

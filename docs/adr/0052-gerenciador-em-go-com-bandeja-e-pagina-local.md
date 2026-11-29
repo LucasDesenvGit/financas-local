@@ -2,7 +2,7 @@
 
 - **Status:** Aceita (#276; opção E escolhida pelo @JulioCezarSP em 27/10/2026)
 - **Data:** 2026-10-25 (proposta); 2026-10-27 (aceita); 2026-10-28 (testada num Linux de verdade, #417)
-- **Relacionadas:** substitui a 0028 e a 0033 (o gerenciador em C#); [0070](0070-versao-changelog-e-atualizacao.md) (versão e atualização); [0029](0029-instalador-msi-com-wix-gerado-pela-ci.md) (o `.msi`); [0049](0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md) (o back-end em Go); épico #70
+- **Relacionadas:** substitui a 0028 e a 0033 (o gerenciador em C#); [0040](0040-atualizar-pelo-develop-so-na-instalacao-de-desenvolvimento.md) (atualizar pelo develop); [0029](0029-instalador-msi-com-wix-gerado-pela-ci.md) (o `.msi`); [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (o back-end em Go); épico #70
 
 **Compilar, testar e instalar** estão no [README do gerenciador](../../src/gerenciador-go/README.md); o que ele faz para quem usa, em [docs/INSTALADOR-E-GERENCIADOR.md](../INSTALADOR-E-GERENCIADOR.md#o-gerenciador). Esta ADR guarda a decisão, as alternativas e o custo.
 
@@ -45,7 +45,7 @@ O gerenciador passa para Go como **um programa com o [Wails v3](https://pkg.go.d
 - **Bandeja e instância única:** as do próprio Wails. O aviso na bandeja (#448: o site caiu, versão nova) é feito pelo próprio gerenciador, sem dependência nova: no Windows, o balão no ícone do Wails; no Linux, o `notify-send`.
 - **Elevação:** no Windows, o gerenciador roda sem elevação e se reabre como administrador só para a ação (`ShellExecute` com `runas`). No Linux (#417), o serviço é a unidade `financaslocal.service` do `systemd --user`, e tudo roda no próprio gerenciador, sem senha.
 - **Ícone no `.exe`:** recurso `.syso` gerado pelo go-winres **na CI** (#435), guardado no repositório; ninguém roda o go-winres na própria máquina (código baixado de fora).
-- **Atualizar-se:** pelo GitHub Releases, com SHA-256, e, na instalação de desenvolvimento, pelo develop ([0070](0070-versao-changelog-e-atualizacao.md)), em Go (`net/http` e `crypto/sha256`).
+- **Atualizar-se:** pelo GitHub Releases, com SHA-256, e, na instalação de desenvolvimento, pelo develop ([0040](0040-atualizar-pelo-develop-so-na-instalacao-de-desenvolvimento.md)), em Go (`net/http` e `crypto/sha256`).
 - **Wails em versão prévia:** a versão fica fixa no `go.mod` e só sobe num PR próprio, com o teste de instalação passando nos dois sistemas. Se o v3 for abandonado ou travar, a saída é a opção D, que reaproveita a mesma página.
 - **Dois executáveis** (#418): o gerenciador é um módulo Go próprio, em `src/gerenciador-go/`, para a API continuar sem o Wails e sem cgo. O custo é uma compilação a mais.
 - **Windows primeiro:** a pedido do @JulioCezarSP (27/10/2026), a #418 começou pelo Windows sem esperar o teste no Linux (#417), que passou a bloquear a #86. O Wails serviu no Linux, com ressalvas.

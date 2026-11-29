@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-15
-- **Relacionadas:** [0049](0049-back-end-em-go-sqlite-e-front-na-mesma-origem.md) (SQLite e Go)
+- **Relacionadas:** [0002](0002-sqlite-e-kestrel-no-lugar-de-sql-server-e-iis.md) (SQLite), [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (Go)
 
 ## Contexto
 

@@ -62,7 +62,7 @@ Os merges que trazem a `main` ou uma `release/*` de volta não sobem. Para saber
 ### Publicar uma versão
 
 Para publicar uma versão ([ADR 0029](docs/adr/0029-instalador-msi-com-wix-gerado-pela-ci.md)):
-- **Antes da versão estável:** regere os prints do Manual (`cd src/frontend && npm run prints:manual`, ou o workflow manual, quando existir) e inclua o que mudou no PR da versão, para ver o antes e o depois ([ADR 0071](docs/adr/0071-manual-do-site-com-prints-gerados-das-telas.md)). Print novo: uma linha na tabela de `testes/navegador/prints-manual.spec.ts` e `print: { id, alt }` na seção.
+- **Antes da versão estável:** regere os prints do Manual (`cd src/frontend && npm run prints:manual`, ou o workflow manual, quando existir) e inclua o que mudou no PR da versão, para ver o antes e o depois ([ADR 0071](docs/adr/0071-manual-do-site.md)). Print novo: uma linha na tabela de `testes/navegador/prints-manual.spec.ts` e `print: { id, alt }` na seção.
 1. Numa branch `release/X.Y.Z`, criada do `develop` (o `X.Y.Z` é o que o `go run ./cmd/versao` dá no commit do `develop` de onde ela sai), rode `scripts/dev/lancar-versao.sh X.Y.Z`. Ele confere a branch, a árvore limpa e o número, junta os arquivos de `changelog.d/` numa seção `## [X.Y.Z] — data` do `CHANGELOG.md`, por tipo (uma seção por versão publicada), apaga os arquivos e faz o commit `chore: versão X.Y.Z`. Sem nenhum arquivo em `changelog.d/`, ele recusa: escreva uma entrada antes. As notas do Release juntam a seção da versão e as seções antigas "· desenvolvimento" abaixo dela, até a última publicada, e cortam no limite de 125 mil caracteres do GitHub, com um link para o resto (#641).
 2. PR de `release/X.Y.Z` para `main` e merge. Antes, confira que `main` e `develop` continuam protegidas contra apagar: em 2026-10-18, o merge de um PR para a `main` apagou o `develop`.
    Para conferir, `gh api repos/LucasDesenvGit/financas-local/branches/develop/protection` (precisa ser dono do repositório). Para reaplicar, em `main` e em `develop` (eram do `configurar-github.ps1`, que saiu na #655):
@@ -132,7 +132,7 @@ python3 scripts/ci/versao/verificar-changelog.py                     # changelog
 | **CodeQL** (#451, [ADR 0054](docs/adr/0054-analise-de-seguranca-do-codigo-com-o-codeql.md)) | todo PR e push, toda quinta e à mão | segurança do código (Go, TS, Python, workflows); achados em Security › Code scanning, sem bloquear. Na quinta, porque as consultas ganham regras novas mesmo sem o código mudar |
 | **Teste de instalação no Linux** | PR e push que mexem em `scripts/geral/`, `scripts/linux/`, `banco/`, `src/gerenciador-go/` ou no `go.mod` do Go | instala do zero num runner limpo e restaura uma cópia, seguindo o [guia de operação](docs/OPERACAO.md) |
 | **Teste de instalação no Windows** | PR e push que mexem em `scripts/windows/`, nos `.cmd` da raiz, no `instalar.sh`, no `3-publicar-atualizar.sh`, no `comum.sh`, no `2-criar-banco.sh`, em `banco/` ou no `go.mod` do Go | o mesmo, pelo `instalar-windows.ps1` e pelo repasse do Git Bash |
-| **Prints do Manual** ([ADR 0071](docs/adr/0071-manual-do-site-com-prints-gerados-das-telas.md)) | só à mão, na branch da versão estável | regera os prints do Manual no `windows-latest` (`npm run prints:manual`) e os entrega no artefato `prints-manual`, para copiar por cima de `src/frontend/` e commitar |
+| **Prints do Manual** ([ADR 0071](docs/adr/0071-manual-do-site.md)) | só à mão, na branch da versão estável | regera os prints do Manual no `windows-latest` (`npm run prints:manual`) e os entrega no artefato `prints-manual`, para copiar por cima de `src/frontend/` e commitar |
 | **Versão (instalador .msi)** ([ADR 0050](docs/adr/0050-msi-gerado-no-merge-e-nao-no-pr.md)) | push do `develop`, tag `vX.Y.Z` e à mão | gera e testa o `.msi` (`instalador/gerar-msi.ps1`, WiX 5, ADR 0029), restaurando uma cópia pelo guia de operação (#527); na tag, publica o Release |
 
 ## Testes rápidos (padrões de CI)
@@ -217,7 +217,7 @@ O banco temporário, a fábrica de dados inventados, o relógio parado em Brasí
 
 **Não repita** num lugar o que outro já confere: o contrato prova a equivalência com pelo menos um caso de sucesso e um por status de erro; o unitário cobre as variações da regra; o HTTP, cada ramo de validação.
 
-**Contrato, a regressão do Go** (#86, [ADR 0051](docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md#atualização-de-2026-11-03-o-contrato-vira-a-regressão-do-go-issue-86-parte-3)):
+**Contrato, a regressão do Go** (#86, [ADR 0051](docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md)):
 - `testes/contrato/rodar.sh` sobe o Go sozinho, com a linha do serviço instalado (`-aplicar-esquema -rotinas-de-partida`), o relógio de teste, a Pluggy falsa e sem rede (`unshare -rn` no Linux; senão, o proxy numa porta fechada). Roda no Linux e no Git Bash do Windows; o job da CI é o "contrato". Detalhes no [README do contrato](src/backend/testes/contrato/README.md);
 - **um esperado que já existe muda só de propósito**, com o motivo de cada um no PR (bug corrigido ou mudança pedida). Diferença que aparece sem querer é regressão: o código volta, e o esperado fica;
 - **caso novo** é gravado com `rodar.sh --atualizar`, e o `git diff` de `esperado/` tem de mostrar só ele. Endpoint novo: caso de contrato, inclusive os de erro (400, 401, 404, 409), mais o teste HTTP dos ramos de validação.

@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-18
-- **Relacionadas:** substitui a [0048](0048-cotacao-de-criptomoedas-pelo-mercado-bitcoin.md); issue #762
+- **Relacionadas:** substitui a 0048 (Mercado Bitcoin); issue #762
 
 ## Contexto
 

@@ -26,7 +26,7 @@ func tickerLimpo(ticker *string) string {
 }
 
 // NormalizarTicker normaliza e valida um código da B3 ("mxrf11 " → "MXRF11"), ou nil se for inválido. O formato é estrito
-// de propósito: ativos fora da B3 entram pela moeda, com NormalizarTickerExterior (ADR 0009). O mercado fracionário
+// de propósito: ativos fora da B3 entram pela moeda, com NormalizarTickerExterior (ADR 0008). O mercado fracionário
 // (final F) usa a cotação do lote padrão.
 func NormalizarTicker(ticker *string) *string {
 	t := strings.TrimSuffix(tickerLimpo(ticker), ".SA")

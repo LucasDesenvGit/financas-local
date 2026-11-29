@@ -1,8 +1,8 @@
 # 0029. Instalador .msi para Windows, com WiX, gerado e testado pela CI
 
-- **Status:** Aceita (em parte substituída pela [0039](0039-versao-sobe-a-cada-pr-pelo-tipo-do-commit.md), que a [0070](0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md) substituiu: a versão não é escolhida na hora de publicar, é calculada no build a cada merge)
+- **Status:** Aceita (em parte substituída pela [0070](0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md): a versão não é escolhida na hora de publicar, é calculada no build a cada merge)
 - **Data:** 2026-10-17 (issue #119)
-- **Relacionadas:** substitui em parte a [0012](0012-instalador-do-windows-em-powershell.md) (instalador em PowerShell); [0003](0003-esquema-por-scripts-sql-idempotentes.md) (a API aplica o esquema); [0028](0028-gerenciador-do-windows-e-atualizacao-pelo-github.md) (gerenciador); [0005](0005-segredos-criptografados-com-data-protection.md) (chaves); [0050](0050-msi-gerado-no-merge-e-nao-no-pr.md) (o `.msi` só no merge)
+- **Relacionadas:** substitui em parte a [0012](0012-instalador-do-windows-em-powershell.md) (instalador em PowerShell); [0003](0003-esquema-por-scripts-sql-idempotentes.md) (a API aplica o esquema); [0052](0052-gerenciador-em-go-com-bandeja-e-pagina-local.md) (gerenciador); [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (chaves); [0050](0050-msi-gerado-no-merge-e-nao-no-pr.md) (o `.msi` só no merge)
 
 **Os passos** (publicar uma versão e as notas do Release) estão no [CONTRIBUINDO.md, "Publicar uma versão"](../../CONTRIBUINDO.md#publicar-uma-versão); a versão de desenvolvimento e o WiX na CI, no [`versao.yml`](../../.github/workflows/versao.yml); a ação personalizada, no [README do instalador](../../instalador/README.md). Esta ADR guarda a decisão, as alternativas e o custo.
 
@@ -46,7 +46,7 @@ O `.msi` é gerado por `instalador/gerar-msi.ps1` a partir de `instalador/Financ
 Pedido do usuário: deixar o `.msi` do `develop` à mão e garantir que quem já usa atualize sem complicação.
 
 - **Decisão:** fora da tag, o pacote é de desenvolvimento (`X.Y.Z-dev.N` no site e no gerenciador). A mesma versão substitui a outra (`MajorUpgrade AllowSameVersionUpgrades="yes"`), e a cada push no `develop`, depois de todos os testes, o workflow recria o pré-lançamento `desenvolvimento`, com um link fixo. Pré-lançamento nunca é o "latest", então quem está no Release não recebe aviso dele (ajustado pela ADR 0040: com uma versão de desenvolvimento instalada, o gerenciador consulta o pré-lançamento).
-- **Alternativas:** guardar o `.msi` no repositório (~50 MB por versão no histórico, e velho a cada merge); só o artefato do workflow (some em 14 dias, pede login e não tem link fixo); versão de desenvolvimento como `X.Y.(Z+1)` (o Release seguinte teria a mesma versão do pacote de desenvolvimento e prometeria um número que talvez nem saia; *revisto pela ADR 0039*).
+- **Alternativas:** guardar o `.msi` no repositório (~50 MB por versão no histórico, e velho a cada merge); só o artefato do workflow (some em 14 dias, pede login e não tem link fixo); versão de desenvolvimento como `X.Y.(Z+1)` (o Release seguinte teria a mesma versão do pacote de desenvolvimento e prometeria um número que talvez nem saia; *revisto pela ADR 0070*).
 - **Negativas:** mais tempo de CI a cada push no `develop` (dezenas de minutos num runner Windows); **rebaixamento silencioso**: instalar o Release `X.Y.Z` por cima do desenvolvimento `X.Y.Z.N` "volta" funcionalidades sem aviso (o banco fica com as colunas novas, o que é seguro, porque o esquema só acrescenta, ADR 0003); entre apagar e recriar a tag `desenvolvimento`, por alguns segundos, o link dá 404.
 
 ## Atualização de 2026-10-20: título e notas do Release sempre acertados (issue #187)

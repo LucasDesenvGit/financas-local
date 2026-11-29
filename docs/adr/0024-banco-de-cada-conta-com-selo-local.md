@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-17
-- **Relacionadas:** [0032](0032-componentes-padrao-de-ui.md) (ícones empacotados no build, detalhe sob demanda), [0059](0059-organizacao-e-estado-do-front-end.md) (`?faturas=` na URL)
+- **Relacionadas:** [0016](0016-icones-do-lucide-empacotados-no-build.md) (ícones empacotados no build), [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (`?faturas=` na URL), [0021](0021-componentes-padrao-para-graficos-e-telas-densas.md) (detalhe sob demanda)
 
 ## Contexto
 
@@ -11,7 +11,7 @@ Na tela de Contas e cartões não dava para reconhecer de relance qual conta ou 
 - ver o logo de cada banco.
 
 Restrições:
-- a CSP não deixa carregar imagem de fora (ADR 0032);
+- a CSP não deixa carregar imagem de fora (ADR 0016);
 - tudo roda local;
 - sair para um domínio novo exige o padrão das saídas de rede (README › Segurança).
 
@@ -60,7 +60,7 @@ O mesmo selo identifica o **serviço de cada cobrança** (YouTube, Netflix, TIM,
 
 No Câmbio de Investimentos, cada moeda da PTAX mostra a **bandeira do país**: SVGs do [flag-icons](https://github.com/lipis/flag-icons) (MIT, pasta `flags/4x3`), copiados sem alteração para `src/frontend/public/bandeiras/` com a licença ao lado e conferidos antes (só desenho, sem script nem link). Arquivo, e não SVG no HTML, porque a CSP já permite `img-src 'self'` e o SVG inline passaria pelo sanitizador do Angular; emoji de bandeira foi descartado (no Windows vira duas letras). Decorativa (`alt=""`), com borda suave para a bandeira do Japão não sumir no tema claro.
 
-Na mesma mudança, o cartão passa a mostrar a **fatura do mês** (o que entrou no mês, a mesma conta do Painel, que foi para o `ContaService`) separada da **dívida total** (com parcelas futuras). O **histórico de faturas** sai do modal e fica recolhido no próprio cartão; `?faturas=ID` abre o histórico daquele cartão (ADR 0059).
+Na mesma mudança, o cartão passa a mostrar a **fatura do mês** (o que entrou no mês, a mesma conta do Painel, que foi para o `ContaService`) separada da **dívida total** (com parcelas futuras). O **histórico de faturas** sai do modal e fica recolhido no próprio cartão; `?faturas=ID` abre o histórico daquele cartão (ADR 0018).
 
 ## Consequências
 

@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-27 (o Manual como dados é de 2026-10-17, #113; os prints, da #752, com o aval do Felipe em 26/11/2026; o formato objetivo, da #817)
-- **Relacionadas:** [0041](0041-testes-do-front-end-jest-e-playwright.md) (Jest, Playwright e API falsa, que o gerador reaproveita); [0059](0059-organizacao-e-estado-do-front-end.md) (estado na URL; o tema fica no navegador); [0032](0032-componentes-padrao-de-ui.md) (glossário único); [0034](0034-sem-sri-no-build-do-front-end.md) (CSP); [0061](0061-acesso-pelo-celular-na-rede-local.md) (acesso pelo celular)
+- **Relacionadas:** [0013](0013-testes-do-front-end-com-jest.md) e [0041](0041-testes-no-navegador-com-playwright.md) (Jest, Playwright e API falsa, que o gerador reaproveita); [0017](0017-preferencias-de-exibicao-no-navegador.md) (o tema fica no navegador); [0018](0018-estado-da-tela-na-url-e-detalhe-por-navegacao.md) (estado na URL); [0020](0020-glossario-unico-com-balao-na-top-layer.md) (glossário único); [0034](0034-sem-sri-no-build-do-front-end.md) (CSP); [0061](0061-acesso-pelo-celular-na-rede-local.md) (acesso pelo celular)
 
 ## Contexto
 
