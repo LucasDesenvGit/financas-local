@@ -36,7 +36,7 @@ analises/painel                 93.0
 ajustes/parametros              84.0
 movimentacao/parcelas           100.0
 partida                         100.0
-openfinance/pluggy              96.8
+openfinance/pluggy              98.0
 movimentacao/poucoinformativa   100.0
 ajustes/regrasdescricao         91.3
 analises/relatorios             96.9
