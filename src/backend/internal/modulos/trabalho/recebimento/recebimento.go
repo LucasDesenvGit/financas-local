@@ -207,8 +207,12 @@ func (s *Servico) lerTransacoesComDebitos(ctx context.Context, holeriteId int64,
 	return lista, linhas.Err()
 }
 
-// Obter devolve o recebimento do holerite com as sugestões: os créditos do dia 15 do mês ao dia 15 do mês seguinte,
-// com o que está livre, que parecem o salário (2 pontos ou mais), do mais provável para o menos; os outros créditos
+// diasDeAntecedencia é quanto a janela do holerite começa antes do dia 15 (#845): o pagamento antecipado por fim de
+// semana ou feriado costuma ser de 1 a 3 dias (o dia 15 num domingo, com a sexta feriado, paga na quinta, 12).
+const diasDeAntecedencia = 3
+
+// Obter devolve o recebimento do holerite com as sugestões: os créditos do dia 12 do mês ao dia 11 do mês seguinte
+// (as duas pontas dentro, sem sobrepor o mês seguinte; #845), com o que está livre, que parecem o salário (2 pontos ou mais), do mais provável para o menos; os outros créditos
 // livres da janela vêm em Outros, para ligar à mão.
 func (s *Servico) Obter(ctx context.Context, holeriteId int64) (Resposta, error) {
 	h, err := s.holerites.Obter(ctx, holeriteId)
@@ -251,8 +255,8 @@ func (s *Servico) Obter(ctx context.Context, holeriteId int64) (Resposta, error)
 		r.Diferenca = &d
 	}
 
-	de := h.Mes.SomarDias(14)
-	ate := h.Mes.SomarMeses(1).SomarDias(14)
+	de := h.Mes.SomarDias(14 - diasDeAntecedencia)
+	ate := h.Mes.SomarMeses(1).SomarDias(14 - diasDeAntecedencia - 1)
 	candidatas, err := s.lerTransacoes(ctx, holeriteId, `t."Data" >= ? AND t."Data" <= ?`, de, ate)
 	if err != nil {
 		return Resposta{}, err
