@@ -141,7 +141,7 @@ flowchart TB
 - **Investimentos × Transações:** as duas setas existem. Investimentos lê os lançamentos e a categorização, e Transações usa as reservas para reconhecer transferências (`transferencias` importa `reservas`).
 - **Fora do mapa:** tudo o que o back-end inteiro usa: login e sessão, parâmetros, erros do sistema, auditoria, banco e tipos.
 - **Partida:** as sete rotinas que acertam dados ao subir o site (`internal/partida`, #444) só chamam a regra de cada assunto (categorização, transferências, cobranças, carteira), numa ordem fixa.
-- **Núcleo × módulos** ([ADR 0064](adr/0064-modulos-compilados-no-executavel-e-ligados-no-banco.md)): módulo entra sem mexer no núcleo, mora em `internal/modulos/<id>` e se desliga em Configurações › Módulos; desligado, as rotas dele respondem 409 e as tarefas não rodam. O Trabalho ([ADR 0065](adr/0065-trabalho-emprego-salario-com-vigencia-e-tabelas-oficiais.md)) só lê o nome da conta onde o salário cai e não entra nos relatórios; o Notícias ([ADR 0067](adr/0067-noticias-g1-bbc-e-tabnews-so-com-o-modulo-ligado.md)) não usa o núcleo.
+- **Núcleo × módulos** ([ADR 0064](adr/0064-modulos-compilados-no-executavel-e-ligados-no-banco.md)): módulo entra sem mexer no núcleo, mora em `internal/modulos/<id>` e se desliga em Configurações › Módulos; desligado, as rotas dele respondem 409 e as tarefas não rodam. O Trabalho ([ADR 0065](adr/0065-trabalho-emprego-salario-com-vigencia-e-tabelas-oficiais.md)) lê do núcleo as contas e liga o crédito do salário ao holerite, sem entrar nos relatórios; o Notícias ([ADR 0067](adr/0067-noticias-g1-bbc-e-tabnews-so-com-o-modulo-ligado.md)) não usa o núcleo.
 
 ## Onde roda o quê
 
@@ -233,7 +233,7 @@ As 12 seções do [arc42](https://arc42.org/) e onde cada uma está. O índice s
 
 ## Back-end — `src/backend`
 
-O site em Go ([ADR 0049](adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md); detalhes no [README](../src/backend/README.md)).
+O site em Go ([ADR 0049](adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md); rodar e testar: [README](../src/backend/README.md)).
 
 - **Um executável só** (`cmd/financas`, `financas-go`): serve o Angular do `wwwroot` e a `/api`, em HTTPS em `127.0.0.1:5443`, como serviço do sistema (`internal/plataforma/servicosistema`: Serviço do Windows ou systemd). O `appsettings.json` (ao lado do executável) e o `appsettings.Production.json` (gerado pela instalação) dizem o banco, as chaves e o certificado.
 - **Ao iniciar:** `-aplicar-esquema` cria ou atualiza o banco pelos scripts de `banco/` (embutidos no executável, com a cópia antes de mudar), e `-rotinas-de-partida` roda as sete rotinas que acertam dados (`internal/partida`, #444).
