@@ -243,7 +243,7 @@
         "diasUteis": 25,
         "empregoId": 1,
         "fechadoEm": "<relógio +0 min, AAAA-MM-DDThh:mm:ss.f>",
-        "id": 4,
+        "id": 29001,
         "lancamentos": [],
         "mes": "2026-09-01",
         "origem": 2,
@@ -260,7 +260,7 @@
             "DiasUteis": 25,
             "EmpregoId": 1,
             "FechadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
-            "Id": 4,
+            "Id": 29001,
             "Mes": "2026-09-01",
             "Origem": 2,
             "Situacao": 2
@@ -373,7 +373,7 @@
         "diasUteis": 25,
         "empregoId": 1,
         "fechadoEm": "<relógio +0 min, AAAA-MM-DDThh:mm:ss.f>",
-        "id": 4,
+        "id": 29001,
         "lancamentos": [],
         "mes": "2026-09-01",
         "origem": 2,
@@ -505,7 +505,7 @@
             "DiasUteis": 25,
             "EmpregoId": 1,
             "FechadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
-            "Id": 4,
+            "Id": 29001,
             "Mes": "2026-09-01",
             "Origem": 2,
             "Situacao": 2
@@ -521,6 +521,160 @@
     "tipo": "application/json; charset=utf-8",
     "corpo": {
       "mensagem": "Não dá mais para desfazer: o prazo passou ou já foi desfeito."
+    }
+  },
+  {
+    "nome": "confirmar com rubrica desconhecida e tipo corrigido",
+    "requisicao": "POST /api/trabalho/empregos/1/holerites/pdf/confirmar",
+    "status": 201,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "desfazer": "<texto>",
+      "holerite": {
+        "aviso": null,
+        "calculo": {
+          "baseInss": 5409.09,
+          "descontos": [
+            {
+              "descricao": "INSS",
+              "referencia": "12,02",
+              "tipo": 20,
+              "valor": 601.22
+            },
+            {
+              "descricao": "IRRF",
+              "referencia": "22,50",
+              "tipo": 21,
+              "valor": 437.45
+            },
+            {
+              "descricao": "VALE TRANSPORTE 6%",
+              "referencia": "6,00",
+              "tipo": 10,
+              "valor": 300.0
+            },
+            {
+              "descricao": "ASSIST. MEDICA",
+              "referencia": "",
+              "tipo": 12,
+              "valor": 150.0
+            },
+            {
+              "descricao": "VALE ALIMENTACAO",
+              "referencia": "",
+              "tipo": 14,
+              "valor": 50.0
+            }
+          ],
+          "diasTrabalhados": 30,
+          "fgtsDoMes": 432.73,
+          "inss": null,
+          "irrf": null,
+          "liquido": 3970.42,
+          "mes": "2026-09-01",
+          "proventos": [
+            {
+              "descricao": "SALARIO",
+              "referencia": "30,00",
+              "tipo": 0,
+              "valor": 5000.0
+            },
+            {
+              "descricao": "HORAS EXTRAS 50%",
+              "referencia": "10,00",
+              "tipo": 1,
+              "valor": 340.91
+            },
+            {
+              "descricao": "DSR S/ HORAS EXTRAS",
+              "referencia": "",
+              "tipo": 4,
+              "valor": 68.18
+            },
+            {
+              "descricao": "BENEFICIO EXTRA",
+              "referencia": "",
+              "tipo": 3,
+              "valor": 100.0
+            }
+          ],
+          "salarioContratual": 5000.0,
+          "semEncargos": false,
+          "totalDescontos": 1538.67,
+          "totalProventos": 5509.09,
+          "valorHora": 22.73
+        },
+        "diasDescanso": 5,
+        "diasUteis": 25,
+        "empregoId": 1,
+        "fechadoEm": "<relógio +0 min, AAAA-MM-DDThh:mm:ss.f>",
+        "id": 29002,
+        "lancamentos": [],
+        "mes": "2026-09-01",
+        "origem": 2,
+        "situacao": 2
+      }
+    },
+    "banco": {
+      "Holerite": {
+        "inseridas": [
+          {
+            "Calculo": "{\"mes\":\"2026-09-01\",\"salarioContratual\":5000.0,\"diasTrabalhados\":30,\"valorHora\":22.73,\"proventos\":[{\"tipo\":0,\"descricao\":\"SALARIO\",\"referencia\":\"30,00\",\"valor\":5000.0},{\"tipo\":1,\"descricao\":\"HORAS EXTRAS 50%\",\"referencia\":\"10,00\",\"valor\":340.91},{\"tipo\":4,\"descricao\":\"DSR S/ HORAS EXTRAS\",\"referencia\":\"\",\"valor\":68.18},{\"tipo\":3,\"descricao\":\"BENEFICIO EXTRA\",\"referencia\":\"\",\"valor\":100.0}],\"descontos\":[{\"tipo\":20,\"descricao\":\"INSS\",\"referencia\":\"12,02\",\"valor\":601.22},{\"tipo\":21,\"descricao\":\"IRRF\",\"referencia\":\"22,50\",\"valor\":437.45},{\"tipo\":10,\"descricao\":\"VALE TRANSPORTE 6%\",\"referencia\":\"6,00\",\"valor\":300.0},{\"tipo\":12,\"descricao\":\"ASSIST. MEDICA\",\"referencia\":\"\",\"valor\":150.0},{\"tipo\":14,\"descricao\":\"VALE ALIMENTACAO\",\"referencia\":\"\",\"valor\":50.0}],\"totalProventos\":5509.09,\"totalDescontos\":1538.67,\"liquido\":3970.42,\"baseInss\":5409.09,\"inss\":null,\"irrf\":null,\"fgtsDoMes\":432.73,\"semEncargos\":false}",
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "DiasDescanso": 5,
+            "DiasUteis": 25,
+            "EmpregoId": 1,
+            "FechadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Id": 29002,
+            "Mes": "2026-09-01",
+            "Origem": 2,
+            "Situacao": 2
+          }
+        ]
+      },
+      "HoleriteRubricaEscolha": {
+        "inseridas": [
+          {
+            "Codigo": "777",
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Descricao": "BENEFICIO EXTRA",
+            "EmpregoId": 1,
+            "Id": 1,
+            "Tipo": 3
+          },
+          {
+            "Codigo": "220",
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Descricao": "VALE ALIMENTACAO",
+            "EmpregoId": 1,
+            "Id": 2,
+            "Tipo": 14
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "desfazer a das escolhas",
+    "requisicao": "POST /api/trabalho/empregos/1/holerites/pdf/desfazer/{{chaveEscolhas}}",
+    "status": 204,
+    "banco": {
+      "Holerite": {
+        "removidas": [
+          {
+            "Calculo": "{\"mes\":\"2026-09-01\",\"salarioContratual\":5000.0,\"diasTrabalhados\":30,\"valorHora\":22.73,\"proventos\":[{\"tipo\":0,\"descricao\":\"SALARIO\",\"referencia\":\"30,00\",\"valor\":5000.0},{\"tipo\":1,\"descricao\":\"HORAS EXTRAS 50%\",\"referencia\":\"10,00\",\"valor\":340.91},{\"tipo\":4,\"descricao\":\"DSR S/ HORAS EXTRAS\",\"referencia\":\"\",\"valor\":68.18},{\"tipo\":3,\"descricao\":\"BENEFICIO EXTRA\",\"referencia\":\"\",\"valor\":100.0}],\"descontos\":[{\"tipo\":20,\"descricao\":\"INSS\",\"referencia\":\"12,02\",\"valor\":601.22},{\"tipo\":21,\"descricao\":\"IRRF\",\"referencia\":\"22,50\",\"valor\":437.45},{\"tipo\":10,\"descricao\":\"VALE TRANSPORTE 6%\",\"referencia\":\"6,00\",\"valor\":300.0},{\"tipo\":12,\"descricao\":\"ASSIST. MEDICA\",\"referencia\":\"\",\"valor\":150.0},{\"tipo\":14,\"descricao\":\"VALE ALIMENTACAO\",\"referencia\":\"\",\"valor\":50.0}],\"totalProventos\":5509.09,\"totalDescontos\":1538.67,\"liquido\":3970.42,\"baseInss\":5409.09,\"inss\":null,\"irrf\":null,\"fgtsDoMes\":432.73,\"semEncargos\":false}",
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "DiasDescanso": 5,
+            "DiasUteis": 25,
+            "EmpregoId": 1,
+            "FechadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Id": 29002,
+            "Mes": "2026-09-01",
+            "Origem": 2,
+            "Situacao": 2
+          }
+        ]
+      }
     }
   }
 ]
