@@ -98,7 +98,7 @@ Os dois param o serviço, o site rodando fora dele (`financas-go`) e o front de 
   go run ./cmd/financas -endereco localhost:7443 -certificado-temporario \
     -wwwroot internal/plataforma/servidor/testdata/wwwroot -banco <cópia>/FinancasLocal.db -aplicar-esquema
   ```
-  São as mesmas opções que o contrato usa (`testes/contrato/rodar.sh`). As chaves ficam em `chaves`, ao lado da pasta `sql` da cópia; um segredo gravado com outra chave precisa ser informado de novo. O resto (testes, contrato, rodar como serviço) está no [README do Go](../src/backend/README.md).
+  São as mesmas opções que o contrato usa (`testes/contrato/rodar.sh`). As chaves ficam em `chaves`, ao lado da pasta `sql` da cópia; um segredo gravado com outra chave precisa ser informado de novo. Os testes e o contrato estão no [README do Go](../src/backend/README.md); o serviço, em [OPERACAO.md](OPERACAO.md).
 - No front-end, rode `npm start` em `src\frontend`. O Angular abre em `http://localhost:4200` e redireciona `/api` para o back-end.
 - Sem o Go e o Node instalados, use as ferramentas portáteis do `1-preparar-ambiente.sh`, pondo-as na frente do PATH (troque o caminho pelo da sua pasta do projeto):
   `$env:PATH = "C:\caminho\financas-local\ferramentas\go\bin;C:\caminho\financas-local\ferramentas\node;$env:PATH"`

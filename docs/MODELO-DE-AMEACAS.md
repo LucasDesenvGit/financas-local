@@ -105,7 +105,7 @@ Com o .NET fora, o site é um processo só, sem porta interna. O número fica pa
 | **Repúdio** | Não saber o que foi instalado | O log do instalador ([OPERACAO.md](OPERACAO.md#atualização-que-falhou)) | — |
 | **Vazamento** | O gerenciador envia dados seus | Só lê o release público, sem enviar nada seu | — |
 | **Negação de serviço** | O download falha | Nada é instalado, e a versão atual continua | — |
-| **Aumento de privilégio** | Um release comprometido roda como administrador | O `.msi` pede o UAC, e a CI gera o pacote | Actions sem pin e a cadeia de dependências (#68, item 7) |
+| **Aumento de privilégio** | Um release comprometido roda como administrador | O `.msi` pede o UAC, e a CI gera o pacote com as actions fixadas por SHA no `versao.yml` | Actions sem pin nos outros workflows e a cadeia de dependências (#68, item 7) |
 
 ### 5. A pasta `dados`, no disco
 
