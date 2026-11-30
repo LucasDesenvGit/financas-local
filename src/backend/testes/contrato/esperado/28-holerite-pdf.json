@@ -529,6 +529,7 @@
     "status": 201,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "decimo": null,
       "desfazer": "<texto>",
       "holerite": {
         "aviso": null,
