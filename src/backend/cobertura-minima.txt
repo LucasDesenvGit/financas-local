@@ -48,7 +48,7 @@ plataforma/segredos             77.7
 patrimonio/selic                93.8
 plataforma/servidor             88.8
 plataforma/sessao               100.0
-openfinance/sincronizacao       85.5
+openfinance/sincronizacao       87.2
 movimentacao/sugestoes          94.9
 plataforma/tarefas              100.0
 plataforma/testeapoio           94.5

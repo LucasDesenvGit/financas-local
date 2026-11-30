@@ -554,3 +554,25 @@ func TestReciboDoAdiantamentoSoComConfirmacao(t *testing.T) {
 		a.confirmar(c.empregoId, c.corpo(c.mes)).ConferirStatus(t, http.StatusCreated)
 	}
 }
+
+// O adiantamento descontado no holerite já caiu na conta perto do dia 15: não é desconto do mês. O líquido do mês é o
+// adiantamento mais o saldo, que é o que a conferência dos créditos espera; o adiantamento fica à parte.
+func TestAdiantamentoNaoEDescontoDoMes(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	id := a.emprego("8000", `,"adiantamentoQuinzenal":true`)
+	p := a.previa(id, ficticios.EventosEReais())
+	if len(p.Comparacoes) != 3 || fixo(p.Comparacoes[2].Lido) != "6923.75" {
+		t.Errorf("líquido lido sem o adiantamento: %+v", p.Comparacoes)
+	}
+	r := a.confirmar(id, confirmacao(p, "2026-10-01", nil))
+	r.ConferirStatus(t, http.StatusCreated)
+	c := decodificar[Gravado](t, r).Holerite.Calculo
+	if c == nil || c.Adiantamento == nil {
+		t.Fatalf("gravado sem o adiantamento: %+v", c)
+	}
+	if got := fmt.Sprintln(fixo(c.TotalProventos), fixo(c.TotalDescontos), fixo(c.Liquido), fixo(*c.Adiantamento), len(c.Descontos)); got !=
+		"10300.00 3376.25 6923.75 3200.00 5\n" {
+		t.Errorf("cálculo: %s", got)
+	}
+}
