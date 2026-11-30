@@ -28,6 +28,16 @@ const (
 	RegimePj      int64 = 3
 )
 
+// Semana de trabalho do emprego: os dias de trabalho por semana (#850). A folga é o resto: o domingo, mais o sábado na
+// semana de segunda a sexta.
+const (
+	SemanaSegundaASexta  int64 = 5
+	SemanaSegundaASabado int64 = 6
+)
+
+// MensagemSemana é o 400 de uma semana de trabalho que não é 5 nem 6.
+const MensagemSemana = "A semana de trabalho é de segunda a sexta (5 dias) ou de segunda a sábado (6 dias)."
+
 // Erros que a pessoa resolve (viram 400, 404 ou 409 com a mensagem).
 var (
 	ErrNaoEncontrado = errors.New("emprego não encontrado")
@@ -65,8 +75,10 @@ type Emprego struct {
 	ContaId            *int64      `json:"contaId"`
 	ContaNome          *string     `json:"contaNome"`
 	// AdiantamentoQuinzenal: o salário vem em duas vezes, o adiantamento perto do dia 15 e o saldo no fim do mês.
-	AdiantamentoQuinzenal bool      `json:"adiantamentoQuinzenal"`
-	Salarios              []Salario `json:"salarios"`
+	AdiantamentoQuinzenal bool `json:"adiantamentoQuinzenal"`
+	// SemanaDeTrabalho: 5 (segunda a sexta, o padrão) ou 6 (segunda a sábado); as férias recomendadas contam a folga por ela.
+	SemanaDeTrabalho int64     `json:"semanaDeTrabalho"`
+	Salarios         []Salario `json:"salarios"`
 }
 
 // Dados é o que a pessoa preenche no emprego. SalarioInicial só vale ao criar (a primeira vigência, no mês da admissão).
@@ -80,7 +92,10 @@ type Dados struct {
 	Dependentes           int64
 	ContaId               *int64
 	AdiantamentoQuinzenal bool
-	SalarioInicial        *tipos.Decimal
+	// SemanaDeTrabalho: 5 ou 6. Sem valor (0), ao criar vale 5 e, ao atualizar, fica a que o emprego já tem (quem não
+	// manda o campo não desfaz a escolha).
+	SemanaDeTrabalho int64
+	SalarioInicial   *tipos.Decimal
 }
 
 // Servico lê e grava os empregos.
@@ -116,6 +131,8 @@ func validar(d *Dados, criando bool) error {
 		return invalido("Os dependentes vão de 0 a 20.")
 	case d.Saida != nil && d.Saida.Antes(d.Admissao):
 		return invalido("A saída não pode ser antes da admissão.")
+	case d.SemanaDeTrabalho != 0 && d.SemanaDeTrabalho != SemanaSegundaASexta && d.SemanaDeTrabalho != SemanaSegundaASabado:
+		return invalido(MensagemSemana)
 	}
 	if d.Cnpj != nil {
 		digitos := strings.Map(func(r rune) rune {
@@ -134,6 +151,9 @@ func validar(d *Dados, criando bool) error {
 		}
 	}
 	if criando {
+		if d.SemanaDeTrabalho == 0 {
+			d.SemanaDeTrabalho = SemanaSegundaASexta
+		}
 		if d.SalarioInicial == nil || !d.SalarioInicial.Decimal().IsPositive() {
 			return invalido("Informe o salário bruto.")
 		}
@@ -180,9 +200,10 @@ func (s *Servico) Criar(ctx context.Context, d Dados) (Emprego, error) {
 		}
 		agora := tipos.NovaDataHora(s.relogio.Agora())
 		r, err := tx.ExecContext(ctx, `INSERT INTO "Emprego" ("Empregador", "Cnpj", "Admissao", "Saida", "Regime",
-			"JornadaMensalHoras", "Dependentes", "ContaId", "AdiantamentoQuinzenal", "CriadoEm") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			"JornadaMensalHoras", "Dependentes", "ContaId", "AdiantamentoQuinzenal", "SemanaDeTrabalho", "CriadoEm")
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			d.Empregador, d.Cnpj, d.Admissao, d.Saida, d.Regime, d.JornadaMensalHoras, d.Dependentes, d.ContaId,
-			d.AdiantamentoQuinzenal, agora)
+			d.AdiantamentoQuinzenal, d.SemanaDeTrabalho, agora)
 		if err != nil {
 			return fmt.Errorf("gravar o emprego: %w", err)
 		}
@@ -236,14 +257,19 @@ func (s *Servico) Atualizar(ctx context.Context, id int64, d Dados) (Emprego, er
 			return invalido("Há salário a partir de " + nomeDoMes(*ultimo) + ", depois dessa saída. Apague esse salário ou " +
 				"escolha uma saída a partir de " + nomeDoMes(*ultimo) + ".")
 		}
+		var semana any // nil: o emprego fica com a semana que tem
+		if d.SemanaDeTrabalho != 0 {
+			semana = d.SemanaDeTrabalho
+		}
 		if _, err := tx.ExecContext(ctx, `UPDATE "SalarioVigencia" SET "Inicio" = ? WHERE "EmpregoId" = ?
 			AND "Inicio" = (SELECT MIN("Inicio") FROM "SalarioVigencia" WHERE "EmpregoId" = ?)`, admissao, id, id); err != nil {
 			return fmt.Errorf("levar o primeiro salário para a admissão: %w", err)
 		}
 		r, err := tx.ExecContext(ctx, `UPDATE "Emprego" SET "Empregador" = ?, "Cnpj" = ?, "Admissao" = ?, "Saida" = ?,
-			"Regime" = ?, "JornadaMensalHoras" = ?, "Dependentes" = ?, "ContaId" = ?, "AdiantamentoQuinzenal" = ? WHERE "Id" = ?`,
+			"Regime" = ?, "JornadaMensalHoras" = ?, "Dependentes" = ?, "ContaId" = ?, "AdiantamentoQuinzenal" = ?,
+			"SemanaDeTrabalho" = COALESCE(?, "SemanaDeTrabalho") WHERE "Id" = ?`,
 			d.Empregador, d.Cnpj, d.Admissao, d.Saida, d.Regime, d.JornadaMensalHoras, d.Dependentes, d.ContaId,
-			d.AdiantamentoQuinzenal, id)
+			d.AdiantamentoQuinzenal, semana, id)
 		if err != nil {
 			return fmt.Errorf("atualizar o emprego: %w", err)
 		}
@@ -339,7 +365,7 @@ func (s *Servico) ExcluirSalario(ctx context.Context, empregoId, salarioId int64
 }
 
 const selecaoEmprego = `SELECT e."Id", e."Empregador", e."Cnpj", e."Admissao", e."Saida", e."Regime",
-	e."JornadaMensalHoras", e."Dependentes", e."ContaId", c."Nome", e."AdiantamentoQuinzenal"
+	e."JornadaMensalHoras", e."Dependentes", e."ContaId", c."Nome", e."AdiantamentoQuinzenal", e."SemanaDeTrabalho"
 	FROM "Emprego" e LEFT JOIN "Conta" c ON c."Id" = e."ContaId"`
 
 // Listar devolve os empregos: os atuais (sem saída) primeiro, do mais novo para o mais antigo.
@@ -384,7 +410,7 @@ func (s *Servico) Obter(ctx context.Context, id int64) (Emprego, error) {
 func lerEmprego(l interface{ Scan(...any) error }) (Emprego, error) {
 	var e Emprego
 	err := l.Scan(&e.Id, &e.Empregador, &e.Cnpj, &e.Admissao, &e.Saida, &e.Regime, &e.JornadaMensalHoras, &e.Dependentes,
-		&e.ContaId, &e.ContaNome, &e.AdiantamentoQuinzenal)
+		&e.ContaId, &e.ContaNome, &e.AdiantamentoQuinzenal, &e.SemanaDeTrabalho)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return e, fmt.Errorf("ler o emprego: %w", err)
 	}
