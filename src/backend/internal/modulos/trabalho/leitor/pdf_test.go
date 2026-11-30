@@ -39,7 +39,8 @@ func TestLerPDFRecusaComMensagemClara(t *testing.T) {
 		{"com senha, a certa", comSenha, ficticios.SenhaFicticia, nil},
 		{"sem senha, com uma senha à toa", ficticios.GerarPDF(umaPagina), "qualquer", nil},
 		{"o máximo de páginas", ficticios.GerarPDF(cinco), "", nil},
-		{"o cabeçalho depois do começo", append([]byte("x"), ficticios.GerarPDF(umaPagina)...), "", ErrNaoEPDF},
+		{"só o cabeçalho, cortado", []byte("%PDF-1.4"), "", ErrIlegivel},
+		{"o cabeçalho depois dos primeiros 1024 bytes", append(bytes.Repeat([]byte("x"), 1100), ficticios.GerarPDF(umaPagina)...), "", ErrNaoEPDF},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {

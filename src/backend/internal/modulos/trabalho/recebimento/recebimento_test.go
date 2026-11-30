@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sort"
 	"strings"
 	"testing"
 
@@ -71,10 +72,6 @@ func TestCitaEmpregador(t *testing.T) {
 	}
 }
 
-type mux struct{ *http.ServeMux }
-
-func (m mux) HandleFunc(p string, h http.HandlerFunc) { m.ServeMux.HandleFunc(p, h) }
-
 func TestRecebimentoNaoContaDuasVezes(t *testing.T) {
 	t.Parallel()
 	db := testeapoio.NovoBancoVazio(t)
@@ -82,7 +79,7 @@ func TestRecebimentoNaoContaDuasVezes(t *testing.T) {
 	log := slog.New(slog.DiscardHandler)
 	empregos := emprego.NovoServico(db, rel, log)
 	holerites := holerite.NovoServico(db, empregos, rel, log)
-	m := mux{http.NewServeMux()}
+	m := http.NewServeMux()
 	emprego.Registrar(m, empregos)
 	holerite.Registrar(m, holerites)
 	Registrar(m, NovoServico(db, empregos, holerites, rel, log))
@@ -121,7 +118,7 @@ func TestRecebimentoNaoContaDuasVezes(t *testing.T) {
 	credito(outra, testeapoio.Dia(2026, 10, 25), "50.00", "PIX DE AMIGO", nil) // não parece salário
 	// Só cita o empregador (2 pontos, o mínimo): outra conta e acima do líquido.
 	bonus := credito(outra, testeapoio.Dia(2026, 10, 28), "6000.00", "BONUS FICTICIA", nil)
-	credito(conta, testeapoio.Dia(2026, 11, 20), "4738.02", "FICTICIA COMERCIO", nil)                                     // fora da janela (depois do dia 15)
+	credito(conta, testeapoio.Dia(2026, 11, 20), "4738.02", "FICTICIA COMERCIO", nil)                                     // fora da janela (depois do dia 11)
 	fab.Transacao(conta, func(x *testeapoio.Transacao) { x.Data, x.Valor = testeapoio.Dia(2026, 10, 25), v("-4738.02") }) // débito
 
 	relatorio := relatorios.NovoServico(db, rel)
@@ -263,5 +260,69 @@ func TestRecebimentoDe(t *testing.T) {
 				t.Fatalf("= %+v, conta %s", rec, conta)
 			}
 		})
+	}
+}
+
+// #845: a janela do holerite do mês M vai do dia 12 de M ao dia 11 de M+1 (as duas pontas dentro), para o pagamento
+// antecipado por fim de semana ou feriado cair no mês certo: em 2026 o dia 15 de novembro foi domingo e o adiantamento
+// entrou na sexta, 13/11. Duas janelas seguidas não se sobrepõem: cada crédito é de um holerite só.
+func TestRecebimentoJanelaComPagamentoAntecipado(t *testing.T) {
+	t.Parallel()
+	db := testeapoio.NovoBancoVazio(t)
+	rel := testeapoio.HojeEmBrasilia(2026, 11, 29)
+	log := slog.New(slog.DiscardHandler)
+	empregos := emprego.NovoServico(db, rel, log)
+	holerites := holerite.NovoServico(db, empregos, rel, log)
+	m := http.NewServeMux()
+	emprego.Registrar(m, empregos)
+	holerite.Registrar(m, holerites)
+	Registrar(m, NovoServico(db, empregos, holerites, rel, log))
+
+	fab := testeapoio.NovaFabrica(t, db, rel)
+	conta := fab.Conta(func(c *testeapoio.Conta) { c.Nome = "Conta salário" })
+	// Todos citam o empregador (2 pontos): sugestão. A descrição leva o dia, para achar cada um na resposta.
+	for _, dia := range []tipos.Data{
+		testeapoio.Dia(2026, 10, 11), testeapoio.Dia(2026, 10, 12), // 11/10: do holerite de setembro; 12/10: começa o de outubro
+		testeapoio.Dia(2026, 11, 11), testeapoio.Dia(2026, 11, 12), // 11/11: último dia do de outubro; 12/11: começa o de novembro
+		testeapoio.Dia(2026, 11, 13), // o adiantamento de novembro, pago na sexta
+		testeapoio.Dia(2026, 12, 11), testeapoio.Dia(2026, 12, 12),
+	} {
+		fab.Transacao(conta, func(x *testeapoio.Transacao) {
+			x.Data, x.Valor, x.Tipo, x.Descricao = dia, v("2000.00"), 2, "FICTICIA COMERCIO "+dia.String()
+		})
+	}
+
+	r := testeapoio.Chamar(t, m, "POST", "/api/trabalho/empregos", fmt.Sprintf(`{"empregador":"Fictícia Comércio Ltda","admissao":"2024-03-11","salarioBruto":5500,"contaId":%d}`, conta.Id))
+	var e emprego.Emprego
+	_ = json.Unmarshal(r.Corpo, &e)
+	diasDaJanela := func(mes string) []string {
+		t.Helper()
+		var h holerite.Holerite
+		_ = json.Unmarshal(testeapoio.Chamar(t, m, "POST", fmt.Sprintf("/api/trabalho/empregos/%d/holerites", e.Id), fmt.Sprintf(`{"mes":%q}`, mes)).Corpo, &h)
+		resp := testeapoio.Chamar(t, m, "GET", fmt.Sprintf("/api/trabalho/holerites/%d/recebimentos", h.Id), "")
+		resp.ConferirStatus(t, http.StatusOK)
+		var c Resposta
+		if err := json.Unmarshal(resp.Corpo, &c); err != nil {
+			t.Fatalf("%s: %v", resp.Corpo, err)
+		}
+		var dias []string
+		for _, s := range c.Sugestoes {
+			dias = append(dias, strings.TrimPrefix(s.Descricao, "FICTICIA COMERCIO "))
+		}
+		for _, o := range c.Outros {
+			dias = append(dias, strings.TrimPrefix(o.Descricao, "FICTICIA COMERCIO "))
+		}
+		sort.Strings(dias)
+		return dias
+	}
+	casos := []struct{ mes, dias string }{
+		{"2026-10", "2026-10-12 2026-11-11"},
+		{"2026-11", "2026-11-12 2026-11-13 2026-12-11"},
+		{"2026-12", "2026-12-12"},
+	}
+	for _, c := range casos {
+		if got := strings.Join(diasDaJanela(c.mes), " "); got != c.dias {
+			t.Errorf("holerite de %s: créditos %q; quer %q", c.mes, got, c.dias)
+		}
 	}
 }

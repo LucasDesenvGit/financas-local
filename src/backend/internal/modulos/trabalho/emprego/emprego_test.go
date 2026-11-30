@@ -2,20 +2,17 @@ package emprego
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/testeapoio"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
-
-// mux é o http.ServeMux como Registrador (o site usa o modulos.Rotas, que guarda as rotas).
-type mux struct{ *http.ServeMux }
-
-func (m mux) HandleFunc(p string, h http.HandlerFunc) { m.ServeMux.HandleFunc(p, h) }
 
 type ambiente struct {
 	t   *testing.T
@@ -29,7 +26,7 @@ func novo(t *testing.T) ambiente {
 	db := testeapoio.NovoBancoVazio(t)
 	r := testeapoio.HojeEmBrasilia(2026, 11, 13)
 	s := NovoServico(db, r, slog.New(slog.DiscardHandler))
-	m := mux{http.NewServeMux()}
+	m := http.NewServeMux()
 	Registrar(m, s)
 	return ambiente{t: t, s: s, h: m, fab: testeapoio.NovaFabrica(t, db, r)}
 }
@@ -67,7 +64,68 @@ func TestCriarEmprego(t *testing.T) {
 	// O CNPJ fica só com os dígitos, e o primeiro salário começa no mês da admissão.
 	r.ConferirJSON(t, `{"id":1,"empregador":"Empresa Fictícia Ltda","cnpj":"12345678000190","admissao":"2024-03-11",
 		"saida":null,"regime":1,"jornadaMensalHoras":220,"dependentes":0,"contaId":null,"contaNome":null,
-		"adiantamentoQuinzenal":false,"salarios":[{"id":1,"inicio":"2024-03-01","salarioBruto":5000.00}]}`)
+		"adiantamentoQuinzenal":false,"semanaDeTrabalho":5,"salarios":[{"id":1,"inicio":"2024-03-01","salarioBruto":5000.00}]}`)
+}
+
+// Regra (#850): a semana de trabalho é 5 (segunda a sexta, o padrão) ou 6 (segunda a sábado); ausente no POST vale 5 e,
+// no PUT, fica a que o emprego já tem; outro número, ou 0 dito, é recusado.
+func TestSemanaDeTrabalho(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	semana := func(id int64) int64 {
+		t.Helper()
+		e, err := a.s.Obter(t.Context(), id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e.SemanaDeTrabalho
+	}
+	padrao := a.criar(`{"empregador":"E","admissao":"2026-01-05","salarioBruto":3000}`)
+	seis := a.criar(`{"empregador":"E","admissao":"2026-01-05","salarioBruto":3000,"semanaDeTrabalho":6}`)
+	if semana(padrao) != SemanaSegundaASexta || semana(seis) != SemanaSegundaASabado {
+		t.Fatalf("criados: padrão %d, seis %d", semana(padrao), semana(seis))
+	}
+	caminho := fmt.Sprintf("/api/trabalho/empregos/%d", padrao)
+	a.chamar("PUT", caminho, `{"empregador":"E","admissao":"2026-01-05","semanaDeTrabalho":6}`).ConferirStatus(t, http.StatusOK)
+	if semana(padrao) != 6 {
+		t.Errorf("PUT com 6: %d", semana(padrao))
+	}
+	a.chamar("PUT", caminho, `{"empregador":"Outro nome","admissao":"2026-01-05"}`).ConferirStatus(t, http.StatusOK) // sem o campo
+	if semana(padrao) != 6 {
+		t.Errorf("PUT sem o campo desfez a escolha: %d", semana(padrao))
+	}
+	a.chamar("PUT", caminho, `{"empregador":"E","admissao":"2026-01-05","semanaDeTrabalho":5}`).ConferirStatus(t, http.StatusOK)
+	if semana(padrao) != 5 {
+		t.Errorf("PUT com 5: %d", semana(padrao))
+	}
+	for _, v := range []string{"0", "4", "7", "-1"} {
+		for _, req := range [][2]string{{"POST", "/api/trabalho/empregos"}, {"PUT", caminho}} {
+			r := a.chamar(req[0], req[1], `{"empregador":"E","admissao":"2026-01-05","salarioBruto":3000,"semanaDeTrabalho":`+v+`}`)
+			r.ConferirStatus(t, http.StatusBadRequest)
+			r.ConferirJSON(t, fmt.Sprintf(`{"mensagem":%q}`, MensagemSemana))
+		}
+	}
+	if semana(padrao) != 5 {
+		t.Errorf("os pedidos recusados mudaram a semana: %d", semana(padrao))
+	}
+	// Pelo serviço: o 0 (não informada) também vale 5 ao criar e deixa como está ao atualizar; 7 é recusado.
+	d := Dados{Empregador: "E", Admissao: testeapoio.Dia(2026, 1, 5), Regime: RegimeClt, JornadaMensalHoras: 220, SalarioInicial: new(testeapoio.Valor("1000"))}
+	e, err := a.s.Criar(t.Context(), d)
+	if err != nil || e.SemanaDeTrabalho != SemanaSegundaASexta {
+		t.Fatalf("criar sem semana: %+v, %v", e, err)
+	}
+	d.SemanaDeTrabalho = 6
+	if e, err = a.s.Atualizar(t.Context(), e.Id, d); err != nil || e.SemanaDeTrabalho != SemanaSegundaASabado {
+		t.Fatalf("atualizar com 6: %+v, %v", e, err)
+	}
+	d.SemanaDeTrabalho = 0
+	if e, err = a.s.Atualizar(t.Context(), e.Id, d); err != nil || e.SemanaDeTrabalho != SemanaSegundaASabado {
+		t.Fatalf("atualizar sem semana: %+v, %v", e, err)
+	}
+	d.SemanaDeTrabalho = 7
+	if _, err = a.s.Atualizar(t.Context(), e.Id, d); !errors.Is(err, ErrInvalido) {
+		t.Errorf("semana 7: %v", err)
+	}
 }
 
 func TestCriarComPadroesEConta(t *testing.T) {
@@ -110,8 +168,8 @@ func TestCriarRecusaDadosErrados(t *testing.T) {
 		{"salário zero", `{"empregador":"E","admissao":"2026-01-01","salarioBruto":0}`, "Informe o salário bruto."},
 		{"salário absurdo", `{"empregador":"E","admissao":"2026-01-01","salarioBruto":10000000.01}`, "O salário bruto vai até R$ 10.000.000,00."},
 		{"conta que não existe", `{"empregador":"E","admissao":"2026-01-01","salarioBruto":1,"contaId":99}`, "A conta escolhida não existe mais."},
-		{"JSON quebrado", `{"empregador":`, MensagemJSONInvalido},
-		{"data em outro formato", `{"empregador":"E","admissao":"01/01/2026","salarioBruto":1}`, MensagemJSONInvalido},
+		{"JSON quebrado", `{"empregador":`, respostas.MensagemFormatoEsperado},
+		{"data em outro formato", `{"empregador":"E","admissao":"01/01/2026","salarioBruto":1}`, respostas.MensagemFormatoEsperado},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {
