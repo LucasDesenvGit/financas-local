@@ -982,6 +982,8 @@ export interface PreviaHoleritePdf {
 export interface RubricaConfirmada { codigo: string; descricao: string; referencia: string; valor: number; provento: boolean; tipo: TipoLinhaHolerite; }
 export interface ConfirmarHoleritePdf {
   mes: string; rubricas: RubricaConfirmada[]; salarioBase: number | null; baseInss: number | null; baseFgts: number | null; fgtsDoMes: number | null;
+  /** #866: a pessoa confirmou que não é o recibo do adiantamento ("Gravar mesmo assim"). */
+  gravarSemAdiantamento: boolean;
 }
 export interface HoleritePdfGravado { holerite: Holerite; desfazer: string; }
 

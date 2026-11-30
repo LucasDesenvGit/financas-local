@@ -1457,7 +1457,8 @@ export const MANUAL: CapituloManual[] = [
           '“Este PDF é uma imagem”: escaneado ou foto, o site só lê PDF com texto. Digite o holerite.',
           '“Este PDF tem uma proteção que o leitor não abre”: não é a senha. Abra o PDF no navegador, imprima em “Salvar como PDF” e mande a cópia, ou digite o holerite.',
           '“O PDF passa do limite”: até 700 KB e 5 páginas.',
-          '“O holerite do mês está fechado”: reabra o mês antes de gravar o lido.'
+          '“O holerite do mês está fechado”: reabra o mês antes de gravar o lido.',
+          'Emprego que paga em duas vezes: mande só o PDF do fim do mês. O recibo do dia 15 não é gravado; no mês sem adiantamento (admissão, férias), use “Gravar mesmo assim”.'
         ]
       },
       {

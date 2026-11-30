@@ -294,7 +294,6 @@ func TestAvisosDoEmpregoEDoMes(t *testing.T) {
 	comOutro := a.emprego("5000", `,"cnpj":"99.999.999/0001-99"`)
 	doPdf := a.emprego("5000", `,"cnpj":"98.765.432/0001-10"`)
 	estagio := a.emprego("1500", `,"regime":2`)
-	quinzenal := a.emprego("5000", `,"adiantamentoQuinzenal":true`)
 	recente := a.chamar("POST", "/api/trabalho/empregos", `{"empregador":"Nova","admissao":"2026-11-03","salarioBruto":5000}`)
 	recente.ConferirStatus(t, http.StatusCreated)
 	casos := []struct {
@@ -313,12 +312,6 @@ func TestAvisosDoEmpregoEDoMes(t *testing.T) {
 		{"salário diferente", doPdf, [][]ficticios.Texto{ficticios.ProventosEQtde()},
 			[]string{"O salário base do PDF (R$ 4.000,00) é diferente do cadastrado para outubro de 2026 (R$ 5.000,00). Se foi aumento, registre em Trabalho › Salário, a partir de outubro de 2026."},
 			[]string{"CNPJ"}},
-		{"paga em duas vezes, sem o adiantamento no PDF", quinzenal, [][]ficticios.Texto{ficticios.ViaClassica()},
-			[]string{MensagemSemAdiantamento}, nil},
-		{"paga em duas vezes, com o adiantamento descontado", quinzenal, [][]ficticios.Texto{ficticios.EventosEReais()},
-			nil, []string{"paga em duas vezes"}},
-		{"paga uma vez: sem o aviso do adiantamento", semCnpj, [][]ficticios.Texto{ficticios.ViaClassica()},
-			nil, []string{"paga em duas vezes"}},
 		{"estágio: sem lido × calculado", estagio, [][]ficticios.Texto{ficticios.ViaClassica()}, nil, []string{"INSS do PDF", "IRRF do PDF"}},
 		{"mês antes da admissão", decodificar[emprego.Emprego](t, recente).Id, [][]ficticios.Texto{ficticios.ViaClassica()},
 			[]string{"Outubro de 2026 é de antes da admissão ou depois da saída deste emprego"}, nil},
@@ -519,4 +512,45 @@ func bomba() []byte {
 	return ficticios.Montar([]string{"<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>",
 		fmt.Sprintf("<< /Length %d /Filter /FlateDecode >>\nstream\n%s\nendstream", b.Len(), b.String())})
+}
+
+// #866: o emprego paga em duas vezes e nenhuma linha é o adiantamento descontado: é o recibo do dia 15, que não é o
+// holerite do mês. Gravar só com a confirmação explícita (o mês sem adiantamento: admissão depois do dia 15, férias).
+func TestReciboDoAdiantamentoSoComConfirmacao(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	quinzenal := a.emprego("5000", `,"adiantamentoQuinzenal":true`)
+	umaVez := a.emprego("5000", "")
+	recibo := a.previa(quinzenal, ficticios.ViaClassica()) // sem o adiantamento entre os descontos
+	if temAviso(recibo, "adiantamento") {
+		t.Errorf("o recibo é dito pela tela, não nos avisos: %v", recibo.Avisos)
+	}
+	semConfirmar := a.confirmar(quinzenal, confirmacao(recibo, "2026-10-01", nil))
+	semConfirmar.ConferirStatus(t, http.StatusBadRequest)
+	conferirMensagem(t, semConfirmar, MensagemReciboDoAdiantamento)
+	if h, err := a.s.holeriteDoMes(t.Context(), quinzenal, tipos.NovaData(2026, 10, 1)); err != nil || h != nil {
+		t.Fatalf("o recibo recusado gravou: %+v, %v", h, err)
+	}
+	casos := []struct {
+		nome      string
+		empregoId int64
+		mes       string
+		corpo     func(mes string) string
+	}{
+		{"confirmado: o mês sem adiantamento", quinzenal, "2026-09-01", func(mes string) string {
+			return strings.Replace(confirmacao(recibo, mes, nil), `"gravarSemAdiantamento":false`, `"gravarSemAdiantamento":true`, 1)
+		}},
+		{"com o adiantamento descontado", quinzenal, "2026-08-01", func(mes string) string {
+			return confirmacao(a.previa(quinzenal, ficticios.EventosEReais()), mes, nil)
+		}},
+		{"a pessoa deu o tipo adiantamento a uma linha", quinzenal, "2026-07-01", func(mes string) string {
+			return confirmacao(recibo, mes, map[string]int64{"ASSIST. MEDICA": holerite.TipoAdiantamento})
+		}},
+		{"o emprego paga uma vez", umaVez, "2026-10-01", func(mes string) string {
+			return confirmacao(a.previa(umaVez, ficticios.ViaClassica()), mes, nil)
+		}},
+	}
+	for _, c := range casos {
+		a.confirmar(c.empregoId, c.corpo(c.mes)).ConferirStatus(t, http.StatusCreated)
+	}
 }

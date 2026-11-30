@@ -104,15 +104,23 @@ export function faltaParaConfirmar(linhas: LinhaPrevia[], mes: string | null): s
   return null;
 }
 
-/** O corpo do "Confirmar": as linhas que ficam, com o tipo e o valor como a pessoa deixou, e o rodapé do PDF. */
-export function paraConfirmar(p: PreviaHoleritePdf, linhas: LinhaPrevia[], mes: string): ConfirmarHoleritePdf {
+/** #866: o emprego paga em duas vezes e nenhuma linha que fica é o adiantamento descontado: é o recibo do adiantamento
+ * (o do dia 15), não o holerite do mês. A API tem a mesma regra e só grava com "Gravar mesmo assim". */
+export function ehReciboDoAdiantamento(pagaEmDuasVezes: boolean, linhas: LinhaPrevia[]): boolean {
+  return pagaEmDuasVezes && !linhas.some((l) => !l.ignorar && l.tipo === T.Adiantamento);
+}
+
+/** O corpo do "Confirmar": as linhas que ficam, com o tipo e o valor como a pessoa deixou, e o rodapé do PDF. No recibo
+ * do adiantamento, o botão é "Gravar mesmo assim": gravar é a confirmação (#866). */
+export function paraConfirmar(p: PreviaHoleritePdf, linhas: LinhaPrevia[], mes: string, pagaEmDuasVezes: boolean): ConfirmarHoleritePdf {
   return {
     mes,
     rubricas: linhas.filter((l) => !l.ignorar).map((l) => ({
       codigo: l.rubrica.codigo, descricao: l.rubrica.descricao, referencia: l.rubrica.referencia, valor: l.valor ?? 0,
       provento: l.rubrica.provento, tipo: Number(l.tipo)
     })),
-    salarioBase: p.salarioBase, baseInss: p.baseInss, baseFgts: p.baseFgts, fgtsDoMes: p.fgtsDoMes
+    salarioBase: p.salarioBase, baseInss: p.baseInss, baseFgts: p.baseFgts, fgtsDoMes: p.fgtsDoMes,
+    gravarSemAdiantamento: ehReciboDoAdiantamento(pagaEmDuasVezes, linhas)
   };
 }
 
