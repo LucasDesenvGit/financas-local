@@ -118,8 +118,14 @@ func (s *Servico) sincronizar(w http.ResponseWriter, r *http.Request) {
 	s.responderSincronizacao(w, r, conexaoId)
 }
 
+// responderSincronizacao espera a rodada acabar, mas ela não depende da requisição (#854): se a página recarregar, a rodada
+// termina sozinha, e a tela, ao abrir, vê o andamento pelo GET /api/open-finance/status (emExecucao).
 func (s *Servico) responderSincronizacao(w http.ResponseWriter, r *http.Request, conexaoId *int64) {
-	resultado, err := s.sincronia.Sincronizar(r.Context(), conexaoId, sincronizacao.OrigemManual)
+	resultado, err := s.sincronia.SincronizarDesacoplada(r.Context(), conexaoId, sincronizacao.OrigemManual)
+	if errors.Is(err, sincronizacao.ErrTempoMaximo) {
+		mensagem := sincronizacao.MensagemTempoMaximo
+		resultado, err = sincronizacao.Resultado{Mensagem: &mensagem}, nil
+	}
 	if err != nil {
 		s.erroInterno(w, r, "sincronizar", err)
 		return
