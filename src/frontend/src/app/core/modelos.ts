@@ -953,6 +953,8 @@ export interface CalculoHolerite {
   proventos: LinhaHolerite[]; descontos: LinhaHolerite[];
   totalProventos: number; totalDescontos: number; liquido: number; baseInss: number;
   inss: CalculoInss | null; irrf: CalculoIrrf | null; fgtsDoMes: number; semEncargos: boolean;
+  /** Só do PDF: o adiantamento que o holerite desconta. Já caiu na conta no mês, então está no líquido. */
+  adiantamento?: number;
 }
 
 export interface Holerite {

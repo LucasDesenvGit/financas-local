@@ -123,7 +123,7 @@ test('Trabalho › Holerites: ler o holerite em PDF', async ({ page, problemas }
       { descricao: 'Líquido', lido: 4485.99, calculado: 4498.49, diferenca: -12.5 }],
     avisos: ['Este emprego não tem CNPJ cadastrado; o do PDF é 12.345.678/0001-95 (EMPRESA FICTÍCIA DE TESTES LTDA).'] };
   const gravado = { ...holerite, id: 9, mes: '2026-09-01', situacao: 2, origem: 2, fechadoEm: '2026-11-14T10:00:00', lancamentos: [],
-    calculo: { ...calculo, mes: '2026-09-01', liquido: 4485.99 } };
+    calculo: { ...calculo, mes: '2026-09-01', liquido: 4485.99, adiantamento: 2000 } };
   await page.route('**/api/modulos', (r) => r.fulfill(responder([trabalho])));
   await page.route('**/api/trabalho/empregos', (r) => r.fulfill(responder([emprego])));
   await page.route('**/api/trabalho/empregos/1/holerites', (r) => r.fulfill(responder([])));
@@ -188,6 +188,9 @@ test('Trabalho › Holerites: ler o holerite em PDF', async ({ page, problemas }
   const aberto = page.locator('section', { has: page.getByRole('heading', { name: /setembro de 2026 Fechado/ }) });
   await expect(aberto.getByText('Lido do PDF', { exact: true })).toBeVisible();
   await expect(aberto.locator('tfoot')).toContainText('Líquido');
+  // O adiantamento já caiu na conta: está no líquido, e a tabela mostra o adiantamento e o saldo abaixo dele.
+  await expect(aberto.locator('tfoot')).toContainText('Adiantamento (já recebido)R$ 2.000,00');
+  await expect(aberto.locator('tfoot')).toContainText('Saldo do fim do mêsR$ 2.485,99');
 
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await expect(page.getByText('Desfeito: o holerite de setembro de 2026 voltou ao que era antes do PDF.')).toBeVisible();
