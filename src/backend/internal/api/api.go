@@ -10,6 +10,7 @@
 package api
 
 import (
+	"context"
 	"database/sql"
 	"log/slog"
 	"net/http"
@@ -46,10 +47,11 @@ import (
 // Dependencias de todos os assuntos, passadas pelo construtor (sem container de injeção). Cada assunto recebe no
 // Registrar só o que usa.
 type Dependencias struct {
-	DB      *sql.DB
-	Log     *slog.Logger
-	Relogio relogio.Relogio // relogio.Sistema no site; relogio.APartirDe no contrato (-inicio-do-relogio)
-	Config  config.Config   // os appsettings (caminhos, padrões dos parâmetros)
+	DB       *sql.DB
+	Contexto context.Context // o do serviço do sistema (acaba quando ele para); nil nos testes: nunca acaba
+	Log      *slog.Logger
+	Relogio  relogio.Relogio // relogio.Sistema no site; relogio.APartirDe no contrato (-inicio-do-relogio)
+	Config   config.Config   // os appsettings (caminhos, padrões dos parâmetros)
 }
 
 // NovasRotas devolve o ServeMux com as rotas de todos os assuntos.
@@ -64,6 +66,9 @@ type Montado struct {
 
 // Montar monta os assuntos. Caminho sem rota recebe 404 sem corpo.
 func Montar(d Dependencias) Montado {
+	if d.Contexto == nil {
+		d.Contexto = context.Background()
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", "0")
@@ -102,7 +107,7 @@ func Montar(d Dependencias) Montado {
 	if err != nil {
 		panic(err) // como o Program.cs, que recusa subir com a URL da Pluggy sem HTTPS
 	}
-	sincronia := sincronizacao.NovoServico(d.DB, cofre, clientePluggy, daCarteira, d.Relogio, d.Log)
+	sincronia := sincronizacao.NovoServico(d.Contexto, d.DB, cofre, clientePluggy, daCarteira, d.Relogio, d.Log)
 	openfinance.Registrar(mux, openfinance.NovoServico(d.DB, cofre, par, sincronia, cotacoesDaCarteira, d.Relogio, d.Log)) // #83: as rotas do Open Finance
 
 	// Os módulos (#190, ADR 0064): um catalogo.Adicionar por módulo, na ordem em que aparecem em Configurações ›

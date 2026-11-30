@@ -1,4 +1,4 @@
-// Pacote ficticios gera os holerites em PDF dos testes do leitor (#228): PDFs de verdade, mínimos, em quatro estilos
+// Pacote ficticios gera os holerites em PDF dos testes do leitor (#228): PDFs de verdade, mínimos, nos estilos
 // de sistemas de folha comuns. Empresas, CNPJs, pessoas e valores inventados: nunca holerite real no repositório. Só
 // os testes importam este pacote; ele não entra no executável.
 package ficticios
@@ -34,6 +34,14 @@ func ComSenha() []byte { return bytes.Clone(comSenha) }
 // GerarPDF monta um PDF de verdade, mínimo, com Courier (cada letra com 600/1000 da fonte de largura) e WinAnsi,
 // uma página por lista. O PDF com senha é o ComSenha, pronto.
 func GerarPDF(paginas [][]Texto) []byte {
+	return gerar(paginas, " /FirstChar 32 /LastChar 255 /Widths ["+strings.TrimSpace(strings.Repeat("600 ", 224))+"]")
+}
+
+// GerarPDFSemWidths é o GerarPDF com a Courier sem /Widths, como a especificação deixa nas 14 fontes padrão e como
+// sai o comprovante do RotuloEmCima (#864).
+func GerarPDFSemWidths(paginas [][]Texto) []byte { return gerar(paginas, "") }
+
+func gerar(paginas [][]Texto, larguras string) []byte {
 	var objs []string
 	kids := []string{}
 	n := len(paginas)
@@ -55,8 +63,7 @@ func GerarPDF(paginas [][]Texto) []byte {
 	}
 	todos := append([]string{"<< /Type /Catalog /Pages 2 0 R >>",
 		fmt.Sprintf("<< /Type /Pages /Kids [%s] /Count %d >>", strings.Join(kids, " "), n),
-		"<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding /FirstChar 32 /LastChar 255 /Widths [" +
-			strings.TrimSpace(strings.Repeat("600 ", 224)) + "] >>"}, objs...)
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding" + larguras + " >>"}, objs...)
 	return Montar(todos)
 }
 
@@ -202,5 +209,32 @@ func EventosEReais() []Texto {
 		Linha(0, 30, "R$ 3.723,75"),
 		Linha(0, 30, "BASE INSS", 110, "BASE FGTS", 190, "FGTS", 250, "BASE IRRF"),
 		Linha(0, 30, "8.800,00", 110, "8.800,00", 190, "704,00", 250, "7.811,93"),
+	)
+}
+
+// RotuloEmCima: o comprovante de folha com o título e os totais de letras espaçadas ("T O T A I S"), o código de
+// rubrica com barra ("/314"), as bases num bloco acima da tabela com o valor embaixo do rótulo ("Base p/INSS", a base
+// do FGTS sem ponto de milhar), o salário no cabeçalho e o líquido na grade de baixo, sem CNPJ (#864).
+func RotuloEmCima() []Texto {
+	return Pagina(
+		Linha(0, 160, "C O M P R O V A N T E   D E   P A G A M E N T O"),
+		Linha(0, 30, "Empresa", 300, "Estabelecimento"),
+		Linha(0, 30, "EMPRESA FICTÍCIA DE SISTEMAS LTDA", 300, "FILIAL DE TESTE"),
+		Linha(0, 30, "Funcionário", 300, "Cargo"),
+		Linha(0, 30, "00012345 BELTRANO DE TESTE", 300, "ANALISTA"),
+		Linha(0, 30, "Unidade Organizacional", 300, "Referência", 450, "Salário Mensal"),
+		Linha(0, 30, "TESTES", 300, "Outubro 2026", 460, "8.000,00"),
+		Linha(0, 30, "Base p/INSS", 110, "Base p/IR", 190, "Base IR 13º", 270, "Base FGTS", 350, "FGTS Depositado", 450, "Admissão"),
+		Linha(0, 45, "8.500,00", 115, "6.448,37", 210, "0,00", 275, "8500,00", 370, "680,00", 450, "01.03.2024"),
+		Linha(0, 30, "Rubrica", 85, "Qtde.", 130, "Descrição", 260, "Diferença", 340, "Proventos", 430, "Descontos"),
+		Linha(0, 32, "0100", 85, "30,00", 130, "Salário mensal", 345, "8.000,00"),
+		Linha(0, 32, "0825", 85, "10,00", 130, "Banco de horas 75%", 355, "500,00"),
+		Linha(0, 32, "/314", 85, "14,00", 130, "Contr. INSS Remuneração", 440, "951,63"),
+		Linha(0, 32, "/401", 85, "27,50", 130, "Tributo IRRF", 435, "1.100,00"),
+		Linha(0, 32, "/B02", 90, "0,00", 130, "Adiantamento pago", 435, "3.200,00"),
+		Linha(0, 32, "3250", 90, "0,00", 130, "V.Alim/V. Refeição", 450, "35,00"),
+		Linha(0, 240, "T O T A I S", 345, "8.500,00", 435, "5.286,63"),
+		Linha(0, 180, "Data de Crédito", 290, "Valor Líquido", 385, "Saldo Devedor", 470, "Valor Depositado"),
+		Linha(0, 185, "30.10.2026", 300, "3.213,37", 480, "3.213,37"),
 	)
 }

@@ -40,7 +40,7 @@ type sincronizador interface {
 	EmExecucao() bool
 	TestarCredenciais(ctx context.Context) (bool, string, error)
 	ConsultarItem(ctx context.Context, itemId string) (*pluggy.Item, error)
-	Sincronizar(ctx context.Context, conexaoId *int64, origem string) (sincronizacao.Resultado, error)
+	SincronizarDesacoplada(ctx context.Context, conexaoId *int64, origem string) (sincronizacao.Resultado, error)
 	ImportarCarteira(ctx context.Context) (sincronizacao.ResultadoCarteira, error)
 }
 
