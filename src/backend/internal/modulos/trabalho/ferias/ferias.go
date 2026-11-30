@@ -13,6 +13,7 @@ import (
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/emprego"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/encargos"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/feriados"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/holerite"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/modulos"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/relogio"
@@ -60,12 +61,13 @@ type Servico struct {
 	db        *sql.DB
 	empregos  *emprego.Servico
 	holerites *holerite.Servico
+	feriados  *feriados.Servico
 	relogio   relogio.Relogio
 	log       *slog.Logger
 }
 
 func NovoServico(db *sql.DB, empregos *emprego.Servico, holerites *holerite.Servico, r relogio.Relogio, log *slog.Logger) *Servico {
-	return &Servico{db: db, empregos: empregos, holerites: holerites, relogio: r, log: log}
+	return &Servico{db: db, empregos: empregos, holerites: holerites, feriados: feriados.NovoServico(db, r, log), relogio: r, log: log}
 }
 
 var (
@@ -348,6 +350,7 @@ func Registrar(r modulos.Registrador, s *Servico) {
 	r.HandleFunc("DELETE /api/trabalho/empregos/{id}/ferias/{agendamento}", s.desmarcarHTTP)
 	r.HandleFunc("PUT /api/trabalho/empregos/{id}/ferias/faltas", s.faltasHTTP)
 	r.HandleFunc("GET /api/trabalho/empregos/{id}/ferias/simular", s.simularHTTP)
+	r.HandleFunc("GET /api/trabalho/empregos/{id}/ferias/recomendacoes", s.recomendacoesHTTP)
 }
 
 func (s *Servico) responder(w http.ResponseWriter, r *http.Request, corpo any, err error) {

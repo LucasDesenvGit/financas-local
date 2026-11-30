@@ -685,7 +685,9 @@ CREATE INDEX IF NOT EXISTS IX_PagamentoCofrinho_Transacao ON PagamentoCofrinho (
 /* ------------------------------------------------------------------ */
 /* Módulo Trabalho (ADR 0064). Nada daqui entra nos relatórios: a receita continua vindo só das transações.
    Regime: 1 CLT, 2 estágio, 3 PJ (estágio e PJ ficam sem cálculo de encargos). AdiantamentoQuinzenal: o salário vem em
-   duas vezes, o adiantamento perto do dia 15 e o saldo no fim do mês (o holerite do mês desconta o adiantamento). */
+   duas vezes, o adiantamento perto do dia 15 e o saldo no fim do mês (o holerite do mês desconta o adiantamento).
+   SemanaDeTrabalho: os dias de trabalho por semana, 5 (segunda a sexta) ou 6 (segunda a sábado); as férias recomendadas
+   contam a folga por ela (#850). */
 CREATE TABLE IF NOT EXISTS Emprego
 (
     Id                 INTEGER NOT NULL CONSTRAINT PK_Emprego PRIMARY KEY AUTOINCREMENT,
@@ -698,6 +700,7 @@ CREATE TABLE IF NOT EXISTS Emprego
     Dependentes        INTEGER NOT NULL DEFAULT 0,
     ContaId            INTEGER NULL,
     AdiantamentoQuinzenal INTEGER NOT NULL DEFAULT 0,
+    SemanaDeTrabalho   INTEGER NOT NULL DEFAULT 5,
     -- Preenchido pela API; sem DEFAULT no banco.
     CriadoEm           TEXT    NOT NULL,
     CONSTRAINT FK_Emprego_Conta FOREIGN KEY (ContaId) REFERENCES Conta (Id) ON DELETE SET NULL
@@ -961,3 +964,19 @@ CREATE TABLE IF NOT EXISTS NoticiaFonte
     TentadaEm    TEXT NOT NULL,
     Erro         TEXT NULL
 );
+
+/* ------------------------------------------------------------------ */
+/* Trabalho: feriados locais (#850, ADR 0065)                          */
+/* ------------------------------------------------------------------ */
+/* Os feriados estaduais e municipais que a pessoa cadastra, para a recomendação das férias; os nacionais e os móveis
+   (Páscoa) são calculados no código. RepeteTodoAno: vale no mesmo dia e mês de todo ano; senão, só na Data. Valem para
+   todos os empregos. O nome indica a cidade: é dado pessoal (docs/DADOS-PESSOAIS.md). */
+CREATE TABLE IF NOT EXISTS FeriadoLocal
+(
+    Id            INTEGER NOT NULL CONSTRAINT PK_FeriadoLocal PRIMARY KEY AUTOINCREMENT,
+    Data          TEXT    NOT NULL,
+    Nome          TEXT    NOT NULL,
+    RepeteTodoAno INTEGER NOT NULL DEFAULT 0,
+    CriadoEm      TEXT    NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS UX_FeriadoLocal_Data_Nome ON FeriadoLocal (Data, Nome);
