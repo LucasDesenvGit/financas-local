@@ -1,6 +1,6 @@
 import { PreviaHoleritePdf, RubricaLida, TipoLinhaHolerite as T } from '../../../src/app/core/modelos';
 import {
-  LinhaPrevia, TAMANHO_MAXIMO, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, faltaParaConfirmar, linhasDaPrevia, mesDoPdf,
+  LinhaPrevia, TAMANHO_MAXIMO, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, ehReciboDoAdiantamento, faltaParaConfirmar, linhasDaPrevia, mesDoPdf,
   motivoDaRecusa, paraBase64, paraConfirmar, precisaEscolher, problemaDoArquivo, provasAtuais, situacaoDaLinha, textoDaProva,
   tipoEhProvento
 } from '../../../src/app/paginas/trabalho/holerite-pdf';
@@ -78,13 +78,26 @@ describe('Trabalho › Holerite em PDF (#228)', () => {
 
   it('o corpo do "Confirmar": só as linhas que ficam, como a pessoa deixou, e o rodapé do PDF', () => {
     const linhas = linhasDaPrevia(p).map((l, i) => (i === 2 ? { ...l, tipo: '12' as unknown as T, valor: 99.9 } : i === 3 ? { ...l, ignorar: true } : l));
-    expect(paraConfirmar(p, linhas, '2026-09-01')).toEqual({
-      mes: '2026-09-01', salarioBase: 5000, baseInss: 5000.1, baseFgts: null, fgtsDoMes: 400,
+    expect(paraConfirmar(p, linhas, '2026-09-01', false)).toEqual({
+      mes: '2026-09-01', salarioBase: 5000, baseInss: 5000.1, baseFgts: null, fgtsDoMes: 400, gravarSemAdiantamento: false,
       rubricas: [
         { codigo: '001', descricao: 'SALARIO', referencia: '', valor: 5000.1, provento: true, tipo: T.Salario },
         { codigo: '001', descricao: 'INSS', referencia: '', valor: 500.1, provento: false, tipo: T.Inss },
         { codigo: '001', descricao: 'Seguro de vida', referencia: '', valor: 99.9, provento: false, tipo: T.PlanoDeSaude }]
     });
+  });
+
+  it('#866: o recibo do adiantamento (dia 15) é o do emprego que paga em duas vezes, sem linha de adiantamento', () => {
+    const linhas = escolhidas();
+    expect(ehReciboDoAdiantamento(true, linhas)).toBe(true);
+    expect(ehReciboDoAdiantamento(false, linhas)).toBe(false);
+    // A pessoa dá o tipo "Adiantamento" a uma linha: é o holerite do fim do mês. Deixada de fora, não conta.
+    const comAdiantamento = linhas.map((l, i) => (i === 2 ? { ...l, tipo: T.Adiantamento } : l));
+    expect(ehReciboDoAdiantamento(true, comAdiantamento)).toBe(false);
+    expect(ehReciboDoAdiantamento(true, comAdiantamento.map((l, i) => (i === 2 ? { ...l, ignorar: true } : l)))).toBe(true);
+    // "Gravar mesmo assim" só existe no recibo: o corpo diz que a pessoa confirmou.
+    expect(paraConfirmar(p, linhas, '2026-10-01', true).gravarSemAdiantamento).toBe(true);
+    expect(paraConfirmar(p, comAdiantamento, '2026-10-01', true).gravarSemAdiantamento).toBe(false);
   });
 
   it('os tipos da linha, dos dois lados', () => {

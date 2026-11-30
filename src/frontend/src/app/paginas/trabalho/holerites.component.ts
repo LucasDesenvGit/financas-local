@@ -50,6 +50,7 @@ import { LinhaPrevia, linhasDaPrevia, mesDoPdf, motivoDaRecusa, paraBase64, para
             (abrirComSenha)="lerPdf($event)" (pular)="pularPdf()" />
         } @else if (previa(); as p) {
           <app-holerite-pdf-previa [previa]="p" [linhas]="linhasPdf()" [mes]="mesPdf()" [arquivo]="arquivoAtual()"
+            [pagaEmDuasVezes]="emprego()!.adiantamentoQuinzenal"
             [restantes]="fila().length" [ocupado]="ocupado()" (linhasMudaram)="linhasPdf.set($event)" (mesMudou)="mudarMesPdf($event)"
             (confirmar)="confirmarPdf()" (cancelar)="pularPdf()" />
         } @else if (aberto(); as h) {
@@ -277,7 +278,7 @@ export class TrabalhoHoleritesComponent implements OnInit {
     const mes = this.mesPdf();
     if (!e || !p || !mes) return;
     this.ocupado.set(true);
-    this.api.confirmarHoleritePdf(e.id, paraConfirmar(p, this.linhasPdf(), mes)).subscribe({
+    this.api.confirmarHoleritePdf(e.id, paraConfirmar(p, this.linhasPdf(), mes, e.adiantamentoQuinzenal)).subscribe({
       next: (g) => {
         this.ocupado.set(false);
         const nomeMes = nomeDoMes(g.holerite.mes);

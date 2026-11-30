@@ -197,6 +197,60 @@ test('Trabalho › Holerites: ler o holerite em PDF', async ({ page, problemas }
   expect(pedidos).toEqual(['ler ', 'ler 12345678900', expect.stringMatching(/^confirmar /), 'desfazer']);
 });
 
+/**
+ * #866: o emprego paga em duas vezes e o PDF não desconta o adiantamento: é o recibo do dia 15. A prévia diz isso e
+ * troca "Confirmar e gravar" por "Gravar mesmo assim"; dar o tipo "Adiantamento" a uma linha volta ao normal.
+ */
+test('Trabalho › Holerites: o recibo do adiantamento (dia 15) não é gravado sem confirmar', async ({ page }) => {
+  const responder = (corpo: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(corpo) });
+  const previa = { empregador: 'EMPRESA FICTÍCIA DE TESTES LTDA', cnpj: null, mes: '2026-09-01',
+    rubricas: [{ codigo: '/B01', descricao: 'Base adiantamento salário', referencia: '0,00', valor: 2000, provento: true,
+      trecho: '/B01 0,00 Base adiantamento salário 2.000,00', tipo: 9, como: 'desconhecida' }],
+    totalVencimentos: 2000, totalDescontos: null, liquido: 2000, salarioBase: 5000, baseInss: 0, baseFgts: 0, fgtsDoMes: 0,
+    baseIrrf: 0, provas: [], existente: null, comparacoes: [], avisos: [] };
+  const gravado = { ...holerite, id: 9, mes: '2026-09-01', situacao: 2, origem: 2, fechadoEm: '2026-11-14T10:00:00', lancamentos: [],
+    calculo: { ...calculo, mes: '2026-09-01', liquido: 2000 } };
+  const enviados: { gravarSemAdiantamento: boolean }[] = [];
+  await page.route('**/api/modulos', (r) => r.fulfill(responder([trabalho])));
+  await page.route('**/api/trabalho/empregos', (r) => r.fulfill(responder([{ ...emprego, adiantamentoQuinzenal: true }])));
+  await page.route('**/api/trabalho/empregos/1/holerites', (r) => r.fulfill(responder([])));
+  await page.route('**/api/trabalho/empregos/1/holerites/pdf', (r) => r.fulfill(responder(previa)));
+  await page.route('**/api/trabalho/empregos/1/holerites/pdf/confirmar', (r) => {
+    enviados.push(JSON.parse(r.request().postData()!));
+    return r.fulfill(responder({ holerite: gravado, desfazer: 'abc123' }, 201));
+  });
+  await page.route('**/api/trabalho/holerites/9', (r) => r.fulfill(responder(gravado)));
+  await page.route('**/api/trabalho/holerites/9/recebimentos', (r) => r.fulfill(responder({ liquido: 2000, recebido: 0, diferenca: -2000,
+    recebimentos: [], sugestoes: [], outros: [] })));
+
+  await page.goto('/trabalho/holerites');
+  await page.getByLabel('Ler holerite em PDF').setInputFiles({ name: 'adiantamento-setembro.pdf', mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 recibo fictício', 'latin1') });
+  const bloco = page.locator('section.previa-pdf');
+  const linha = bloco.locator('table.previa tbody tr').first();
+  await linha.getByLabel('Tipo de Base adiantamento salário').selectOption({ label: 'Outro provento' });
+  await expect(bloco.getByRole('status').filter({ hasText: 'recibo do adiantamento' }))
+    .toContainText('Este parece ser o recibo do adiantamento (o do dia 15): não é gravado.');
+  await expect(bloco.getByRole('button', { name: 'Confirmar e gravar' })).toHaveCount(0);
+
+  const pasta = process.env['FOTOS_PASTA'];
+  if (pasta) {
+    mkdirSync(pasta, { recursive: true });
+    await page.screenshot({ path: join(pasta, `trabalho-holerite-recibo-${test.info().project.name}.png`), fullPage: true, animations: 'disabled' });
+  }
+
+  // O adiantamento numa linha com outro tipo: trocar para "Adiantamento" é o holerite do fim do mês.
+  await linha.getByLabel('Tipo de Base adiantamento salário').selectOption({ label: 'Adiantamento' });
+  await expect(bloco).not.toContainText('recibo do adiantamento');
+  await expect(bloco.getByRole('button', { name: 'Confirmar e gravar' })).toBeVisible();
+  await linha.getByLabel('Tipo de Base adiantamento salário').selectOption({ label: 'Outro provento' });
+
+  // O mês sem adiantamento (admissão depois do dia 15, férias): "Gravar mesmo assim" diz à API que a pessoa confirmou.
+  await bloco.getByRole('button', { name: 'Gravar mesmo assim' }).click();
+  await expect(page.getByText('Holerite de setembro de 2026 gravado, lido do PDF.')).toBeVisible();
+  expect(enviados.map((e) => e.gravarSemAdiantamento)).toEqual([true]);
+});
+
 // Revisão do #703: o crédito ligado que sumiu na sincronização ou virou débito aparece com o aviso, e dá para desligar.
 // #751: o que o banco baixou de valor, abaixo da parte ligada, também.
 test('Trabalho › Holerites: crédito que sumiu, virou débito ou mudou de valor', async ({ page }) => {
