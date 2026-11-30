@@ -188,6 +188,10 @@ type fonte struct {
 	destino int
 	cid     bool                 // Type0: cada código tem 2 bytes (Identity-H, a fonte do Chrome, do Word e do JasperReports)
 	largura func(cid int) Pontos // a largura de cada código, em milésimos da fonte (só a Type0; a simples usa o Width)
+	// semWidths é a largura de toda letra da fonte simples sem /Widths, que o PDF pode omitir nas 14 fontes padrão
+	// (#864): 600 na Courier, monoespaçada; nas outras, meia letra, a estimativa do celulas. Sem ela, as letras não
+	// andam e a linha inteira cai num ponto só.
+	semWidths Pontos
 }
 
 // cidsMaximo é o total de larguras lidas do /W de uma fonte (os códigos de 2 bytes são 65536): o /W de um PDF
@@ -340,6 +344,11 @@ func letrasDa(ctx context.Context, pagina pdf.Value) []letra {
 		}
 		if v.Key("Subtype").Name() == "Type0" {
 			f.cid, f.largura = true, largurasDoCID(v)
+		} else if v.Kind() == pdf.Dict && v.Key("Widths").Kind() == pdf.Null {
+			f.semWidths = 500
+			if strings.HasPrefix(v.Key("BaseFont").Name(), "Courier") {
+				f.semWidths = 600
+			}
 		}
 		fontes[nome] = f
 		return f
@@ -378,6 +387,9 @@ func letrasDa(ctx context.Context, pagina pdf.Value) []letra {
 			var w0 Pontos
 			if n < len(s) && g.tf != nil {
 				w0 = g.tf.Width(int(s[n]))
+			}
+			if w0 == 0 && atual != nil {
+				w0 = atual.semWidths
 			}
 			n++
 			poe(string(ch), w0)
