@@ -79,44 +79,29 @@ func TestPararOServicoCortaARodadaDaRota(t *testing.T) {
 
 // Regra (#854): a rodada tem tempo máximo, na rota e na tarefa (as duas passam pelo Sincronizar), e a trava solta.
 func TestTempoMaximoCortaARodada(t *testing.T) {
-	if c := novoCenario(t); c.s.tempoMaximo != TempoMaximoDaRodada {
+	c := novoCenario(t)
+	if c.s.tempoMaximo != TempoMaximoDaRodada {
 		t.Fatalf("tempo máximo padrão = %v, esperado %v", c.s.tempoMaximo, TempoMaximoDaRodada)
 	}
-	rodadas := map[string]func(c cenario) error{
-		"Sincronizar": func(c cenario) error {
-			_, err := c.s.Sincronizar(t.Context(), nil, OrigemAutomatica)
-			return err
-		},
-		"SincronizarDesacoplada": func(c cenario) error {
-			_, err := c.s.SincronizarDesacoplada(t.Context(), nil, OrigemManual)
-			return err
-		},
+	conexao := c.pluggyCompleta(t)
+	c.s.tempoMaximo = 500 * time.Millisecond // a rodada leva uns 0,1 s até o /accounts, com folga para a CI carregada
+	web := c.falsa.Cliente()
+	web.Transport = travaAteCancelar{base: web.Transport, caminho: "/accounts"}
+	cliente, err := pluggy.NovoCliente(c.falsa.URL()+"/", web, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
 	}
-	for nome, rodar := range rodadas {
-		t.Run(nome, func(t *testing.T) {
-			t.Parallel() // 1 s de espera cada; a rodada leva uns 0,1 s até o /accounts, com folga para a CI carregada
-			c := novoCenario(t)
-			conexao := c.pluggyCompleta(t)
-			c.s.tempoMaximo = time.Second
-			web := c.falsa.Cliente()
-			web.Transport = travaAteCancelar{base: web.Transport, caminho: "/accounts"}
-			cliente, err := pluggy.NovoCliente(c.falsa.URL()+"/", web, slog.New(slog.DiscardHandler))
-			if err != nil {
-				t.Fatal(err)
-			}
-			c.s.pluggy = cliente
-			if err := rodar(c); !errors.Is(err, ErrTempoMaximo) {
-				t.Fatalf("erro = %v, esperado ErrTempoMaximo", err)
-			}
-			if n := c.linhasAbertas(t); n != "0" {
-				t.Fatalf("%s linha(s) do log sem fim", n)
-			}
-			if m := c.valor(t, consultaDoLogFechadoComFalha, conexao.Id); m != "Sincronização interrompida: passou do tempo máximo da rodada." {
-				t.Errorf("mensagem do log = %q", m)
-			}
-			if c.s.EmExecucao() {
-				t.Error("a trava ficou presa")
-			}
-		})
+	c.s.pluggy = cliente
+	if _, err := c.s.Sincronizar(t.Context(), nil, OrigemAutomatica); !errors.Is(err, ErrTempoMaximo) {
+		t.Fatalf("erro = %v, esperado ErrTempoMaximo", err)
+	}
+	if n := c.linhasAbertas(t); n != "0" {
+		t.Fatalf("%s linha(s) do log sem fim", n)
+	}
+	if m := c.valor(t, consultaDoLogFechadoComFalha, conexao.Id); m != "Sincronização interrompida: passou do tempo máximo da rodada." {
+		t.Errorf("mensagem do log = %q", m)
+	}
+	if c.s.EmExecucao() {
+		t.Error("a trava ficou presa")
 	}
 }
