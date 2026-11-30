@@ -1454,6 +1454,7 @@ export const MANUAL: CapituloManual[] = [
           'Na prévia, troque o tipo ou o valor de uma linha, ou deixe-a de fora. A prova real avisa se a soma não bate com o total do PDF.',
           'O tipo escolhido para uma linha desconhecida vale nos meses seguintes.',
           'O holerite lido entra fechado, como “Lido do PDF”. O aviso traz “Desfazer” por alguns segundos.',
+          'O adiantamento que o PDF desconta já caiu na conta no mês: não entra nos descontos, e o líquido é o mês inteiro. Abaixo dele, o adiantamento e o saldo do fim do mês.',
           '“Este PDF é uma imagem”: escaneado ou foto, o site só lê PDF com texto. Digite o holerite.',
           '“Este PDF tem uma proteção que o leitor não abre”: não é a senha. Abra o PDF no navegador, imprima em “Salvar como PDF” e mande a cópia, ou digite o holerite.',
           '“O PDF passa do limite”: até 700 KB e 5 páginas.',
