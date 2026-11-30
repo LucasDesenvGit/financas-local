@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 	"unicode"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/ajustes/categorizacao"
@@ -61,11 +62,25 @@ type Servico struct {
 	relogio    relogio.Relogio
 	log        *slog.Logger
 	emExecucao atomic.Bool
+	// servico é o contexto do serviço do sistema: acaba quando ele para. A rodada da rota o segue, não a requisição (#854).
+	servico     context.Context
+	tempoMaximo time.Duration
 }
 
-// NovoServico monta o serviço.
-func NovoServico(db *sql.DB, cofre configuracao.Cofre, cliente *pluggy.Cliente, trocos classificadorDeTrocos, r relogio.Relogio, log *slog.Logger) *Servico {
-	return &Servico{db: db, config: configuracao.Novo(db, r), cofre: cofre, pluggy: cliente, trocos: trocos, relogio: r, log: log}
+// TempoMaximoDaRodada é o teto de uma rodada inteira, com todas as conexões (#854). Uma chamada à Pluggy tem até 100 s e
+// 3 a 4 tentativas, e a Pluggy anda levando de 40 s a 3 min por conexão: 30 min dão folga para uns dez bancos lentos e
+// ainda soltam a trava de uma rodada presa, que bloquearia as seguintes até o serviço reiniciar.
+const TempoMaximoDaRodada = 30 * time.Minute
+
+// MensagemTempoMaximo é o que a tela mostra quando o tempo máximo corta a rodada.
+const MensagemTempoMaximo = "A sincronização passou do tempo máximo e foi interrompida."
+
+// ErrTempoMaximo é o erro da rodada cortada pelo tempo máximo.
+var ErrTempoMaximo = errors.New(MensagemTempoMaximo)
+
+// NovoServico monta o serviço. O contexto é o do serviço do sistema (o mesmo das tarefas em segundo plano).
+func NovoServico(servico context.Context, db *sql.DB, cofre configuracao.Cofre, cliente *pluggy.Cliente, trocos classificadorDeTrocos, r relogio.Relogio, log *slog.Logger) *Servico {
+	return &Servico{db: db, config: configuracao.Novo(db, r), cofre: cofre, pluggy: cliente, trocos: trocos, relogio: r, log: log, servico: servico, tempoMaximo: TempoMaximoDaRodada}
 }
 
 // EmExecucao diz se há uma rodada em andamento.
@@ -146,9 +161,30 @@ func (s *Servico) ConsultarItem(ctx context.Context, itemId string) (*pluggy.Ite
 	return s.pluggy.ObterItem(ctx, sessao, itemId)
 }
 
-// Sincronizar roda uma conexão (conexaoId) ou todas as ativas. Conexão que falha vira mensagem no resultado, e a próxima
-// roda assim mesmo; erro só no cancelamento e no que impede a rodada de começar.
+// SincronizarDesacoplada é a Sincronizar da rota (#854): a rodada não segue o contexto da requisição, que o navegador cancela
+// ao recarregar a página, e sim o do serviço. Quem chama ainda espera o fim; se sair, a rodada termina sozinha.
+func (s *Servico) SincronizarDesacoplada(requisicao context.Context, conexaoId *int64, origem string) (Resultado, error) {
+	ctx, cancelar := context.WithCancelCause(context.WithoutCancel(requisicao))
+	defer cancelar(nil)
+	parar := context.AfterFunc(s.servico, func() { cancelar(context.Cause(s.servico)) })
+	defer parar()
+	return s.Sincronizar(ctx, conexaoId, origem)
+}
+
+// Sincronizar roda uma conexão (conexaoId) ou todas as ativas, no máximo por TempoMaximoDaRodada. Conexão que falha vira
+// mensagem no resultado, e a próxima roda assim mesmo; erro só no cancelamento, no tempo máximo (ErrTempoMaximo) e no que
+// impede a rodada de começar.
 func (s *Servico) Sincronizar(ctx context.Context, conexaoId *int64, origem string) (Resultado, error) {
+	ctx, cancelar := context.WithTimeoutCause(ctx, s.tempoMaximo, ErrTempoMaximo)
+	defer cancelar()
+	resultado, err := s.rodar(ctx, conexaoId, origem)
+	if err != nil && errors.Is(context.Cause(ctx), ErrTempoMaximo) {
+		return Resultado{}, ErrTempoMaximo
+	}
+	return resultado, err
+}
+
+func (s *Servico) rodar(ctx context.Context, conexaoId *int64, origem string) (Resultado, error) {
 	if !s.emExecucao.CompareAndSwap(false, true) {
 		return falhou("Já existe uma sincronização em andamento."), nil
 	}
@@ -268,7 +304,7 @@ func (r *rodada) sincronizarConexao(ctx context.Context, conexao int64) (Resulta
 	}
 
 	novas, atualizadas := 0, 0
-	// O cancelamento do contexto (a página recarregou, o serviço parou) e o pânico saem daqui sem passar pelo fim: a linha fecha
+	// O cancelamento do contexto (o serviço parou, o tempo máximo acabou) e o pânico saem daqui sem passar pelo fim: a linha fecha
 	// aqui, para o histórico não mostrar uma sincronização sem fim (#849).
 	fechada := false
 	defer func() {
@@ -308,7 +344,10 @@ func (r *rodada) sincronizarConexao(ctx context.Context, conexao int64) (Resulta
 func (r *rodada) fecharInterrompida(ctx context.Context, logId int64, novas, atualizadas int) {
 	mensagem := "Sincronização interrompida por um erro inesperado."
 	if ctx.Err() != nil {
-		mensagem = "Sincronização interrompida: a requisição foi cancelada ou o serviço parou."
+		mensagem = "Sincronização interrompida: o serviço parou."
+		if errors.Is(context.Cause(ctx), ErrTempoMaximo) {
+			mensagem = "Sincronização interrompida: passou do tempo máximo da rodada."
+		}
 	}
 	_, err := r.db.ExecContext(context.WithoutCancel(ctx), `UPDATE "SincronizacaoLog" SET "Sucesso" = 0, "FinalizadoEm" = ?, "TransacoesNovas" = ?,
 		"TransacoesAtualizadas" = ?, "Mensagem" = ? WHERE "Id" = ? AND "FinalizadoEm" IS NULL`, r.agora(), novas, atualizadas, mensagem, logId)
