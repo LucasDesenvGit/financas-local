@@ -148,9 +148,9 @@ type Recebimento struct {
 
 // Resposta é o recebimento do holerite: o líquido, o que já foi ligado, a diferença e as sugestões.
 type Resposta struct {
-	Liquido *tipos.Decimal `json:"liquido"` // nil: holerite sem cálculo
-	// Adiantamento é o adiantamento descontado no holerite (as linhas TipoAdiantamento, #768); nil: não tem a linha
-	// (a estimativa do site nunca tem), e o esperado é o líquido.
+	Liquido *tipos.Decimal `json:"liquido"` // o saldo: o líquido do holerite sem o adiantamento; nil: holerite sem cálculo
+	// Adiantamento é o adiantamento descontado no holerite (#768, só o lido do PDF tem); nil: não tem (a estimativa do
+	// site nunca tem), e o esperado é o líquido.
 	Adiantamento *tipos.Decimal `json:"adiantamento"`
 	Esperado     *tipos.Decimal `json:"esperado"` // líquido + adiantamento; nil: holerite sem cálculo
 	Recebido     tipos.Decimal  `json:"recebido"`
@@ -160,16 +160,20 @@ type Resposta struct {
 	Outros       []Transacao    `json:"outros"` // os outros créditos livres da janela, para ligar à mão
 }
 
-// adiantamentoDe soma as linhas do adiantamento descontado no holerite (só o lido do PDF as tem, #228). O holerite
-// calculado não estima o adiantamento: seria um número inventado (#768, *inferido*).
-func adiantamentoDe(c holerite.Calculo) decimal.Decimal {
-	soma := decimal.Zero
+// saldoEAdiantamento separa o líquido do holerite no saldo do fim do mês e no adiantamento já recebido. O lido do PDF
+// guarda o adiantamento à parte, com o líquido do mês inteiro (#872); o gravado antes disso tem as linhas do
+// adiantamento entre os descontos, e o líquido é o saldo. O holerite calculado não estima o adiantamento: seria um
+// número inventado (#768, *inferido*).
+func saldoEAdiantamento(c holerite.Calculo) (saldo, adiantamento decimal.Decimal) {
+	if c.Adiantamento != nil {
+		return c.Liquido.Decimal().Sub(c.Adiantamento.Decimal()), c.Adiantamento.Decimal()
+	}
 	for _, l := range c.Descontos {
 		if l.Tipo == holerite.TipoAdiantamento {
-			soma = soma.Add(l.Valor.Decimal())
+			adiantamento = adiantamento.Add(l.Valor.Decimal())
 		}
 	}
-	return soma
+	return c.Liquido.Decimal(), adiantamento
 }
 
 // Servico liga as transações aos holerites.
@@ -256,10 +260,10 @@ func (s *Servico) Obter(ctx context.Context, holeriteId int64) (Resposta, error)
 	r := Resposta{Recebimentos: []Recebimento{}, Sugestoes: []Sugestao{}, Outros: []Transacao{}}
 	adiantamento := decimal.Zero
 	if h.Calculo != nil {
-		r.Liquido = &h.Calculo.Liquido
-		adiantamento = adiantamentoDe(*h.Calculo)
-		esperado := tipos.Centavos(h.Calculo.Liquido.Decimal().Add(adiantamento))
-		r.Esperado = &esperado
+		var saldo decimal.Decimal
+		saldo, adiantamento = saldoEAdiantamento(*h.Calculo)
+		liquido, esperado := tipos.Centavos(saldo), tipos.Centavos(saldo.Add(adiantamento))
+		r.Liquido, r.Esperado = &liquido, &esperado
 		if adiantamento.IsPositive() {
 			a := tipos.Centavos(adiantamento)
 			r.Adiantamento = &a

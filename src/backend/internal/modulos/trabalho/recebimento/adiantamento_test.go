@@ -55,18 +55,29 @@ func TestPontuarComAdiantamento(t *testing.T) {
 	}
 }
 
-func TestAdiantamentoDe(t *testing.T) {
+// O lido do PDF guarda o adiantamento à parte, com o líquido do mês inteiro (#872); o gravado antes disso tem as linhas
+// do adiantamento entre os descontos, e o líquido é o saldo. Os dois dão o mesmo saldo e o mesmo adiantamento.
+func TestSaldoEAdiantamento(t *testing.T) {
 	t.Parallel()
-	c := holerite.Calculo{Descontos: []holerite.Linha{
-		{Tipo: holerite.TipoInss, Valor: v("900.00")},
-		{Tipo: holerite.TipoAdiantamento, Valor: v("3000.10")},
-		{Tipo: holerite.TipoAdiantamento, Valor: v("199.90")},
-	}}
-	if got := adiantamentoDe(c); got.String() != "3200" {
-		t.Fatalf("a soma das linhas do adiantamento = %s", got)
+	adto := v("3200.00")
+	casos := []struct {
+		nome string
+		c    holerite.Calculo
+		quer string
+	}{
+		{"à parte (#872)", holerite.Calculo{Liquido: v("6923.75"), Adiantamento: &adto,
+			Descontos: []holerite.Linha{{Tipo: holerite.TipoInss, Valor: v("900.00")}}}, "3723.75 3200.00"},
+		{"nas linhas, gravado antes do #872", holerite.Calculo{Liquido: v("3723.75"), Descontos: []holerite.Linha{
+			{Tipo: holerite.TipoInss, Valor: v("900.00")},
+			{Tipo: holerite.TipoAdiantamento, Valor: v("3000.10")},
+			{Tipo: holerite.TipoAdiantamento, Valor: v("199.90")}}}, "3723.75 3200.00"},
+		{"sem adiantamento", holerite.Calculo{Liquido: v("4000.00")}, "4000.00 0.00"},
 	}
-	if got := adiantamentoDe(holerite.Calculo{}); !got.IsZero() {
-		t.Fatalf("sem a linha = %s", got)
+	for _, c := range casos {
+		saldo, adiantamento := saldoEAdiantamento(c.c)
+		if got := saldo.StringFixed(2) + " " + adiantamento.StringFixed(2); got != c.quer {
+			t.Errorf("%s: %s, quero %s", c.nome, got, c.quer)
+		}
 	}
 }
 
@@ -108,31 +119,42 @@ func TestRecebimentoComAdiantamentoDescontado(t *testing.T) {
 		return h
 	}
 	// Fecha o holerite com o cálculo da issue (o lido do PDF, que traz a linha do adiantamento).
-	fechar := func(h holerite.Holerite, descontos ...holerite.Linha) {
+	gravar := func(h holerite.Holerite, c holerite.Calculo) {
 		t.Helper()
-		calculo, _ := json.Marshal(holerite.Calculo{Mes: h.Mes, Proventos: []holerite.Linha{}, Descontos: descontos,
-			TotalProventos: v("10300.00"), TotalDescontos: v("6576.25"), Liquido: v("3723.75")})
+		c.Mes, c.Proventos, c.TotalProventos = h.Mes, []holerite.Linha{}, v("10300.00")
+		calculo, _ := json.Marshal(c)
 		if _, err := db.ExecContext(t.Context(), `UPDATE "Holerite" SET "Situacao" = ?, "Calculo" = ? WHERE "Id" = ?`,
 			holerite.Fechado, string(calculo), h.Id); err != nil {
 			t.Fatal(err)
 		}
+	}
+	fechar := func(h holerite.Holerite, descontos ...holerite.Linha) {
+		t.Helper()
+		gravar(h, holerite.Calculo{Descontos: descontos, TotalDescontos: v("6576.25"), Liquido: v("3723.75")})
 	}
 	dia15 := credito(testeapoio.Dia(2026, 10, 15), "3200.00", "ADIANTAMENTO FICTICIA COMERCIO")
 	dia30 := credito(testeapoio.Dia(2026, 10, 30), "3723.75", "SALARIO FICTICIA COMERCIO")
 	adto := holerite.Linha{Tipo: holerite.TipoAdiantamento, Descricao: "Adiantamento", Valor: v("3200.00")}
 	inss := holerite.Linha{Tipo: holerite.TipoInss, Descricao: "INSS", Valor: v("3376.25")}
 
-	// Ligar do dia 15 para o dia 30, e o contrário: o resultado final é o mesmo (a ordem não muda nada).
+	// Ligar do dia 15 para o dia 30, e o contrário: o resultado final é o mesmo (a ordem não muda nada). A segunda
+	// rodada grava como o lido do PDF desde o #872: o adiantamento à parte, e o líquido do mês inteiro.
 	for _, ordem := range []struct {
 		nome   string
 		ligar  [2]testeapoio.Transacao
 		partes [2]string
+		aParte bool
 	}{
-		{"15 e depois 30", [2]testeapoio.Transacao{dia15, dia30}, [2]string{"3200.00", "3723.75"}},
-		{"30 e depois 15", [2]testeapoio.Transacao{dia30, dia15}, [2]string{"3723.75", "3200.00"}},
+		{"15 e depois 30", [2]testeapoio.Transacao{dia15, dia30}, [2]string{"3200.00", "3723.75"}, false},
+		{"30 e depois 15, adiantamento à parte", [2]testeapoio.Transacao{dia30, dia15}, [2]string{"3723.75", "3200.00"}, true},
 	} {
 		h := novoHolerite()
-		fechar(h, adto, inss)
+		if ordem.aParte {
+			a := v("3200.00")
+			gravar(h, holerite.Calculo{Descontos: []holerite.Linha{inss}, TotalDescontos: v("3376.25"), Liquido: v("6923.75"), Adiantamento: &a})
+		} else {
+			fechar(h, adto, inss)
+		}
 		caminho := fmt.Sprintf("/api/trabalho/holerites/%d/recebimentos", h.Id)
 		c := ler(chamar("GET", caminho, ""))
 		if c.Liquido.String() != "3723.75" || c.Adiantamento.String() != "3200.00" || c.Esperado.String() != "6923.75" {
