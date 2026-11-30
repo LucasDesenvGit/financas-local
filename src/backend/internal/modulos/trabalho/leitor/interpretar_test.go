@@ -14,7 +14,12 @@ import (
 // ler gera o PDF, lê e interpreta, como o site faz.
 func ler(t *testing.T, paginas [][]ficticios.Texto) Lido {
 	t.Helper()
-	linhas, err := LerPDF(ficticios.GerarPDF(paginas), "")
+	return lerPDF(t, ficticios.GerarPDF(paginas))
+}
+
+func lerPDF(t *testing.T, pdf []byte) Lido {
+	t.Helper()
+	linhas, err := LerPDF(pdf, "")
 	if err != nil {
 		t.Fatalf("LerPDF: %v", err)
 	}
@@ -48,39 +53,52 @@ func rubricas(l Lido) string {
 const rubricasDaViaClassica = "001|SALARIO|30,00|5000.00|P\n101|HORAS EXTRAS 50%|10,00|340.91|P\n102|DSR S/ HORAS EXTRAS||68.18|P\n" +
 	"998|INSS|12,02|601.22|D\n999|IRRF|22,50|437.45|D\n210|VALE TRANSPORTE 6%|6,00|300.00|D\n305|ASSIST. MEDICA||150.00|D\n"
 
-func TestInterpretarOsQuatroEstilos(t *testing.T) {
+func TestInterpretarOsEstilos(t *testing.T) {
 	casos := []struct {
 		nome       string
 		paginas    [][]ficticios.Texto
+		semWidths  bool // a Courier sem /Widths
 		empregador string
-		cnpj       string
+		cnpj       string // "" = sem CNPJ
 		mes        string
 		rubricas   string
 		rodape     string // vencimentos descontos líquido salário baseInss baseFgts fgts baseIrrf
 	}{
-		{"clássico", [][]ficticios.Texto{ficticios.ViaClassica()}, "EMPRESA FICTÍCIA DE TESTES LTDA", "12345678000195", "2026-10-01",
+		{"clássico", [][]ficticios.Texto{ficticios.ViaClassica()}, false, "EMPRESA FICTÍCIA DE TESTES LTDA", "12345678000195", "2026-10-01",
 			rubricasDaViaClassica, "5409.09 1488.67 3920.42 5000.00 5409.09 5409.09 432.73 4807.87"},
-		{"duas vias na página", [][]ficticios.Texto{ficticios.DuasVias()}, "EMPRESA FICTÍCIA DE TESTES LTDA", "12345678000195", "2026-10-01",
+		{"duas vias na página", [][]ficticios.Texto{ficticios.DuasVias()}, false, "EMPRESA FICTÍCIA DE TESTES LTDA", "12345678000195", "2026-10-01",
 			rubricasDaViaClassica, "5409.09 1488.67 3920.42 5000.00 5409.09 5409.09 432.73 4807.87"},
-		{"proventos e qtde", [][]ficticios.Texto{ficticios.ProventosEQtde()}, "COMÉRCIO EXEMPLO S.A.", "98765432000110", "2026-10-01",
+		{"proventos e qtde", [][]ficticios.Texto{ficticios.ProventosEQtde()}, false, "COMÉRCIO EXEMPLO S.A.", "98765432000110", "2026-10-01",
 			"|Salário Mensal|220:00|4000.00|P\n|Adicional Noturno 20%|20:00|109.09|P\n|Repouso Remunerado||21.82|P\n" +
 				"|Contrib. Previdenciária||351.90|D\n|Imposto de Renda||32.47|D\n|Desc. VT||240.00|D\n|Vale Refeição||80.00|D\n" +
 				"|Pensão Alimentícia||400.00|D\n|Adto. Salarial||1200.00|D\n",
 			"4130.91 2304.37 1826.54 4000.00 4130.91 4130.91 330.47 3379.01"},
-		{"créditos e débitos", ficticios.CreditosEDebitos(), "INDÚSTRIA DE TESTE EIRELI", "11222333000181", "2026-10-01",
+		{"créditos e débitos", ficticios.CreditosEDebitos(), false, "INDÚSTRIA DE TESTE EIRELI", "11222333000181", "2026-10-01",
 			"0010|Salário|30d|3200.00|P\n0250|H.E. 100%|5:00|145.45|P\n0251|Reflexo DSR H.E.||29.09|P\n" +
 				"0600|I.N.S.S.|8,63%|289.74|D\n0610|Seguro de Vida||12.50|D\n0620|Plano Odontológico||25.90|D\n",
 			"3374.54 328.14 3046.40 - - - 269.96 -"},
-		{"eventos e reais", [][]ficticios.Texto{ficticios.EventosEReais()}, "SERVIÇOS DIGITAIS DE EXEMPLO ME", "55444333000122", "2026-10-01",
+		{"eventos e reais", [][]ficticios.Texto{ficticios.EventosEReais()}, false, "SERVIÇOS DIGITAIS DE EXEMPLO ME", "55444333000122", "2026-10-01",
 			"1000|SALARIO BASE|30,00|8000.00|P\n1050|GRATIFICACAO||800.00|P\n1100|PLR||1500.00|P\n" +
 				"5001|INSS FOLHA|14,00|988.07|D\n5002|IRRF FOLHA|27,50|1623.18|D\n5100|PREVIDENCIA PRIVADA||400.00|D\n" +
 				"5200|PLANO DE SAUDE||320.00|D\n5300|ADIANTAMENTO QUINZENAL||3200.00|D\n5400|CONTRIB. SINDICAL||45.00|D\n",
 			"10300.00 6576.25 3723.75 - 8800.00 8800.00 704.00 7811.93"},
+		{"rótulo em cima, totais espaçados e código com barra", [][]ficticios.Texto{ficticios.RotuloEmCima()}, true, "", "", "2026-10-01",
+			"0100|Salário mensal|30,00|8000.00|P\n0825|Banco de horas 75%|10,00|500.00|P\n/314|Contr. INSS Remuneração|14,00|951.63|D\n" +
+				"/401|Tributo IRRF|27,50|1100.00|D\n/B02|Adiantamento pago|0,00|3200.00|D\n3250|V.Alim/V. Refeição|0,00|35.00|D\n",
+			"8500.00 5286.63 3213.37 8000.00 8500.00 8500.00 680.00 6448.37"},
 	}
 	for _, c := range casos {
 		t.Run(c.nome, func(t *testing.T) {
-			l := ler(t, c.paginas)
-			if l.Empregador != c.empregador || l.Cnpj == nil || *l.Cnpj != c.cnpj || l.Mes == nil || l.Mes.String() != c.mes {
+			pdf := ficticios.GerarPDF(c.paginas)
+			if c.semWidths {
+				pdf = ficticios.GerarPDFSemWidths(c.paginas)
+			}
+			l := lerPDF(t, pdf)
+			cnpj := ""
+			if l.Cnpj != nil {
+				cnpj = *l.Cnpj
+			}
+			if l.Empregador != c.empregador || cnpj != c.cnpj || l.Mes == nil || l.Mes.String() != c.mes {
 				t.Errorf("cabeçalho: %q %v %v, quero %q %s %s", l.Empregador, l.Cnpj, l.Mes, c.empregador, c.cnpj, c.mes)
 			}
 			if got := rubricas(l); got != c.rubricas {
@@ -261,6 +279,23 @@ func TestEmpregador(t *testing.T) {
 		}
 		if got := maisLetras(l); got != c.want {
 			t.Errorf("maisLetras(%v) = %q, quero %q", c.celulas, got, c.want)
+		}
+	}
+}
+
+// Letras espaçadas de um título viram a palavra a partir de três; duas letras soltas ficam como estão (#864).
+func TestNormalJuntaLetrasEspacadas(t *testing.T) {
+	for entrada, quero := range map[string]string{
+		"T O T A I S":     "TOTAIS",
+		"F.G.T.S. do Mês": "FGTS DO MES",
+		"C P F":           "CPF",
+		"I R":             "I R",
+		"Base I.R.":       "BASE I R",
+		"V.Alim/V. Ref.":  "V ALIM V REF",
+		"1 2 3":           "1 2 3",
+	} {
+		if got := normal(entrada); got != quero {
+			t.Errorf("normal(%q) = %q, quero %q", entrada, got, quero)
 		}
 	}
 }

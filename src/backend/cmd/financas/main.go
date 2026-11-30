@@ -155,7 +155,7 @@ func rodar(ctx context.Context) error {
 		DB: db, Relogio: rel, Log: log, Chave: chave, Versao: versao.Atual, MinutosSessao: cfg.MinutosSessao,
 		MaximoTentativasLogin: cfg.MaximoTentativasLogin, MinutosBloqueio: cfg.MinutosBloqueio,
 	})
-	montado := api.Montar(api.Dependencias{DB: db, Log: log, Relogio: rel, Config: cfg})
+	montado := api.Montar(api.Dependencias{DB: db, Contexto: ctx, Log: log, Relogio: rel, Config: cfg})
 	rotas := montado.Rotas
 	auth.Registrar(rotas)
 	// #85: o Go roda todas as tarefas em segundo plano (câmbio, cripto e a sincronização). Param antes de o banco

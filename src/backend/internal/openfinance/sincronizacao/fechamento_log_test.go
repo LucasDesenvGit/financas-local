@@ -52,7 +52,7 @@ func TestRodadaInterrompidaFechaOLog(t *testing.T) {
 		mensagem string
 		rodar    func(t *testing.T, c cenario)
 	}{
-		{"contexto cancelado no meio", "Sincronização interrompida: a requisição foi cancelada ou o serviço parou.", func(t *testing.T, c cenario) {
+		{"contexto cancelado no meio", "Sincronização interrompida: o serviço parou.", func(t *testing.T, c cenario) {
 			ctx, cancelar := context.WithCancel(t.Context())
 			defer cancelar()
 			clienteQueInterrompe(t, c, "/accounts", cancelar)

@@ -369,6 +369,7 @@ func TestPDFRecusado(t *testing.T) {
 		{"grande", append([]byte("%PDF-1.4\n"), make([]byte, 700<<10)...), "", MensagemGrande, ""},
 		{"corrompido", []byte("%PDF-1.4\nquebrado"), "", MensagemIlegivel, ""},
 		{"bomba de descompressão", bomba(), "", MensagemPesado, ""},
+		{"criptografia de 256 bits", aes256(), "", MensagemCriptografia, ""},
 	}
 	for _, c := range casos {
 		r := a.ler(id, c.pdf, c.senha)
@@ -389,6 +390,13 @@ func TestPDFRecusado(t *testing.T) {
 	a.chamar("POST", "/api/trabalho/empregos/x/holerites/pdf", "{}").ConferirStatus(t, http.StatusNotFound)
 	a.chamar("POST", fmt.Sprintf("/api/trabalho/empregos/%d/holerites/pdf", id), `{"arquivo":1}`).ConferirStatus(t, http.StatusBadRequest)
 	a.chamar("POST", fmt.Sprintf("/api/trabalho/empregos/%d/holerites/pdf", id), `nada`).ConferirStatus(t, http.StatusBadRequest)
+}
+
+// aes256 é um PDF só com o dicionário de criptografia do Acrobat (V5, R6, 256 bits), que a biblioteca não abre.
+func aes256() []byte {
+	pdf := ficticios.Montar([]string{"<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [] /Count 0 >>",
+		"<< /Filter /Standard /V 5 /R 6 /Length 256 /P -1 /O <00> /U <00> >>"})
+	return bytes.Replace(pdf, []byte("/Root 1 0 R"), []byte("/Root 1 0 R /Encrypt 3 0 R /ID [<0123> <0123>]"), 1)
 }
 
 func TestConfirmarRecusa(t *testing.T) {
