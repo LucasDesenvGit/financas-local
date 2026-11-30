@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"database/sql"
+	"maps"
 	"slices"
 	"strings"
 	"unicode"
@@ -97,11 +98,14 @@ func (r *rodada) sincronizarTransacoes(ctx context.Context, conta contaLocal, da
 				apagar = append(apagar, t.Id)
 			}
 		}
-		antigas, err := r.pendentesJaEfetivadas(ctx, tx, conta.id, dataInicial, porId)
+		jaEfetivadas, pular, err := r.pendentesJaEfetivadas(ctx, tx, conta.id, porId, inserir, apagar)
 		if err != nil {
 			return err
 		}
-		apagar = append(apagar, antigas...)
+		apagar = append(apagar, jaEfetivadas...)
+		// A pendente nova que o banco já efetivou não é gravada: sem id e sem contar como nova.
+		inserir = slices.DeleteFunc(inserir, func(t *transacoes.Transacao) bool { return pular[t] })
+		novas = len(inserir)
 
 		for _, t := range inserir {
 			if err := transacoes.Inserir(ctx, tx, t, r.agora()); err != nil {
@@ -284,21 +288,34 @@ func digitos(p *pluggy.Participante) string {
 	return soDigitos
 }
 
-// pendentesJaEfetivadas (#172): pendente de antes da janela relida (a instituição não a manda mais) que tem, na mesma
-// conta, uma efetivada do mesmo valor entre 2 dias antes e 10 dias depois: o banco a efetivou com outro código, e a
-// pendente sai para não contar em dobro.
-func (r *rodada) pendentesJaEfetivadas(ctx context.Context, tx *sql.Tx, contaId int64, dataInicial tipos.Data, carregadas map[int64]*transacoes.Transacao) ([]int64, error) {
-	antigas, err := transacoes.Listar(ctx, tx, `WHERE "ContaId" = ? AND "Status" = ? AND "PluggyTransactionId" IS NOT NULL AND "Data" < ?`, contaId, pendente, dataInicial)
-	if err != nil || len(antigas) == 0 {
-		return nil, err
+// pendentesJaEfetivadas (#172, #844): a pendente que tem, na mesma conta, uma efetivada do mesmo valor (o sinal já diz
+// se é entrada ou saída) entre 2 dias antes e 10 dias depois não conta: o banco a efetivou com outro código. Vale para a
+// pendente já gravada (apagar) e para a que chegou nesta rodada (pular, não se grava). A pendente de antes da janela
+// relida e a que o banco ainda manda dentro dela entram na mesma conta; a efetivada pode estar no banco ou ser desta
+// rodada (inserir). A pendente que a rodada já apaga porque sumiu (jaApagadas) fica de fora. Uma efetivada cobre uma
+// pendente só, a mais próxima.
+func (r *rodada) pendentesJaEfetivadas(ctx context.Context, tx *sql.Tx, contaId int64, carregadas map[int64]*transacoes.Transacao, inserir []*transacoes.Transacao, jaApagadas []int64) (apagar []int64, pular map[*transacoes.Transacao]bool, err error) {
+	gravadas, err := transacoes.Listar(ctx, tx, `WHERE "ContaId" = ? AND "Status" = ? AND "PluggyTransactionId" IS NOT NULL`, contaId, pendente)
+	if err != nil {
+		return nil, nil, err
 	}
-	for i, t := range antigas {
-		if carregada, ok := carregadas[t.Id]; ok {
-			antigas[i] = carregada // como o EF, que devolve a entidade que já acompanha, com os valores da rodada
+	var pendentes []*transacoes.Transacao
+	for _, t := range gravadas {
+		t = comOsValoresDaRodada(t, carregadas) // como o EF, que devolve a entidade que já acompanha
+		if t.Status == pendente && !slices.Contains(jaApagadas, t.Id) {
+			pendentes = append(pendentes, t)
 		}
 	}
-	de, ate := antigas[0].Data, antigas[0].Data
-	for _, t := range antigas {
+	for _, t := range inserir {
+		if t.Status == pendente {
+			pendentes = append(pendentes, t)
+		}
+	}
+	if len(pendentes) == 0 {
+		return nil, nil, nil
+	}
+	de, ate := pendentes[0].Data, pendentes[0].Data
+	for _, t := range pendentes {
 		if t.Data.Antes(de) {
 			de = t.Data
 		}
@@ -306,20 +323,40 @@ func (r *rodada) pendentesJaEfetivadas(ctx context.Context, tx *sql.Tx, contaId 
 			ate = t.Data
 		}
 	}
-	efetivadas, err := transacoes.Listar(ctx, tx, `WHERE "ContaId" = ? AND "Status" = ? AND "Data" >= ? AND "Data" <= ? ORDER BY "Data" DESC, "Id"`,
+	doBanco, err := transacoes.Listar(ctx, tx, `WHERE "ContaId" = ? AND "Status" = ? AND "Data" >= ? AND "Data" <= ? ORDER BY "Data" DESC, "Id"`,
 		contaId, efetivada, de.SomarDias(-diasAntesDaPendente), ate.SomarDias(diasPendenteEfetivada))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	slices.SortStableFunc(antigas, func(a, b *transacoes.Transacao) int {
+	// A que era pendente no banco e a Pluggy efetivou nesta rodada também cobre: ela só aparece em carregadas.
+	var efetivadas []*transacoes.Transacao
+	vistas := map[int64]bool{}
+	for _, t := range doBanco {
+		t = comOsValoresDaRodada(t, carregadas)
+		vistas[t.Id] = true
+		if t.Status == efetivada {
+			efetivadas = append(efetivadas, t)
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(carregadas)) {
+		if t := carregadas[id]; !vistas[id] && t.Status == efetivada {
+			efetivadas = append(efetivadas, t)
+		}
+	}
+	for _, t := range inserir {
+		if t.Status == efetivada {
+			efetivadas = append(efetivadas, t)
+		}
+	}
+	slices.SortStableFunc(pendentes, func(a, b *transacoes.Transacao) int {
 		return cmp.Or(cmp.Compare(a.Data.NumeroDoDia(), b.Data.NumeroDoDia()), cmp.Compare(a.Id, b.Id))
 	})
-	usadas := map[int64]bool{}
-	var apagar []int64
-	for _, p := range antigas {
+	usadas := map[*transacoes.Transacao]bool{}
+	pular = map[*transacoes.Transacao]bool{}
+	for _, p := range pendentes {
 		var par *transacoes.Transacao
 		for _, e := range efetivadas {
-			if usadas[e.Id] || e.Valor.Decimal().Cmp(p.Valor.Decimal()) != 0 || e.Data.Antes(p.Data.SomarDias(-diasAntesDaPendente)) || e.Data.Depois(p.Data.SomarDias(diasPendenteEfetivada)) {
+			if usadas[e] || e.Valor.Decimal().Cmp(p.Valor.Decimal()) != 0 || e.Data.Antes(p.Data.SomarDias(-diasAntesDaPendente)) || e.Data.Depois(p.Data.SomarDias(diasPendenteEfetivada)) {
 				continue
 			}
 			if par == nil || distancia(e, p) < distancia(par, p) {
@@ -329,11 +366,25 @@ func (r *rodada) pendentesJaEfetivadas(ctx context.Context, tx *sql.Tx, contaId 
 		if par == nil {
 			continue
 		}
-		usadas[par.Id] = true
+		usadas[par] = true
+		if p.Id == 0 {
+			// Vem de novo a cada rodada enquanto o banco a mandar: só no nível de depuração.
+			r.log.Debug("pendente ignorada: o banco já a efetivou com outro código", "origem", "Open Finance", "efetivada", par.Id)
+			pular[p] = true
+			continue
+		}
 		apagar = append(apagar, p.Id)
 		r.log.Info("pendente removida: o banco a efetivou com outro código", "origem", "Open Finance", "pendente", p.Id, "efetivada", par.Id)
 	}
-	return apagar, nil
+	return apagar, pular, nil
+}
+
+// comOsValoresDaRodada devolve a transação que a rodada já carregou e mudou, no lugar da lida do banco.
+func comOsValoresDaRodada(t *transacoes.Transacao, carregadas map[int64]*transacoes.Transacao) *transacoes.Transacao {
+	if carregada, ok := carregadas[t.Id]; ok {
+		return carregada
+	}
+	return t
 }
 
 func distancia(a, b *transacoes.Transacao) int {

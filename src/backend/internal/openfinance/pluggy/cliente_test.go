@@ -123,7 +123,6 @@ func TestCriarSessao(t *testing.T) {
 		{"400", testeapoio.RespostaDeFora{Status: 400}, "Pluggy recusou o Client ID / Client Secret. Verifique as credenciais em Configurações.", 400},
 		{"401", testeapoio.NaoAutorizado, "Pluggy recusou o Client ID / Client Secret. Verifique as credenciais em Configurações.", 401},
 		{"403", testeapoio.RespostaDeFora{Status: 403}, "Pluggy recusou o Client ID / Client Secret. Verifique as credenciais em Configurações.", 403},
-		{"500", testeapoio.ErroDoServidor, "Falha ao autenticar na Pluggy (HTTP 500).", 500},
 		{"outro status fora dos 2xx", testeapoio.RespostaDeFora{Status: 304}, "Falha ao autenticar na Pluggy (HTTP 304).", 304},
 		{"sem a chave", testeapoio.RespostaDeFora{Corpo: `{}`}, "A Pluggy não retornou uma API key.", 0},
 		{"chave em branco", testeapoio.RespostaDeFora{Corpo: `{"apiKey":"  "}`}, "A Pluggy não retornou uma API key.", 0},
@@ -139,7 +138,7 @@ func TestCriarSessao(t *testing.T) {
 				t.Fatalf("CriarSessao = %#v, esperado %q (status %d)", err, caso.mensagem, caso.status)
 			}
 			if len(falsa.Pedidos()) != 1 || len(*esperas) != 0 {
-				t.Errorf("%d pedidos e %d esperas: a autenticação não tenta de novo", len(falsa.Pedidos()), len(*esperas))
+				t.Errorf("%d pedidos e %d esperas: só 429 e 5xx tentam de novo", len(falsa.Pedidos()), len(*esperas))
 			}
 		})
 	}
@@ -170,16 +169,123 @@ func TestCriarSessao(t *testing.T) {
 			t.Fatalf("CriarSessao = %v, esperado ErrResposta", err)
 		}
 	})
+}
 
-	t.Run("sem rede não tenta de novo", func(t *testing.T) {
-		c, rede, esperas, _ := clienteSemRede(t, errors.New("sem rota"))
+func TestCriarSessaoTentaDeNovo(t *testing.T) {
+	sucesso := testeapoio.RespostaDeFora{Corpo: `{"apiKey":"` + chave + `"}`}
+	com := func(status int, retry string) testeapoio.RespostaDeFora {
+		r := testeapoio.RespostaDeFora{Status: status}
+		if retry != "" {
+			r.Cabecalhos = map[string]string{"Retry-After": retry}
+		}
+		return r
+	}
+	segundos := func(s ...int) []time.Duration {
+		esperado := []time.Duration{}
+		for _, n := range s {
+			esperado = append(esperado, time.Duration(n)*time.Second)
+		}
+		return esperado
+	}
+
+	t.Run("502 e depois 200 cria a sessão, com o mesmo corpo", func(t *testing.T) {
+		c, falsa, esperas := pluggyFalsa(t)
+		falsa.Em("POST", "/auth", com(502, ""), sucesso)
+		s, err := c.CriarSessao(t.Context(), "id", "segredo")
+		if err != nil || s.chave != chave {
+			t.Fatalf("CriarSessao = %q, %v", s.chave, err)
+		}
+		pedidos := falsa.Pedidos()
+		if len(pedidos) != 2 || !slices.Equal(*esperas, segundos(3)) {
+			t.Fatalf("%d pedidos e esperas %v, esperado 2 e 3 s", len(pedidos), *esperas)
+		}
+		for i, p := range pedidos {
+			if p.Corpo != `{"clientId":"id","clientSecret":"segredo"}` {
+				t.Errorf("corpo da tentativa %d = %q", i+1, p.Corpo)
+			}
+		}
+	})
+
+	t.Run("429 usa o Retry-After", func(t *testing.T) {
+		c, falsa, esperas := pluggyFalsa(t)
+		falsa.Em("POST", "/auth", com(429, "5"), sucesso)
+		if _, err := c.CriarSessao(t.Context(), "id", "segredo"); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(*esperas, segundos(5)) {
+			t.Errorf("esperas = %v, esperado 5 s", *esperas)
+		}
+	})
+
+	t.Run("5xx em todas as tentativas", func(t *testing.T) {
+		c, falsa, esperas := pluggyFalsa(t)
+		falsa.Em("POST", "/auth", com(504, ""), com(504, ""), com(502, ""), com(502, ""))
+		_, err := c.CriarSessao(t.Context(), "id", "segredo")
+		var erro *Erro
+		if !errors.As(err, &erro) || erro.Mensagem != "Falha ao autenticar na Pluggy (HTTP 502)." || erro.Status != 502 {
+			t.Fatalf("CriarSessao = %#v", err)
+		}
+		if n := len(falsa.Pedidos()); n != 4 {
+			t.Errorf("%d pedidos, esperado 4", n)
+		}
+		if !slices.Equal(*esperas, segundos(3, 6, 9)) {
+			t.Errorf("esperas = %v, esperado 3 s, 6 s e 9 s", *esperas)
+		}
+	})
+
+	t.Run("400, 401 e 403 não tentam de novo", func(t *testing.T) {
+		for _, status := range []int{400, 401, 403} {
+			c, falsa, esperas := pluggyFalsa(t)
+			falsa.Em("POST", "/auth", com(status, ""))
+			_, err := c.CriarSessao(t.Context(), "id", "segredo")
+			var erro *Erro
+			if !errors.As(err, &erro) || !strings.HasPrefix(erro.Mensagem, "Pluggy recusou o Client ID") || erro.Status != status {
+				t.Fatalf("status %d: CriarSessao = %#v", status, err)
+			}
+			if len(falsa.Pedidos()) != 1 || len(*esperas) != 0 {
+				t.Errorf("status %d: %d pedidos e %d esperas, esperado 1 e 0", status, len(falsa.Pedidos()), len(*esperas))
+			}
+		}
+	})
+
+	t.Run("falha de rede tenta 3 vezes, sem a URL no log", func(t *testing.T) {
+		c, rede, esperas, log := clienteSemRede(t, errors.New("sem rota"))
 		if _, err := c.CriarSessao(t.Context(), "id", "segredo"); !errors.Is(err, ErrRede) {
 			t.Fatalf("CriarSessao = %v, esperado ErrRede", err)
+		}
+		if rede.pedidos != 3 || !slices.Equal(*esperas, segundos(2, 4)) {
+			t.Errorf("%d pedidos e esperas %v, esperado 3, 2 s e 4 s", rede.pedidos, *esperas)
+		}
+		if escrito := log.String(); !strings.Contains(escrito, `"recurso":"auth"`) || strings.Contains(escrito, "segredo") {
+			t.Errorf("log: %s", escrito)
+		}
+	})
+
+	t.Run("tempo esgotado não tenta de novo", func(t *testing.T) {
+		c, rede, esperas, _ := clienteSemRede(t, erroDeTempo{})
+		if _, err := c.CriarSessao(t.Context(), "id", "segredo"); !errors.Is(err, ErrTempoEsgotado) {
+			t.Fatalf("CriarSessao = %v, esperado ErrTempoEsgotado", err)
 		}
 		if rede.pedidos != 1 || len(*esperas) != 0 {
 			t.Errorf("%d pedidos e %d esperas", rede.pedidos, len(*esperas))
 		}
 	})
+
+	t.Run("cancelar durante a espera para", func(t *testing.T) {
+		c, falsa, _ := pluggyFalsa(t)
+		falsa.Em("POST", "/auth", testeapoio.ErroDoServidor)
+		c.esperar = func(context.Context, time.Duration) error { return context.Canceled }
+		if _, err := c.CriarSessao(t.Context(), "id", "segredo"); !errors.Is(err, context.Canceled) {
+			t.Fatalf("CriarSessao = %v, esperado o cancelamento", err)
+		}
+		if n := len(falsa.Pedidos()); n != 1 {
+			t.Errorf("%d pedidos, esperado 1", n)
+		}
+	})
+}
+
+func mensagemFora(status int) string {
+	return fmt.Sprintf("A Pluggy está fora do ar ou instável (HTTP %d). Tente de novo mais tarde.", status)
 }
 
 func TestStatusDeErroDoGet(t *testing.T) {
@@ -194,11 +300,19 @@ func TestStatusDeErroDoGet(t *testing.T) {
 		{"401", testeapoio.NaoAutorizado, "Acesso negado pela Pluggy. Verifique as credenciais e a autorização do Meu Pluggy.", 401, 1},
 		{"403", testeapoio.RespostaDeFora{Status: 403}, "Acesso negado pela Pluggy. Verifique as credenciais e a autorização do Meu Pluggy.", 403, 1},
 		{"404", testeapoio.RespostaDeFora{Status: 404}, "Recurso não encontrado na Pluggy (items/item-1). Confira o Item ID.", 404, 1},
-		{"400, com o corpo", testeapoio.RespostaDeFora{Status: 400, Corpo: "ruim"}, "Erro HTTP 400 da Pluggy em items/item-1: ruim", 400, 1},
-		{"corpo cortado em 300 caracteres", testeapoio.RespostaDeFora{Status: 400, Corpo: longo}, "Erro HTTP 400 da Pluggy em items/item-1: " + strings.Repeat("é", 300), 400, 1},
-		{"429 esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 429, Corpo: "calma"}, "Erro HTTP 429 da Pluggy em items/item-1: calma", 429, 4},
-		{"500 esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 500, Corpo: "caiu"}, "Erro HTTP 500 da Pluggy em items/item-1: caiu", 500, 4},
-		{"503 esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 503}, "Erro HTTP 503 da Pluggy em items/item-1: ", 503, 4},
+		{"400 com JSON da Pluggy, com o corpo", testeapoio.RespostaDeFora{Status: 400, Corpo: `{"message":"ruim"}`}, `Erro HTTP 400 da Pluggy em items/item-1: {"message":"ruim"}`, 400, 1},
+		{"JSON cortado em 300 caracteres", testeapoio.RespostaDeFora{Status: 400, Corpo: `{"message":"` + longo + `"}`}, `Erro HTTP 400 da Pluggy em items/item-1: {"message":"` + strings.Repeat("é", 300-len(`{"message":"`)), 400, 1},
+		{"400 com corpo que não é JSON, sem o corpo", testeapoio.RespostaDeFora{Status: 400, Corpo: "ruim"}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"400 com JSON quebrado", testeapoio.RespostaDeFora{Status: 400, Corpo: `{"message":`}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"400 com JSON que não é objeto", testeapoio.RespostaDeFora{Status: 400, Corpo: `["ruim"]`}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"400 sem corpo", testeapoio.RespostaDeFora{Status: 400}, "A Pluggy respondeu com um erro inesperado (HTTP 400 em items/item-1).", 400, 1},
+		{"429 com JSON esgota as 4 tentativas", testeapoio.RespostaDeFora{Status: 429, Corpo: `{"message":"calma"}`}, `Erro HTTP 429 da Pluggy em items/item-1: {"message":"calma"}`, 429, 4},
+		{"429 com corpo que não é JSON, sem o corpo", testeapoio.RespostaDeFora{Status: 429, Corpo: "calma"}, "A Pluggy respondeu com um erro inesperado (HTTP 429 em items/item-1).", 429, 4},
+		{"500 esgota as 4 tentativas, sem o corpo", testeapoio.RespostaDeFora{Status: 500, Corpo: "caiu"}, mensagemFora(500), 500, 4},
+		{"500 com JSON também não leva o corpo", testeapoio.RespostaDeFora{Status: 500, Corpo: `{"message":"caiu"}`}, mensagemFora(500), 500, 4},
+		{"502 com HTML do gateway (#849)", testeapoio.RespostaDeFora{Status: 502, Corpo: "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>nginx</body>\r\n</html>"}, mensagemFora(502), 502, 4},
+		{"503 sem corpo", testeapoio.RespostaDeFora{Status: 503}, mensagemFora(503), 503, 4},
+		{"504 com HTML", testeapoio.RespostaDeFora{Status: 504, Corpo: "<html>Gateway Time-out</html>"}, mensagemFora(504), 504, 4},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nome, func(t *testing.T) {
@@ -781,6 +895,7 @@ func TestRecursoParaLog(t *testing.T) {
 		{"investments/abc/transactions?page=1", "investments"},
 		{"loans?itemId=abc", "loans"},
 		{"v2/transactions?accountId=abc", "v2/transactions"},
+		{"auth", "auth"},
 		{"bills?accountId=abc", "outro"},
 	}
 	for _, c := range casos {
@@ -801,5 +916,17 @@ func TestSessaoNaoMostraAChave(t *testing.T) {
 		if texto := fmt.Sprintf(formato, sessao); strings.Contains(texto, chave) {
 			t.Errorf("Sprintf(%q) = %q", formato, texto)
 		}
+	}
+}
+
+func TestCaminhoInvalidoNaoVaiParaARede(t *testing.T) {
+	c, falsa, esperas := pluggyFalsa(t)
+	var item Item
+	err := c.obter(t.Context(), sessao, "items/%zz-id-secreto", &item)
+	if err == nil || strings.Contains(err.Error(), "id-secreto") {
+		t.Fatalf("obter = %v, esperado erro sem o caminho", err)
+	}
+	if len(falsa.Pedidos()) != 0 || len(*esperas) != 0 {
+		t.Errorf("%d pedidos e %d esperas, esperado nenhum", len(falsa.Pedidos()), len(*esperas))
 	}
 }

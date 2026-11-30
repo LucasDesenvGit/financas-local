@@ -90,7 +90,8 @@ O número dá a ordem dos dados: o painel lê o que as transações gravam, e n�
 | `27-rescisao` | rescisão do Trabalho | #215 | `/api/trabalho/empregos/{id}/rescisao` |
 | `28-holerite-pdf` | holerite em PDF do Trabalho | #228 | `/api/trabalho/empregos/{id}/holerites/pdf` |
 | `29-noticias` | módulo Notícias | #10 | `/api/noticias` |
-| `29` a `89` | funcionalidade nova, por ordem de chegada | — | os dela |
+| `30-feriados` | feriados e melhores datas das férias do Trabalho | #850 | `/api/trabalho/feriados`, `/api/trabalho/empregos/{id}/ferias/recomendacoes` |
+| `31` a `89` | funcionalidade nova, por ordem de chegada | — | os dela |
 | `90-go` | diagnóstico (`/api/go/saude`) | #231, #363 | `/api/go` |
 
 - Um arquivo pode usar o `base.sql`, a sessão `principal` do `00-auth` e o que um arquivo de número menor **já mesclado** deixou no banco; nunca o de um assunto ainda em andamento.

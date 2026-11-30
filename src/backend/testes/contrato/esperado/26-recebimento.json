@@ -9,7 +9,44 @@
       "diferenca": -5292.62,
       "esperado": 5292.62,
       "liquido": 5292.62,
-      "outros": [],
+      "outros": [
+        {
+          "conta": "Poupança",
+          "contaId": 3,
+          "data": "2026-10-12",
+          "descricao": "Venda de pão",
+          "id": 168,
+          "livre": 12.75,
+          "valor": 12.75
+        },
+        {
+          "conta": "Conta Corrente Fictícia",
+          "contaId": 1,
+          "data": "2026-10-13",
+          "descricao": "PIX RECEBIDO JOAO FICTICIO",
+          "id": 169,
+          "livre": 120.35,
+          "valor": 120.35
+        },
+        {
+          "conta": "Poupança",
+          "contaId": 3,
+          "data": "2026-10-13",
+          "descricao": "Transferência de Carteira (dinheiro)",
+          "id": 8004,
+          "livre": 10.00,
+          "valor": 10.00
+        },
+        {
+          "conta": "Carteira (dinheiro)",
+          "contaId": 4,
+          "data": "2026-10-13",
+          "descricao": "Saque de Conta Corrente Fictícia",
+          "id": 8005,
+          "livre": 50.00,
+          "valor": 50.00
+        }
+      ],
       "recebido": 0.00,
       "recebimentos": [],
       "sugestoes": []
