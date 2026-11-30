@@ -12,8 +12,8 @@ import { ConfirmacaoService } from '../../compartilhado/ui/confirmacao.service';
 import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.directive';
 import { MesAno, SeletorMesComponent } from '../../compartilhado/ui/seletor-mes.component';
 import {
-  FormularioEmprego, REGIMES, aliquota, empregoAtual, explicarDeducao, formatarCnpj, formularioDe, formularioVazio,
-  historicoDeSalarios, mesDaApi, nomeDoMes, paraSalvar, rotuloRegime, variacao
+  FormularioEmprego, REGIMES, SEMANAS, aliquota, empregoAtual, explicarDeducao, formatarCnpj, formularioDe, formularioVazio,
+  historicoDeSalarios, mesDaApi, nomeDoMes, paraSalvar, rotuloRegime, rotuloSemana, variacao
 } from './salario';
 
 /**
@@ -60,6 +60,14 @@ import {
                 @for (c of contas(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
               </select>
             </label>
+            <div class="campo-semana">
+              <label>Semana de trabalho
+                <select name="semana" [(ngModel)]="f.semanaDeTrabalho" aria-describedby="dica-semana">
+                  @for (x of semanas; track x.valor) { <option [ngValue]="x.valor">{{ x.rotulo }}</option> }
+                </select>
+              </label>
+              <p id="dica-semana" class="texto-suave dica-campo">As férias sugeridas contam o sábado como folga na semana de segunda a sexta.</p>
+            </div>
             @if (!editandoId()) {
               <label>Salário bruto <app-campo-valor name="salario" [(ngModel)]="f.salarioBruto" obrigatorio [minimo]="0.01" /></label>
             }
@@ -97,6 +105,7 @@ import {
             <dt>Jornada</dt><dd>{{ e.jornadaMensalHoras }} h por mês</dd>
             <dt>Dependentes para o IR</dt><dd>{{ e.dependentes }}</dd>
             <dt>Conta do salário</dt><dd>{{ e.contaNome ?? 'não informada' }}</dd>
+            <dt>Semana de trabalho</dt><dd>{{ semana(e.semanaDeTrabalho) }}</dd>
             <dt>Pagamento</dt><dd>{{ e.adiantamentoQuinzenal ? 'Em duas vezes (adiantamento no dia 15)' : 'Uma vez no mês' }}</dd>
           </dl>
         </section>
@@ -213,6 +222,8 @@ import {
     .aumento-mes { display: flex; flex-direction: column; gap: 4px; }
     .aviso-estimativa { margin-top: 0; }
     .dica-adiantamento { margin: 4px 0 0; font-size: 0.85rem; }
+    .campo-semana { display: grid; gap: 4px; align-content: start; }
+    .dica-campo { margin: 0; font-size: 0.85rem; }
     .lista-simples { margin: 0; padding-left: 20px; }
   `]
 })
@@ -223,6 +234,8 @@ export class TrabalhoSalarioComponent implements OnInit {
 
   readonly RegimeEmprego = RegimeEmprego;
   readonly regimes = REGIMES;
+  readonly semanas = SEMANAS;
+  readonly semana = rotuloSemana;
   readonly aliquota = aliquota;
   readonly variacao = variacao;
   readonly nomeDoMes = nomeDoMes;
