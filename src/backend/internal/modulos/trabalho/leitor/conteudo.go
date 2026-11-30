@@ -100,6 +100,8 @@ func lerComLimites(ctx context.Context, dados []byte, senha string) (paginas [][
 	switch {
 	case errors.Is(err, pdf.ErrInvalidPassword):
 		return nil, ErrSenha
+	case err != nil && strings.Contains(err.Error(), "encryption"): // AES-256 e as variantes que a biblioteca não abre
+		return nil, ErrCriptografia
 	case err != nil:
 		return nil, ErrIlegivel
 	}
@@ -184,6 +186,56 @@ type fonte struct {
 	f       *pdf.Font
 	enc     pdf.TextEncoding
 	destino int
+	cid     bool                 // Type0: cada código tem 2 bytes (Identity-H, a fonte do Chrome, do Word e do JasperReports)
+	largura func(cid int) Pontos // a largura de cada código, em milésimos da fonte (só a Type0; a simples usa o Width)
+	// semWidths é a largura de toda letra da fonte simples sem /Widths, que o PDF pode omitir nas 14 fontes padrão
+	// (#864): 600 na Courier, monoespaçada; nas outras, meia letra, a estimativa do celulas. Sem ela, as letras não
+	// andam e a linha inteira cai num ponto só.
+	semWidths Pontos
+}
+
+// cidsMaximo é o total de larguras lidas do /W de uma fonte (os códigos de 2 bytes são 65536): o /W de um PDF
+// malformado, com muitas faixas enormes, não custa mais que isso.
+const cidsMaximo = 1 << 16
+
+// largurasDoCID lê o /DW e o /W do CIDFont da fonte Type0 (PDF 32000-1, §9.7.4.3): "c [w1 w2 ...]" dá a largura de
+// c, c+1, ...; "c1 c2 w" dá w a todos de c1 a c2; o que não está no /W vale o /DW (1000 se faltar). A biblioteca só lê
+// o /Widths da fonte simples, e sem a largura toda letra de um texto caía no mesmo ponto.
+func largurasDoCID(v pdf.Value) func(int) Pontos {
+	desc := v.Key("DescendantFonts").Index(0)
+	padrao := Pontos(1000)
+	if dw := desc.Key("DW"); !dw.IsNull() {
+		padrao = pontos(dw)
+	}
+	larguras := map[int]Pontos{}
+	vagas := cidsMaximo
+	poe := func(c int, w Pontos) {
+		if vagas > 0 {
+			larguras[c] = w
+			vagas--
+		}
+	}
+	w := desc.Key("W")
+	for i := 0; i < w.Len(); i++ {
+		c, seguinte := int(w.Index(i).Int64()), w.Index(i+1)
+		if seguinte.Kind() == pdf.Array {
+			for j := range seguinte.Len() {
+				poe(c+j, pontos(seguinte.Index(j)))
+			}
+			i++
+			continue
+		}
+		for k := c; k <= int(seguinte.Int64()) && vagas > 0; k++ {
+			poe(k, pontos(w.Index(i+2)))
+		}
+		i += 2
+	}
+	return func(cid int) Pontos {
+		if l, ok := larguras[cid]; ok {
+			return l
+		}
+		return padrao
+	}
 }
 
 // semTraducao é o tradutor sem tabela da biblioteca: o código é o próprio texto.
@@ -290,12 +342,21 @@ func letrasDa(ctx context.Context, pagina pdf.Value) []letra {
 		if f.enc = f.f.Encoder(); f.enc == nil {
 			f.enc = semTraducao{}
 		}
+		if v.Key("Subtype").Name() == "Type0" {
+			f.cid, f.largura = true, largurasDoCID(v)
+		} else if v.Kind() == pdf.Dict && v.Key("Widths").Kind() == pdf.Null {
+			f.semWidths = 500
+			if strings.HasPrefix(v.Key("BaseFont").Name(), "Courier") {
+				f.semWidths = 600
+			}
+		}
 		fontes[nome] = f
 		return f
 	}
 
 	var letras []letra
 	var enc pdf.TextEncoding = semTraducao{}
+	var atual *fonte
 	destino := 1
 	g := estado{th: 1, ctm: identidade}
 	var pilha []estado
@@ -305,17 +366,33 @@ func letrasDa(ctx context.Context, pagina pdf.Value) []letra {
 		if len(s)*destino > letrasMaximo-len(letras) {
 			falhar(ErrPesado)
 		}
+		poe := func(ch string, w0 Pontos) {
+			trm := matriz{{g.tfs * g.th, 0, 0}, {0, g.tfs, 0}, {0, g.trise, 1}}.vezes(g.tm).vezes(g.ctm)
+			letras = append(letras, letra{s: ch, x: trm[2][0], y: trm[2][1], w: w0 / 1000 * trm[0][0], fonte: trm[0][0]})
+			tx := (w0/1000*g.tfs + g.tc) * g.th
+			g.tm = matriz{{1, 0, 0}, {0, 1, 0}, {tx, 0, 1}}.vezes(g.tm)
+		}
+		if atual != nil && atual.cid && len(s)%2 == 0 { // Type0: um código de 2 bytes por vez, com a largura dele
+			for i := 0; i < len(s); i += 2 {
+				w0 := atual.largura(int(s[i])<<8 | int(s[i+1]))
+				for _, ch := range enc.Decode(s[i : i+2]) {
+					poe(string(ch), w0)
+					w0 = 0 // uma ligadura ("fi") vira duas letras no mesmo ponto: a largura é só da primeira
+				}
+			}
+			return
+		}
 		n := 0
 		for _, ch := range enc.Decode(s) {
 			var w0 Pontos
 			if n < len(s) && g.tf != nil {
 				w0 = g.tf.Width(int(s[n]))
 			}
+			if w0 == 0 && atual != nil {
+				w0 = atual.semWidths
+			}
 			n++
-			trm := matriz{{g.tfs * g.th, 0, 0}, {0, g.tfs, 0}, {0, g.trise, 1}}.vezes(g.tm).vezes(g.ctm)
-			letras = append(letras, letra{s: string(ch), x: trm[2][0], y: trm[2][1], w: w0 / 1000 * trm[0][0], fonte: trm[0][0]})
-			tx := (w0/1000*g.tfs + g.tc) * g.th
-			g.tm = matriz{{1, 0, 0}, {0, 1, 0}, {tx, 0, 1}}.vezes(g.tm)
+			poe(string(ch), w0)
 		}
 	}
 	matrizDe := func(args []pdf.Value) matriz {
@@ -360,7 +437,7 @@ func letrasDa(ctx context.Context, pagina pdf.Value) []letra {
 		case "Tf":
 			exigir(args, 2)
 			f := acharFonte(args[0].Name())
-			g.tf, enc, destino = f.f, f.enc, f.destino
+			g.tf, enc, destino, atual = f.f, f.enc, f.destino, f
 			g.tfs = pontos(args[1])
 		case "\"", "'", "Tj":
 			if op == "\"" { // o espaço entre palavras não entra na conta (como na biblioteca), o entre letras sim
