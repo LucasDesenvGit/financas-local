@@ -1421,6 +1421,7 @@ export const MANUAL: CapituloManual[] = [
           'É estimativa. Vale o valor do seu holerite.',
           '“Como calculei” mostra a conta linha a linha, com a fonte de cada tabela.',
           'Salário em duas vezes (adiantamento e saldo)? Marque “Recebo em duas vezes”.',
+          '“Semana de trabalho”: segunda a sexta (o padrão) ou segunda a sábado. As melhores datas de Férias contam o sábado como folga só na primeira.',
           'O aumento vale para o mês inteiro. “Apagar” tira um aumento; o primeiro salário não sai (grave outro valor no mesmo mês).',
           '“+ Outro emprego” cadastra mais um; “Editar emprego” muda os dados ou exclui.',
           'Estágio e PJ ficam sem INSS e IRRF.',
@@ -1479,14 +1480,23 @@ export const MANUAL: CapituloManual[] = [
       {
         id: 'ferias',
         titulo: 'Férias',
-        paraQueServe: 'Ver os dias de férias, agendar e calcular quanto vem, inclusive vendendo dias.',
+        paraQueServe: 'Ver os dias de férias, achar as melhores datas para pedir, agendar e calcular quanto vem, inclusive vendendo dias.',
         topicos: [
           'Dias → Trabalho › Férias: cada período mostra direito, agendados, vendidos e o prazo.',
-          'Agendar → período, início, dias e dias vendidos (até 1/3).',
+          'Melhores datas → escolha os “Dias de férias”: as opções vêm da que mais emenda folga para a que menos.',
+          '“Agendar” numa opção → preenche o formulário de agendamento, sem gravar: confira e clique em “Agendar” de lá.',
           '“Ver a conta” → quanto cai na conta; “Comparar” → tirar tudo × vender 1/3.'
         ],
         abrir: [{ rotulo: 'Abrir as Férias', rota: '/trabalho/ferias' }],
+        termos: ['folgaEmendada'],
         detalhes: [
+          'Cada opção diz os dias de férias, a folga seguida que dão, as datas dessa folga e o feriado que emendam. A linha de baixo traz o primeiro e o último dia das férias.',
+          'O tamanho já vem com o saldo inteiro. Troque para dividir as férias (uma fração de 14 dias ou mais, as outras de 5 ou mais). Sem opção para o tamanho, o site explica o motivo.',
+          'As férias só podem começar de segunda a quarta na semana de segunda a sexta (de segunda a quinta na de segunda a sábado), e não nos 2 dias antes de feriado: CLT, art. 134, § 3º. As opções já respeitam isso.',
+          'Calendário: um mês por vez, com ‹ › (ou PageUp e PageDown). Pelo teclado, as setas andam pelos dias, Home e End vão ao domingo e ao sábado, e Shift com PageUp ou PageDown troca o ano.',
+          'Marcas do calendário: N feriado nacional, M feriado de data móvel (Carnaval, Páscoa…), L feriado local, F férias que você já agendou. As férias da opção escolhida ficam preenchidas, e a folga emendada, tracejada. A lista “Feriados do mês” repete tudo em texto.',
+          'Feriados locais (estaduais e municipais): em “Feriados locais”, data, nome e “Repete todo ano”. Eles entram nas opções e no calendário na hora. “Editar” e “Apagar” ficam na lista.',
+          'A semana de trabalho (segunda a sexta ou segunda a sábado) muda a folga. Acerte em Trabalho › Salário, “Editar emprego”.',
           '“Vencida”: o prazo passou com dias sobrando, e a empresa paga em dobro. “Vencendo”: faltam 60 dias ou menos.',
           'Faltas sem justificativa diminuem os dias de direito. Digite as faltas do período.',
           'As férias vão em até 3 frações: uma de 14 dias ou mais e as outras de 5 ou mais.',
