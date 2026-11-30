@@ -270,9 +270,10 @@ func (s *Servico) comparar(ctx context.Context, empregoId int64, mes tipos.Data,
 		case holerite.TipoIrrf:
 			irrf = irrf.Add(v)
 		}
-		if provento, _ := ehProvento(r.Tipo); provento {
+		switch provento, _ := ehProvento(r.Tipo); {
+		case provento:
 			proventos = proventos.Add(v)
-		} else {
+		case r.Tipo != holerite.TipoAdiantamento: // já recebido no mês, como na estimativa
 			descontos = descontos.Add(v)
 		}
 	}
@@ -369,7 +370,8 @@ var (
 )
 
 // montar faz o cálculo do holerite (o que fica guardado no fechado) com as linhas confirmadas: os totais e o líquido
-// são as somas, e o FGTS é o do PDF (ou 8% da base do FGTS, ou dos proventos).
+// são as somas, e o FGTS é o do PDF (ou 8% da base do FGTS, ou dos proventos). O adiantamento que o PDF desconta já
+// caiu na conta no mês: fica à parte e não sai do líquido, que é o que o mês paga (o adiantamento mais o saldo).
 func montar(e emprego.Emprego, c Confirmacao) (holerite.Calculo, error) {
 	if len(c.Rubricas) == 0 || len(c.Rubricas) > 100 {
 		return holerite.Calculo{}, invalido("O holerite precisa de pelo menos uma linha (e vai até 100).")
@@ -382,7 +384,7 @@ func montar(e emprego.Emprego, c Confirmacao) (holerite.Calculo, error) {
 	mes := emprego.InicioDoMes(c.Mes)
 	calc := holerite.Calculo{Mes: mes, Proventos: []holerite.Linha{}, Descontos: []holerite.Linha{},
 		DiasTrabalhados: holerite.DiasTrabalhados(mes, e.Admissao, e.Saida), SemEncargos: e.Regime != emprego.RegimeClt}
-	proventos, descontos, salario := decimal.Zero, decimal.Zero, decimal.Zero
+	proventos, descontos, salario, adiantamento := decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero
 	for _, r := range c.Rubricas {
 		r.Descricao = strings.TrimSpace(r.Descricao)
 		provento, existe := ehProvento(r.Tipo)
@@ -398,18 +400,25 @@ func montar(e emprego.Emprego, c Confirmacao) (holerite.Calculo, error) {
 			return holerite.Calculo{}, invalido("O valor de cada linha vai de R$ 0,01 a R$ 9.999.999,99, em centavos.")
 		}
 		linha := holerite.Linha{Tipo: r.Tipo, Descricao: r.Descricao, Referencia: r.Referencia, Valor: r.Valor}
-		if provento {
+		switch {
+		case provento:
 			calc.Proventos = append(calc.Proventos, linha)
 			proventos = proventos.Add(v)
 			if r.Tipo == holerite.TipoSalario {
 				salario = salario.Add(v)
 			}
-		} else {
+		case r.Tipo == holerite.TipoAdiantamento:
+			adiantamento = adiantamento.Add(v)
+		default:
 			calc.Descontos = append(calc.Descontos, linha)
 			descontos = descontos.Add(v)
 		}
 	}
 	calc.TrazDecimo = algumaDoDecimo(c.Rubricas)
+	if adiantamento.IsPositive() {
+		a := tipos.DeDecimal(adiantamento)
+		calc.Adiantamento = &a
+	}
 	calc.TotalProventos, calc.TotalDescontos = tipos.DeDecimal(proventos), tipos.DeDecimal(descontos)
 	calc.Liquido = tipos.DeDecimal(proventos.Sub(descontos))
 	contratual := salario

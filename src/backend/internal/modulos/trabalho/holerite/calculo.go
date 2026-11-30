@@ -104,6 +104,7 @@ type Calculo struct {
 	TotalProventos    tipos.Decimal  `json:"totalProventos"`
 	TotalDescontos    tipos.Decimal  `json:"totalDescontos"`
 	Liquido           tipos.Decimal  `json:"liquido"`
+	Adiantamento      *tipos.Decimal `json:"adiantamento,omitempty"` // só do PDF: já recebido no mês, está no líquido
 	BaseInss          tipos.Decimal  `json:"baseInss"`
 	Inss              *encargos.Inss `json:"inss"`
 	Irrf              *encargos.Irrf `json:"irrf"`

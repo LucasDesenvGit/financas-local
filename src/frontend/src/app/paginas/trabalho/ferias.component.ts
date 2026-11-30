@@ -1,15 +1,19 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
 import { mensagemDeErro } from '../../core/erro.interceptor';
-import { CalculoFerias, Emprego, PeriodoFerias } from '../../core/modelos';
+import { CalculoFerias, Emprego, FeriadoDoAno, FeriadoLocal, JanelaFerias, PeriodoFerias, RecomendacaoFerias } from '../../core/modelos';
 import { MoedaPipe } from '../../compartilhado/moeda.pipe';
 import { CampoDataComponent } from '../../compartilhado/ui/campo-data.component';
 import { ConfirmacaoService } from '../../compartilhado/ui/confirmacao.service';
 import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.directive';
+import { FeriasCalendarioComponent } from './ferias-calendario.component';
+import { MesAno, intervalosAgendados, mesDe, tamanhoPadrao } from './ferias-datas';
+import { FeriasFeriadosLocaisComponent, RascunhoFeriadoLocal, corpoDoFeriado } from './ferias-feriados-locais.component';
+import { FeriasMelhoresDatasComponent } from './ferias-melhores-datas.component';
 import { empregoAtual } from './salario';
 import { diferencaDaVenda, faltasDigitadas, opcoesDaVenda, periodoParaAgendar, primeiroDiaPossivel, situacaoDoPeriodo } from './ferias';
 
@@ -17,10 +21,12 @@ import { diferencaDaVenda, faltasDigitadas, opcoesDaVenda, periodoParaAgendar, p
  * #213 (ADR 0065): Trabalho › Férias. Os períodos aquisitivos com o direito, o que já foi agendado e o que sobra, com o
  * aviso de férias vencidas ou vencendo (Nielsen 1); o agendamento de uma fração com a venda de dias e o 13º junto; a
  * conta de cada fração (pagamento até 2 dias antes); e "Comparar" tirar tudo × vender 1/3, lado a lado. Estimativa.
+ * #851: "Melhores datas" (lista, calendário de um mês por vez e "Agendar", que só preenche o formulário) e os feriados locais.
  */
 @Component({
   selector: 'app-trabalho-ferias',
-  imports: [FormsModule, DatePipe, RouterLink, MoedaPipe, CampoDataComponent, ListaSuspensaDirective],
+  imports: [FormsModule, DatePipe, RouterLink, MoedaPipe, CampoDataComponent, ListaSuspensaDirective, FeriasMelhoresDatasComponent,
+    FeriasCalendarioComponent, FeriasFeriadosLocaisComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <header class="cabecalho-pagina"><h1>Férias</h1></header>
@@ -69,7 +75,7 @@ import { diferencaDaVenda, faltasDigitadas, opcoesDaVenda, periodoParaAgendar, p
         </section>
 
         <section class="painel-bloco" aria-labelledby="titulo-agendar">
-          <h2 id="titulo-agendar">Agendar</h2>
+          <h2 id="titulo-agendar" #tituloAgendar tabindex="-1">Agendar</h2>
           @if (periodos().length) {
             <form class="formulario" (ngSubmit)="agendar()" #fa="ngForm">
               <label>Período
@@ -132,9 +138,34 @@ import { diferencaDaVenda, faltasDigitadas, opcoesDaVenda, periodoParaAgendar, p
           }
         </section>
       </div>
+
+      <section class="painel-bloco" aria-labelledby="titulo-datas">
+        <h2 id="titulo-datas">Melhores datas</h2>
+        @if (periodosComSaldo().length) {
+          <div class="datas">
+            <app-ferias-melhores-datas [periodos]="periodosComSaldo()" [periodoInicio]="periodoDatas()" [tamanho]="tamanhoDatas()"
+              [semana]="emprego()!.semanaDeTrabalho" [recomendacao]="recomendacaoDoPeriodo()" [carregando]="carregandoDatas()"
+              [escolhida]="janelaEscolhida()" (periodoMudou)="mudarPeriodoDatas($event)" (tamanhoMudou)="mudarTamanho($event)"
+              (escolher)="escolherJanela($event)" (agendar)="agendarJanela($event)" />
+            <app-ferias-calendario [mes]="mesCalendario()" [feriados]="feriadosCarregados()" [agendadas]="agendadas()"
+              [janela]="janelaEscolhida()" [hoje]="hojeIso" (mudarMes)="mudarMes($event)" />
+          </div>
+        } @else {
+          <p class="vazio">Sem dias para tirar: nenhum período tem saldo.</p>
+        }
+      </section>
+
+      <section class="painel-bloco" aria-labelledby="titulo-locais">
+        <h2 id="titulo-locais">Feriados locais</h2>
+        <p class="texto-suave">Os feriados estaduais e municipais que você cadastra entram nas melhores datas e no calendário.</p>
+        <app-ferias-feriados-locais [locais]="locais()" [erro]="erroLocal()" [ocupado]="ocupadoLocal()"
+          (salvar)="salvarLocal($event)" (apagar)="apagarLocal($event)" />
+      </section>
     }
   `,
   styles: [`
+    .datas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start; }
+    .painel-bloco + .painel-bloco { margin-top: 16px; }
     .periodos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
     .periodo { border: 1px solid var(--linha); border-radius: 10px; padding: 12px; display: grid; gap: 6px; }
     .periodo p { margin: 0; }
@@ -170,6 +201,27 @@ export class TrabalhoFeriasComponent implements OnInit {
     diferenca: number } | null>(null);
   periodoInicio: string | null = null;
 
+  // #851: as melhores datas, o calendário e os feriados locais.
+  private readonly tituloAgendar = viewChild<ElementRef<HTMLElement>>('tituloAgendar');
+  readonly hojeIso = hoje();
+  readonly periodosComSaldo = computed(() => this.periodos().filter((p) => p.saldo > 0));
+  readonly periodoDatas = signal<string | null>(null);
+  readonly tamanhoDatas = signal(30);
+  readonly recomendacoes = signal<RecomendacaoFerias[]>([]);
+  readonly carregandoDatas = signal(false);
+  readonly janelaEscolhida = signal<JanelaFerias | null>(null);
+  readonly mesCalendario = signal<MesAno>(mesDe(hoje()));
+  readonly feriadosCarregados = signal<FeriadoDoAno[]>([]);
+  readonly agendadas = computed(() => intervalosAgendados(this.periodos()));
+  readonly recomendacaoDoPeriodo = computed(() => this.recomendacoes().find((r) => r.periodoInicio === this.periodoDatas()) ?? null);
+  readonly locais = signal<FeriadoLocal[]>([]);
+  readonly erroLocal = signal<string | null>(null);
+  readonly ocupadoLocal = signal(false);
+  private anosDeFeriados = new Set<number>();
+  /** Enquanto a pessoa não escolhe o período das datas, a tela pula o que não tem data (o vencido) para o primeiro que tem. */
+  private periodoDasDatasEscolhido = false;
+  private pedidoDatas = 0;
+
   /** Tirar tudo × vender 1/3, pelo direito do período escolhido (revisão do #701: não mais 30 × 10 fixos). */
   opcoes(): ReturnType<typeof opcoesDaVenda> {
     return opcoesDaVenda(this.periodos().find((p) => p.inicio === this.periodoInicio)?.diasDireito ?? 30);
@@ -194,11 +246,127 @@ export class TrabalhoFeriasComponent implements OnInit {
       this.periodoInicio = p.inicio;
       this.inicio ??= primeiroDiaPossivel(p) > hoje() ? primeiroDiaPossivel(p) : null;
     }
+    this.ajustarDatas(lista);
+  }
+
+  /** O período e o tamanho das melhores datas valem enquanto houver saldo; senão, voltam ao padrão (o período de agendar e o saldo inteiro). */
+  private ajustarDatas(lista: PeriodoFerias[]): void {
+    const atual = lista.find((x) => x.inicio === this.periodoDatas() && x.saldo > 0);
+    const p = atual ?? periodoParaAgendar(lista);
+    this.periodoDatas.set(p?.inicio ?? null);
+    if (!p) { this.recomendacoes.set([]); this.janelaEscolhida.set(null); return; }
+    if (!atual || this.tamanhoDatas() > p.saldo) this.tamanhoDatas.set(tamanhoPadrao(p.saldo));
+    this.carregarDatas();
+  }
+
+  carregarDatas(): void {
+    const e = this.emprego();
+    if (!e) return;
+    const pedido = ++this.pedidoDatas;
+    this.carregandoDatas.set(true);
+    this.api.recomendacoesFerias(e.id, this.tamanhoDatas()).subscribe({
+      next: (r) => {
+        if (pedido !== this.pedidoDatas) return; // uma escolha mais nova já saiu
+        const dias = this.tamanhoDatas();
+        const temData = (x?: RecomendacaoFerias) => !!x?.tamanhos.find((t) => t.dias === dias)?.janelas.length;
+        if (!this.periodoDasDatasEscolhido && !temData(r.find((x) => x.periodoInicio === this.periodoDatas()))) {
+          const outro = r.find(temData);
+          if (outro) this.periodoDatas.set(outro.periodoInicio);
+        }
+        this.recomendacoes.set(r);
+        this.carregandoDatas.set(false);
+        const primeira = this.recomendacaoDoPeriodo()?.tamanhos.find((t) => t.dias === this.tamanhoDatas())?.janelas[0] ?? null;
+        if (primeira) this.escolherJanela(primeira); else this.janelaEscolhida.set(null);
+        this.carregarFeriados(this.mesCalendario().ano);
+      },
+      error: (err) => { if (pedido === this.pedidoDatas) { this.carregandoDatas.set(false); this.avisos.erro(mensagemDeErro(err)); } }
+    });
+  }
+
+  mudarTamanho(dias: number): void {
+    this.tamanhoDatas.set(dias);
+    this.carregarDatas();
+  }
+
+  mudarPeriodoDatas(inicio: string): void {
+    this.periodoDasDatasEscolhido = true;
+    this.periodoDatas.set(inicio);
+    this.tamanhoDatas.set(tamanhoPadrao(this.periodos().find((p) => p.inicio === inicio)?.saldo ?? 30));
+    this.carregarDatas();
+  }
+
+  /** Escolher na lista mostra a opção no calendário: leva o mês dela e busca os feriados dos anos que ela toca. */
+  escolherJanela(j: JanelaFerias): void {
+    this.janelaEscolhida.set(j);
+    this.mesCalendario.set(mesDe(j.inicio));
+    for (const iso of [j.folgaInicio, j.inicio, j.folgaFim]) this.carregarFeriados(mesDe(iso).ano);
+  }
+
+  mudarMes(m: MesAno): void {
+    this.mesCalendario.set(m);
+    this.carregarFeriados(m.ano);
+  }
+
+  /** Cada ano de feriados é buscado uma vez (a mudança de um feriado local zera isso). */
+  private carregarFeriados(ano: number): void {
+    if (this.anosDeFeriados.has(ano)) return;
+    this.anosDeFeriados.add(ano);
+    this.api.feriados(ano).subscribe({
+      next: (lista) => this.feriadosCarregados.update((atual) => [...atual.filter((f) => !f.data.startsWith(`${ano}-`)), ...lista]),
+      error: (err) => { this.anosDeFeriados.delete(ano); this.avisos.erro(mensagemDeErro(err)); }
+    });
+  }
+
+  /** "Agendar" da lista: preenche o formulário e leva a pessoa até ele, sem gravar (Nielsen 3 e 5). */
+  agendarJanela(j: JanelaFerias): void {
+    this.periodoInicio = this.periodoDatas();
+    this.inicio = j.inicio;
+    this.dias = j.dias;
+    this.vendidos = 0;
+    this.limparSimulacao();
+    this.avisos.info(`Formulário preenchido: ${j.dias} dias a partir de ${j.inicio.split('-').reverse().join('/')}. Confira e clique em Agendar.`);
+    this.tituloAgendar()?.nativeElement.focus();
+  }
+
+  private carregarLocais(): void {
+    this.api.feriadosLocais().subscribe({ next: (l) => this.locais.set(l), error: (err) => this.avisos.erro(mensagemDeErro(err)) });
+  }
+
+  /** Um feriado local novo, mudado ou apagado muda os feriados do calendário e as melhores datas: tudo é buscado de novo. */
+  private aposMudarLocais(): void {
+    this.erroLocal.set(null);
+    this.ocupadoLocal.set(false);
+    this.carregarLocais();
+    this.anosDeFeriados.clear();
+    this.feriadosCarregados.set([]);
+    this.carregarFeriados(this.mesCalendario().ano);
+    this.carregarDatas();
+  }
+
+  salvarLocal(r: RascunhoFeriadoLocal): void {
+    this.ocupadoLocal.set(true);
+    this.erroLocal.set(null);
+    const corpo = corpoDoFeriado(r);
+    (r.id ? this.api.atualizarFeriadoLocal(r.id, corpo) : this.api.criarFeriadoLocal(corpo)).subscribe({
+      next: () => { this.avisos.sucesso(r.id ? 'Feriado atualizado.' : 'Feriado cadastrado.'); this.aposMudarLocais(); },
+      error: (err) => { this.ocupadoLocal.set(false); this.erroLocal.set(mensagemDeErro(err)); }
+    });
+  }
+
+  async apagarLocal(l: FeriadoLocal): Promise<void> {
+    const ok = await this.confirmacao.confirmar({ titulo: 'Apagar feriado',
+      mensagem: `Apagar o feriado “${l.nome}” de ${l.data.split('-').reverse().join('/')}?`, confirmar: 'Apagar', perigo: true });
+    if (!ok) return;
+    this.api.excluirFeriadoLocal(l.id).subscribe({
+      next: () => { this.avisos.sucesso('Feriado apagado.'); this.aposMudarLocais(); },
+      error: (err) => this.avisos.erro(mensagemDeErro(err))
+    });
   }
 
   private carregar(): void {
     const e = this.emprego();
     if (!e) return;
+    this.carregarLocais();
     this.api.ferias(e.id).subscribe({ next: (l) => this.mostrar(l), error: (err) => this.erro.set(mensagemDeErro(err)) });
   }
 

@@ -372,6 +372,7 @@ func TestPDFRecusado(t *testing.T) {
 		{"grande", append([]byte("%PDF-1.4\n"), make([]byte, 700<<10)...), "", MensagemGrande, ""},
 		{"corrompido", []byte("%PDF-1.4\nquebrado"), "", MensagemIlegivel, ""},
 		{"bomba de descompressão", bomba(), "", MensagemPesado, ""},
+		{"criptografia de 256 bits", aes256(), "", MensagemCriptografia, ""},
 	}
 	for _, c := range casos {
 		r := a.ler(id, c.pdf, c.senha)
@@ -392,6 +393,13 @@ func TestPDFRecusado(t *testing.T) {
 	a.chamar("POST", "/api/trabalho/empregos/x/holerites/pdf", "{}").ConferirStatus(t, http.StatusNotFound)
 	a.chamar("POST", fmt.Sprintf("/api/trabalho/empregos/%d/holerites/pdf", id), `{"arquivo":1}`).ConferirStatus(t, http.StatusBadRequest)
 	a.chamar("POST", fmt.Sprintf("/api/trabalho/empregos/%d/holerites/pdf", id), `nada`).ConferirStatus(t, http.StatusBadRequest)
+}
+
+// aes256 é um PDF só com o dicionário de criptografia do Acrobat (V5, R6, 256 bits), que a biblioteca não abre.
+func aes256() []byte {
+	pdf := ficticios.Montar([]string{"<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [] /Count 0 >>",
+		"<< /Filter /Standard /V 5 /R 6 /Length 256 /P -1 /O <00> /U <00> >>"})
+	return bytes.Replace(pdf, []byte("/Root 1 0 R"), []byte("/Root 1 0 R /Encrypt 3 0 R /ID [<0123> <0123>]"), 1)
 }
 
 func TestConfirmarRecusa(t *testing.T) {
@@ -514,4 +522,26 @@ func bomba() []byte {
 	return ficticios.Montar([]string{"<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R >>",
 		fmt.Sprintf("<< /Length %d /Filter /FlateDecode >>\nstream\n%s\nendstream", b.Len(), b.String())})
+}
+
+// O adiantamento descontado no holerite já caiu na conta perto do dia 15: não é desconto do mês. O líquido do mês é o
+// adiantamento mais o saldo, que é o que a conferência dos créditos espera; o adiantamento fica à parte.
+func TestAdiantamentoNaoEDescontoDoMes(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	id := a.emprego("8000", `,"adiantamentoQuinzenal":true`)
+	p := a.previa(id, ficticios.EventosEReais())
+	if len(p.Comparacoes) != 3 || fixo(p.Comparacoes[2].Lido) != "6923.75" {
+		t.Errorf("líquido lido sem o adiantamento: %+v", p.Comparacoes)
+	}
+	r := a.confirmar(id, confirmacao(p, "2026-10-01", nil))
+	r.ConferirStatus(t, http.StatusCreated)
+	c := decodificar[Gravado](t, r).Holerite.Calculo
+	if c == nil || c.Adiantamento == nil {
+		t.Fatalf("gravado sem o adiantamento: %+v", c)
+	}
+	if got := fmt.Sprintln(fixo(c.TotalProventos), fixo(c.TotalDescontos), fixo(c.Liquido), fixo(*c.Adiantamento), len(c.Descontos)); got !=
+		"10300.00 3376.25 6923.75 3200.00 5\n" {
+		t.Errorf("cálculo: %s", got)
+	}
 }

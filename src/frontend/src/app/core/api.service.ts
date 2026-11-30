@@ -12,7 +12,7 @@ import {
   PainelAnual, Projecao, ResultadoAplicacao, ResultadoSincronizacao, SalvarCategoria, SalvarConfiguracaoPluggy, SalvarConta,
   SaidaReserva, SalvarContaAgendada, SalvarMeta, SugestaoContaAgendada, SugestaoOrcamento, SalvarRegra, SalvarTransacao, SincronizacaoLog, Transacao, Transferencia,
   TipoTransacao, ValorCategoria, PainelEmprestimos, Parametro, InfoSistema, StatusSincronizacao, Reserva, PlanoMetas,
-  ErroFrontEnd, ErroSistemaDetalhe, Modulo, ListaNoticias, Emprego, SalvarEmprego, EstimativaSalario, TabelasTrabalho, Holerite, ResumoHolerite, LancamentoHolerite, PreviaHoleritePdf, ConfirmarHoleritePdf, HoleritePdfGravado, DecimoTerceiro, PeriodoFerias, AgendarFerias, CalculoFerias, Fgts, TipoLancamentoFgts, MotivoSaqueFgts, RecebimentosHolerite, CalculoRescisao, ComparacaoRescisao, TipoRescisao, AvisoRescisao, FiltroErros, PaginaErros, AlterarCategoriasEmLote, ResultadoCategoriasEmLote, Banco, HistoricoInvestimentos } from './modelos';
+  ErroFrontEnd, ErroSistemaDetalhe, Modulo, ListaNoticias, Emprego, SalvarEmprego, EstimativaSalario, TabelasTrabalho, Holerite, ResumoHolerite, LancamentoHolerite, PreviaHoleritePdf, ConfirmarHoleritePdf, HoleritePdfGravado, DecimoTerceiro, PeriodoFerias, AgendarFerias, FeriadoDoAno, FeriadoLocal, SalvarFeriadoLocal, RecomendacaoFerias, CalculoFerias, Fgts, TipoLancamentoFgts, MotivoSaqueFgts, RecebimentosHolerite, CalculoRescisao, ComparacaoRescisao, TipoRescisao, AvisoRescisao, FiltroErros, PaginaErros, AlterarCategoriasEmLote, ResultadoCategoriasEmLote, Banco, HistoricoInvestimentos } from './modelos';
 
 /** Todas as chamadas usam URLs relativas: mesma origem do IIS (sem CORS) e o Angular anexa o token CSRF. */
 @Injectable({ providedIn: 'root' })
@@ -418,6 +418,21 @@ export class ApiService {
   definirFaltas(empregoId: number, periodoInicio: string, faltas: number): Observable<PeriodoFerias[]> {
     return this.http.put<PeriodoFerias[]>(`${this.base}/trabalho/empregos/${empregoId}/ferias/faltas`, { periodoInicio, faltas });
   }
+  /** As melhores datas, por período com saldo; `dias` (5 a 30) pede só um tamanho: sem ele a resposta é grande (#851). */
+  recomendacoesFerias(empregoId: number, dias: number): Observable<RecomendacaoFerias[]> {
+    return this.http.get<RecomendacaoFerias[]>(`${this.base}/trabalho/empregos/${empregoId}/ferias/recomendacoes`, { params: { dias } });
+  }
+  feriados(ano: number): Observable<FeriadoDoAno[]> {
+    return this.http.get<FeriadoDoAno[]>(`${this.base}/trabalho/feriados`, { params: { ano } });
+  }
+  feriadosLocais(): Observable<FeriadoLocal[]> { return this.http.get<FeriadoLocal[]>(`${this.base}/trabalho/feriados/locais`); }
+  criarFeriadoLocal(f: SalvarFeriadoLocal): Observable<FeriadoLocal> {
+    return this.http.post<FeriadoLocal>(`${this.base}/trabalho/feriados/locais`, f);
+  }
+  atualizarFeriadoLocal(id: number, f: SalvarFeriadoLocal): Observable<FeriadoLocal> {
+    return this.http.put<FeriadoLocal>(`${this.base}/trabalho/feriados/locais/${id}`, f);
+  }
+  excluirFeriadoLocal(id: number): Observable<void> { return this.http.delete<void>(`${this.base}/trabalho/feriados/locais/${id}`); }
   /** Com o período, os dias depois do concessivo dele saem em dobro, como no agendado. */
   simularFerias(empregoId: number, periodo: string | null, inicio: string, dias: number, vendidos: number, adiantar: boolean): Observable<CalculoFerias> {
     return this.http.get<CalculoFerias>(`${this.base}/trabalho/empregos/${empregoId}/ferias/simular`,

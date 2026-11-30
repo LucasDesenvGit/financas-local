@@ -11,7 +11,7 @@ import { expect, test } from './base';
 const trabalho = { id: 'trabalho', nome: 'Trabalho', descricao: 'O salário pelo bruto, com o INSS e o IRRF estimados.',
   acessaInternet: false, destinos: [], ligado: false };
 const emprego = { id: 1, empregador: 'Empresa Fictícia Ltda', cnpj: '12345678000190', admissao: '2024-03-11', saida: null,
-  regime: 1, jornadaMensalHoras: 220, dependentes: 0, contaId: null, contaNome: null,
+  regime: 1, jornadaMensalHoras: 220, dependentes: 0, contaId: null, contaNome: null, adiantamentoQuinzenal: false, semanaDeTrabalho: 5,
   salarios: [{ id: 2, inicio: '2026-06-01', salarioBruto: 6000 }, { id: 1, inicio: '2024-03-01', salarioBruto: 5000 }] };
 const estimativa = { mes: '2026-11-01', salarioBruto: 6000, vigenciaDe: '2026-06-01', semEncargos: false, liquido: 4973.39,
   inss: { base: 6000, valor: 641.51, noTeto: false, fonte: 'Portaria Interministerial MPS/MF nº 13, de 09/01/2026', parcelas: [
@@ -98,7 +98,7 @@ test('Trabalho › Salário: o mês, como calculei e o aumento', async ({ page }
   expect(pedidos).toEqual([`POST /api/trabalho/empregos/1/salarios {"inicio":"${inicio}","salarioBruto":6500}`]);
 });
 
-test('Trabalho › Salário: marcar que o salário vem em duas vezes', async ({ page }) => {
+test('Trabalho › Salário: marcar que o salário vem em duas vezes e a semana de segunda a sábado', async ({ page }) => {
   await json(page, '**/api/modulos', [{ ...trabalho, ligado: true }]);
   // A lista devolve o que foi gravado: a tela recarrega depois de salvar.
   let atual = { ...emprego, adiantamentoQuinzenal: false };
@@ -109,18 +109,22 @@ test('Trabalho › Salário: marcar que o salário vem em duas vezes', async ({ 
   await page.route('**/api/trabalho/empregos/1', (rota) => {
     const corpo = rota.request().postData() ?? '';
     pedidos.push(`${rota.request().method()} ${new URL(rota.request().url()).pathname} ${corpo}`);
-    atual = { ...atual, adiantamentoQuinzenal: JSON.parse(corpo).adiantamentoQuinzenal };
+    atual = { ...atual, adiantamentoQuinzenal: JSON.parse(corpo).adiantamentoQuinzenal, semanaDeTrabalho: JSON.parse(corpo).semanaDeTrabalho };
     return rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(atual) });
   });
 
   await page.goto('/trabalho/salario');
   const dados = page.locator('.dados-emprego');
   await expect(dados).toContainText('Uma vez no mês');
+  await expect(dados).toContainText('Segunda a sexta');
   await page.getByRole('button', { name: 'Editar emprego' }).click();
   const caixa = page.getByRole('checkbox', { name: /Recebo em duas vezes/ });
   await expect(caixa).not.toBeChecked();
   await expect(caixa).toHaveAccessibleDescription(/O holerite do mês continua um só/);
   await caixa.check();
+  const semana = page.getByLabel('Semana de trabalho');
+  await expect(semana).toHaveAccessibleDescription(/o sábado como folga/);
+  await semana.selectOption({ label: 'Segunda a sábado' });
   const pasta = process.env['FOTOS_PASTA'];
   const foto = async (nome: string) => {
     if (!pasta) return;
@@ -130,7 +134,8 @@ test('Trabalho › Salário: marcar que o salário vem em duas vezes', async ({ 
   await foto('emprego-form');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(dados).toContainText('Em duas vezes (adiantamento no dia 15)');
+  await expect(dados).toContainText('Segunda a sábado');
   await foto('emprego-dados');
   expect(pedidos).toHaveLength(1);
-  expect(pedidos[0]).toMatch(/^PUT \/api\/trabalho\/empregos\/1 .*"adiantamentoQuinzenal":true/);
+  expect(pedidos[0]).toMatch(/^PUT \/api\/trabalho\/empregos\/1 .*"adiantamentoQuinzenal":true.*"semanaDeTrabalho":6/);
 });

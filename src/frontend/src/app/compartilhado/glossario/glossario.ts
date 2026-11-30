@@ -150,6 +150,11 @@ export const GLOSSARIO = {
     termo: 'Troco da compra',
     definicao: 'Na compra de ações e FIIs, a corretora pode debitar um pouco a mais e devolver a sobra no mesmo dia ou nos seguintes. Esse crédito não é rendimento: é parte do dinheiro da compra que voltou.',
     exemplo: 'Débito de R$ 592,75 e crédito de R$ 3,60 no mesmo dia: a compra custou R$ 589,15.'
+  },
+  folgaEmendada: {
+    termo: 'Folga emendada',
+    definicao: 'Os dias de fim de semana e de feriado colados nas suas férias, antes ou depois. Eles não saem do saldo de férias: é folga seguida a mais, de graça.',
+    exemplo: 'Férias de segunda 23/11 a quarta 02/12, com o feriado de sexta 20/11 e o fim de semana antes: 10 dias de férias, 13 de folga seguida, 3 de folga emendada.'
   }
 } satisfies Record<string, DefinicaoTermo>;
 

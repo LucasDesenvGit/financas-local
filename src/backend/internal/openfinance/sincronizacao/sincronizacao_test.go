@@ -72,7 +72,7 @@ func novoCenario(t *testing.T) cenario {
 		t.Fatal(err)
 	}
 	trocos := &trocosFalsos{}
-	s := NovoServico(db, cofreFalso{}, cliente, trocos, r, slog.New(slog.DiscardHandler))
+	s := NovoServico(t.Context(), db, cofreFalso{}, cliente, trocos, r, slog.New(slog.DiscardHandler))
 	c := cenario{s, db, testeapoio.NovaFabrica(t, db, r), falsa, trocos}
 	c.falsa.Em("POST", "/auth", arquivo(t, "auth"))
 	return c
