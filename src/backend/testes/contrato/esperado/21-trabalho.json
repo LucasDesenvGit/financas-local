@@ -55,7 +55,7 @@
           {
             "DataHora": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
             "Evento": "ModuloLigado (trabalho)",
-            "Id": 48,
+            "Id": 22001,
             "Ip": "127.0.0.1",
             "Login": "ana.teste",
             "UserAgent": "contrato-financas-local"
@@ -97,7 +97,8 @@
           "inicio": "2024-03-01",
           "salarioBruto": 5000.00
         }
-      ]
+      ],
+      "semanaDeTrabalho": 5
     },
     "banco": {
       "Emprego": {
@@ -113,7 +114,8 @@
             "Id": 1,
             "JornadaMensalHoras": 220,
             "Regime": 1,
-            "Saida": null
+            "Saida": null,
+            "SemanaDeTrabalho": 5
           }
         ]
       },
@@ -167,7 +169,8 @@
           "inicio": "2024-03-01",
           "salarioBruto": 5000.00
         }
-      ]
+      ],
+      "semanaDeTrabalho": 5
     },
     "banco": {
       "SalarioVigencia": {
@@ -458,7 +461,8 @@
             "inicio": "2024-03-01",
             "salarioBruto": 5000.00
           }
-        ]
+        ],
+        "semanaDeTrabalho": 5
       }
     ]
   },
@@ -481,7 +485,7 @@
           {
             "DataHora": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
             "Evento": "ModuloDesligado (trabalho)",
-            "Id": 49,
+            "Id": 22002,
             "Ip": "127.0.0.1",
             "Login": "ana.teste",
             "UserAgent": "contrato-financas-local"

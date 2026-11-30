@@ -48,6 +48,7 @@ scripts/linux/instalar-gerenciador.sh
 - **Iniciar com o sistema:** deixa o ícone na bandeja e avisa se o site cair. No GNOME, a bandeja precisa da extensão AppIndicator; sem ela, a janela abre minimizada.
 - **No terminal:** `publicado/gerenciador-go/financas-gerenciador --situacao` mostra a situação sem abrir a janela.
 - **Sem login:** a instalação também avisa, no fim, quando o *linger* está desligado.
+- **O serviço não sobe com `226/NAMESPACE`** (no `journalctl --user -u financaslocal.service`): a distribuição restringe os namespaces sem privilégio que o isolamento da unidade usa (#68; o Ubuntu 24.04 pode vir assim). Apague as linhas depois de `Environment=` em `~/.config/systemd/user/financaslocal.service` e rode `systemctl --user daemon-reload && systemctl --user restart financaslocal`; a próxima atualização as escreve de novo.
 - **Terminal de um app em Flatpak** (ex.: o VS Code no Bazzite): os scripts chamam o `systemctl` do host pelo `flatpak-spawn --host` (#789); o registro do serviço sai com `flatpak-spawn --host journalctl --user -u financaslocal.service`. O gerenciador não compila dentro do Flatpak: instale-o num terminal do host ou numa toolbox.
 
 ### De onde vem cada coisa
@@ -97,7 +98,7 @@ Os dois param o serviço, o site rodando fora dele (`financas-go`) e o front de 
   go run ./cmd/financas -endereco localhost:7443 -certificado-temporario \
     -wwwroot internal/plataforma/servidor/testdata/wwwroot -banco <cópia>/FinancasLocal.db -aplicar-esquema
   ```
-  São as mesmas opções que o contrato usa (`testes/contrato/rodar.sh`). As chaves ficam em `chaves`, ao lado da pasta `sql` da cópia; um segredo gravado com outra chave precisa ser informado de novo. O resto (testes, contrato, rodar como serviço) está no [README do Go](../src/backend/README.md).
+  São as mesmas opções que o contrato usa (`testes/contrato/rodar.sh`). As chaves ficam em `chaves`, ao lado da pasta `sql` da cópia; um segredo gravado com outra chave precisa ser informado de novo. Os testes e o contrato estão no [README do Go](../src/backend/README.md); o serviço, em [OPERACAO.md](OPERACAO.md).
 - No front-end, rode `npm start` em `src\frontend`. O Angular abre em `http://localhost:4200` e redireciona `/api` para o back-end.
 - Sem o Go e o Node instalados, use as ferramentas portáteis do `1-preparar-ambiente.sh`, pondo-as na frente do PATH (troque o caminho pelo da sua pasta do projeto):
   `$env:PATH = "C:\caminho\financas-local\ferramentas\go\bin;C:\caminho\financas-local\ferramentas\node;$env:PATH"`

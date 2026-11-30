@@ -84,7 +84,7 @@ flowchart TB
 
 ### 2. API ↔ Go (saiu na #86)
 
-Até a #86, a API em .NET ficava na frente e repassava ao Go, num processo filho, as rotas já migradas, em HTTP local, com um segredo interno novo a cada partida e o usuário num cabeçalho. Com o .NET fora, o site é um processo só: não há porta interna, segredo interno nem repasse, e as ameaças desta fronteira deixaram de existir. O número fica, para as setas do diagrama não mudarem de nome.
+Com o .NET fora, o site é um processo só, sem porta interna. O número fica para as outras fronteiras não mudarem de nome.
 
 ### 3. Site ↔ serviços de fora
 
@@ -94,7 +94,7 @@ Até a #86, a API em .NET ficava na frente e repassava ao Go, num processo filho
 | **Adulteração** | Resposta alterada no caminho | HTTPS. A resposta é lida em tipos, com validação | — |
 | **Repúdio** | Não saber o que foi trazido | `SincronizacaoLog` | — |
 | **Vazamento** | O destino fica sabendo mais do que deve | Só o mínimo, por HTTPS ([tabela](SEGURANCA.md#o-que-sai-para-a-internet)). O Client Secret só vai para a Pluggy. As fontes de notícias recebem só o pedido do feed, e só com o módulo ligado (desligado por padrão, ADR 0067) | Os códigos dos ativos, com as datas, mostram a carteira ao Yahoo (#68, complemento) |
-| **Negação de serviço** | Um serviço de fora trava, cai ou passa a recusar o pedido | Tempo limite em cada cliente, e a falha de cotação não para o resto. A fonte que recusa (o bloqueio do Mercado Bitcoin em 11/2026, que levou à troca pela Binance, ADR 0073) é registrada como erro, uma vez, e a tela marca a cotação como desatualizada. As notícias: 15 s e 2 MB por fonte, e uma fonte que falha não derruba as outras | — |
+| **Negação de serviço** | Um serviço de fora trava, cai ou passa a recusar o pedido | Tempo limite em cada cliente, e a falha de cotação não para o resto. A fonte que recusa é registrada como erro, uma vez, e a tela marca a cotação como desatualizada. As notícias: 15 s e 2 MB por fonte, e uma fonte que falha não derruba as outras | — |
 | **Aumento de privilégio** | Texto de fora vira código | O Angular escapa o texto, não há `innerHTML`, e as consultas são parametrizadas. O link de uma notícia só é guardado se for `https://` no domínio da fonte (barra `javascript:`), e abre fora do site com `noopener noreferrer` (#10) | — |
 
 ### 4. Gerenciador ↔ GitHub
@@ -106,11 +106,11 @@ Até a #86, a API em .NET ficava na frente e repassava ao Go, num processo filho
 | **Repúdio** | Não saber o que foi instalado | O log do instalador ([OPERACAO.md](OPERACAO.md#atualização-que-falhou)) | — |
 | **Vazamento** | O gerenciador envia dados seus | Só lê o release público, sem enviar nada seu | — |
 | **Negação de serviço** | O download falha | Nada é instalado, e a versão atual continua | — |
-| **Aumento de privilégio** | Um release comprometido roda como administrador | O `.msi` pede o UAC, e a CI gera o pacote | Actions sem pin e a cadeia de dependências (#68, item 7) |
+| **Aumento de privilégio** | Um release comprometido roda como administrador | O `.msi` pede o UAC, e a CI gera o pacote com as actions fixadas por SHA no `versao.yml` | Actions sem pin nos outros workflows e a cadeia de dependências (#68, item 7) |
 
 ### 5. A pasta `dados`, no disco
 
-Fica em `C:\ProgramData\FinancasLocal\dados` na instalação pelo `.msi`, e na pasta `dados` do projeto na instalação pelos scripts (Windows ou Linux). A proteção muda com o jeito de instalar, como a tabela diz.
+Onde fica: [SEGURANCA.md](SEGURANCA.md). A proteção muda com o jeito de instalar, como a tabela diz.
 
 | | Ameaça | Proteção que existe | O que falta |
 |---|---|---|---|
@@ -119,7 +119,7 @@ Fica em `C:\ProgramData\FinancasLocal\dados` na instalação pelo `.msi`, e na p
 | **Repúdio** | Apagar o rastro no banco | — | A auditoria não tem cópia fora do banco |
 | **Vazamento** | Alguém copia o banco ou uma cópia | Segredos cifrados com AES-256-GCM (`internal/plataforma/segredos`), com a chave em `dados/chaves/segredos.chave`, protegida pelo DPAPI no Windows e pela permissão do arquivo no Linux. As cópias automáticas (as 5 mais recentes, antes de mudar o esquema, `AplicarEsquema`) ficam em `dados/backups`, com a permissão da pasta; as outras, só onde você escolhe | Banco e cópias sem criptografia (#68, item 2): a decisão é a criptografia do disco, e o gerenciador avisa quando ela falta ou quando a pasta está numa pasta da nuvem (item 14). Só avisa com certeza: disco que o sistema não diz (pasta de rede, FUSE, ZFS, Windows sem a informação do BitLocker) fica sem aviso |
 | **Negação de serviço** | O banco corrompe ou some | Cópia antes de mudar a estrutura, e o [guia de restaurar](OPERACAO.md#restaurar-uma-cópia) | — |
-| **Aumento de privilégio** | O serviço é usado para rodar outra coisa | No Linux, roda na conta do usuário | O serviço do Linux sem isolamento (#68, item 6) |
+| **Aumento de privilégio** | O serviço é usado para rodar outra coisa | No Linux, roda na conta do usuário, com o isolamento do systemd (`NoNewPrivileges`, `ProtectSystem=strict` e gravação só em `dados/`, #68) | Um furo no site ainda lê o que a conta do usuário lê (a `ProtectHome` é só de leitura) |
 
 ### 6. Gerenciador ↔ API e banco
 
@@ -137,7 +137,7 @@ O gerenciador roda na sua conta, fora da API. Ele pergunta à API se o site resp
 
 ### 7. Celular ↔ site, pela rede de casa (#328)
 
-Só existe com o acesso pelo celular ligado (Configurações › Segurança, [ADR 0061](adr/0061-acesso-pelo-celular-na-rede-local.md)). O site abre um segundo servidor no IP escolhido (um IPv4 privado deste computador), com o mesmo login, CSRF e cabeçalhos do servidor de `127.0.0.1`.
+Só existe com o acesso pelo celular ligado ([ADR 0061](adr/0061-acesso-pelo-celular-na-rede-local.md)): um segundo servidor no IP escolhido, com o mesmo login, CSRF e cabeçalhos; o detalhe está em [SEGURANCA.md](SEGURANCA.md#detalhes-técnicos).
 
 | | Ameaça | Proteção que existe | O que falta |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Só existe com o acesso pelo celular ligado (Configurações › Segurança, [AD
 | 3. Sair não invalida a sessão e a sessão sem teto (resolvido) | Fronteira 1, falsificação |
 | 4. Configuração inicial aberta | Fronteira 1, aumento de privilégio |
 | 5. Certificado confiável para a máquina inteira | Fronteira 1, vazamento |
-| 6. Serviço do Linux sem isolamento | Fronteira 5, aumento de privilégio |
+| 6. Serviço do Linux sem isolamento (resolvido) | Fronteira 5, aumento de privilégio |
 | 7. CI e cadeia de dependências | Fronteira 4, aumento de privilégio |
 | 8. Política de senha e bloqueio | Fronteira 1, falsificação. Resolvido: mudar o bloqueio pede a senha atual; o mínimo de 8 caracteres ficou por decisão |
 | 9. Sobras da instalação antiga com IIS | Fora daqui: não muda uma fronteira |

@@ -1,13 +1,50 @@
 [
   {
     "nome": "o recebimento de outubro",
-    "requisicao": "GET /api/trabalho/holerites/1/recebimentos",
+    "requisicao": "GET /api/trabalho/holerites/{{idHoleriteOutubro}}/recebimentos",
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
       "diferenca": -5292.62,
       "liquido": 5292.62,
-      "outros": [],
+      "outros": [
+        {
+          "conta": "Poupança",
+          "contaId": 3,
+          "data": "2026-10-12",
+          "descricao": "Venda de pão",
+          "id": 168,
+          "livre": 12.75,
+          "valor": 12.75
+        },
+        {
+          "conta": "Conta Corrente Fictícia",
+          "contaId": 1,
+          "data": "2026-10-13",
+          "descricao": "PIX RECEBIDO JOAO FICTICIO",
+          "id": 169,
+          "livre": 120.35,
+          "valor": 120.35
+        },
+        {
+          "conta": "Poupança",
+          "contaId": 3,
+          "data": "2026-10-13",
+          "descricao": "Transferência de Carteira (dinheiro)",
+          "id": 8004,
+          "livre": 10.00,
+          "valor": 10.00
+        },
+        {
+          "conta": "Carteira (dinheiro)",
+          "contaId": 4,
+          "data": "2026-10-13",
+          "descricao": "Saque de Conta Corrente Fictícia",
+          "id": 8005,
+          "livre": 50.00,
+          "valor": 50.00
+        }
+      ],
       "recebido": 0.00,
       "recebimentos": [],
       "sugestoes": []
@@ -15,7 +52,7 @@
   },
   {
     "nome": "ligar uma transação que não existe",
-    "requisicao": "POST /api/trabalho/holerites/1/recebimentos",
+    "requisicao": "POST /api/trabalho/holerites/{{idHoleriteOutubro}}/recebimentos",
     "status": 400,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
@@ -117,7 +154,7 @@
       "diasUteis": 26,
       "empregoId": 1,
       "fechadoEm": null,
-      "id": 3,
+      "id": 27001,
       "lancamentos": [],
       "mes": "2026-01-01",
       "origem": 1,
@@ -133,7 +170,7 @@
             "DiasUteis": 26,
             "EmpregoId": 1,
             "FechadoEm": null,
-            "Id": 3,
+            "Id": 27001,
             "Mes": "2026-01-01",
             "Origem": 1,
             "Situacao": 1
@@ -240,7 +277,7 @@
           {
             "ContaId": 1,
             "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
-            "HoleriteId": 3,
+            "HoleriteId": 27001,
             "Id": 1,
             "TransacaoData": "2026-02-05",
             "TransacaoDescricao": "SALARIO EMPRESA FICTICIA LTDA",
@@ -331,7 +368,7 @@
           {
             "ContaId": 1,
             "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
-            "HoleriteId": 3,
+            "HoleriteId": 27001,
             "Id": 1,
             "TransacaoData": "2026-02-05",
             "TransacaoDescricao": "SALARIO EMPRESA FICTICIA LTDA",
@@ -357,7 +394,7 @@
             "DiasUteis": 26,
             "EmpregoId": 1,
             "FechadoEm": null,
-            "Id": 3,
+            "Id": 27001,
             "Mes": "2026-01-01",
             "Origem": 1,
             "Situacao": 1

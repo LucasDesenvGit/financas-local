@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -90,7 +91,7 @@ func TestContrato(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ex := &execucao{segredo: segredo, partida: instanteInicio, comecou: time.Now(), alvo: enderecoAlvo, raizes: raizes, n: n, db: db, sessoes: map[string]*Sessao{}, variaveis: map[string]string{}}
+	ex := &execucao{caminhoBanco: caminhoBanco, segredo: segredo, partida: instanteInicio, comecou: time.Now(), alvo: enderecoAlvo, raizes: raizes, n: n, db: db, sessoes: map[string]*Sessao{}, variaveis: map[string]string{}}
 	escolhidos := map[string]bool{}
 	for _, nome := range strings.Split(*somente, ",") {
 		if nome = strings.TrimSpace(nome); nome != "" {
@@ -107,19 +108,23 @@ func TestContrato(t *testing.T) {
 }
 
 type execucao struct {
-	segredo   string    // o do gerenciador, na pasta das chaves (para o token do configurar)
-	partida   time.Time // o instante do relógio do servidor quando o contrato começou
-	comecou   time.Time // o relógio do computador, no mesmo instante
-	alvo      *url.URL
-	raizes    *x509.CertPool
-	n         Normalizador
-	db        *sql.DB
-	sessoes   map[string]*Sessao
-	variaveis map[string]string
+	caminhoBanco string
+	segredo      string    // o do gerenciador, na pasta das chaves (para o token do configurar)
+	partida      time.Time // o instante do relógio do servidor quando o contrato começou
+	comecou      time.Time // o relógio do computador, no mesmo instante
+	alvo         *url.URL
+	raizes       *x509.CertPool
+	n            Normalizador
+	db           *sql.DB
+	sessoes      map[string]*Sessao
+	variaveis    map[string]string
 }
 
 func (ex *execucao) rodarArquivo(t *testing.T, nome string, arquivo ArquivoCasos) {
 	caminhoEsperado := filepath.Join("esperado", nome+".json")
+	if err := ex.reservarIds(t, nome); err != nil {
+		t.Fatal(err)
+	}
 	esperados := map[string]any{}
 	if !*atualizar {
 		dados, err := os.ReadFile(caminhoEsperado)
@@ -186,6 +191,15 @@ func (ex *execucao) rodarArquivo(t *testing.T, nome string, arquivo ArquivoCasos
 		}
 		t.Logf("gravado %s (%d casos)", caminhoEsperado, len(resultados))
 	}
+}
+
+// reservarIds põe os ids novos do arquivo na janela dele (banco.go, janelaDeIds); o número vem do nome (07-...).
+func (ex *execucao) reservarIds(t *testing.T, nome string) error {
+	numero, err := strconv.Atoi(strings.SplitN(nome, "-", 2)[0])
+	if err != nil {
+		return fmt.Errorf("o arquivo %q começa com o número que dá a ordem (NN-assunto): %w", nome, err)
+	}
+	return janelaDeIds(t.Context(), ex.caminhoBanco, numero)
 }
 
 func temCaso(a ArquivoCasos, nome string) bool {
@@ -260,7 +274,7 @@ func (ex *execucao) rodarCaso(ctx context.Context, arquivo ArquivoCasos, caso Ca
 		}
 	}
 
-	antes, err := fotografar(ctx, ex.db)
+	antes, err := fotografar(ctx, ex.db, arquivo.Tabelas)
 	if err != nil {
 		return nil, fmt.Errorf("ler o banco antes: %w", err)
 	}
@@ -272,7 +286,7 @@ func (ex *execucao) rodarCaso(ctx context.Context, arquivo ArquivoCasos, caso Ca
 	if err != nil {
 		return nil, err
 	}
-	depois, err := fotografar(ctx, ex.db)
+	depois, err := fotografar(ctx, ex.db, arquivo.Tabelas)
 	if err != nil {
 		return nil, fmt.Errorf("ler o banco depois: %w", err)
 	}

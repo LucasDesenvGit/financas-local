@@ -62,6 +62,7 @@ export const MANUAL: CapituloManual[] = [
           'Para a internet saem só cotações e taxas; valores e dados pessoais não saem.'
         ],
         abrir: [{ rotulo: 'Abrir o Painel', rota: '/painel' }],
+        termos: ['openFinance'],
         detalhes: [
           'O endereço começa com https://localhost ou https://127.0.0.1. No celular, com o acesso pelo celular ligado, é o IP do computador na rede de casa.',
           'Saem para a internet: pedidos de cotação e de taxas (códigos de ativos e de moedas e datas), a conversa com a Pluggy e, no gerenciador, a procura de versão nova no GitHub.',
@@ -143,7 +144,7 @@ export const MANUAL: CapituloManual[] = [
           'Pix e TED para outra pessoa contam como despesa ou receita.',
           'Pagamento de fatura que veio como boleto ou “outros” sai dos gastos quando o crédito do mesmo valor aparece no cartão.',
           'A compra e a venda de Méli Dólar foram para “Investimentos”.',
-          'O lançamento pendente que o banco efetivou com outro código sai na próxima sincronização.'
+          'O lançamento pendente que o banco efetivou com outro código não conta em dobro: sai (ou nem entra) na sincronização, mesmo que o banco continue mandando a pendente.'
         ]
       },
       {
@@ -163,7 +164,7 @@ export const MANUAL: CapituloManual[] = [
           '“informado pelo banco” → já está certo.',
           '“estimada” ou “para conferir” → clique em “conferir saldo” e digite o valor do app do banco.'
         ],
-        abrir: [{ rotulo: 'Abrir as reservas', rota: '/investimentos', params: { aba: 'reservas' } }],
+        abrir: [{ rotulo: 'Abrir os cofrinhos', rota: '/investimentos', params: { aba: 'reservas' } }],
         termos: ['ptax'],
         detalhes: [
           'A linha “Reservado” com “restante do total do banco” não se confere: ela se ajusta quando você confere as outras.',
@@ -248,8 +249,9 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'O Open Finance só entrega os dados do banco com o seu consentimento. O Meu Pluggy é o caminho.',
         topicos: [
           'Crie a sua conta em meu.pluggy.ai e conecte cada banco.',
-          'O consentimento é dado no aplicativo do banco e vale por até 12 meses.'
+          'Você dá o consentimento no aplicativo do banco, e ele vale por até 12 meses.'
         ],
+        termos: ['openFinance'],
         detalhes: [
           'Use o fluxo oficial do Open Finance para conectar cada banco.',
           'O Meu Pluggy atualiza os dados dos bancos mais ou menos uma vez por dia.'
@@ -269,7 +271,7 @@ export const MANUAL: CapituloManual[] = [
         ],
         abrir: [{ rotulo: 'Abrir Configurações › Open Finance', rota: '/configuracoes' }],
         detalhes: [
-          'O Client Secret fica guardado criptografado e nunca é mostrado de novo. Para trocar, cole o novo; para manter, deixe o campo vazio.'
+          'O Client Secret fica guardado criptografado, e o site não o mostra de novo. Para trocar, cole o novo; para manter, deixe o campo vazio.'
         ]
       },
       {
@@ -304,7 +306,7 @@ export const MANUAL: CapituloManual[] = [
         abrir: [{ rotulo: 'Ajustar a sincronização', rota: '/configuracoes', params: { aba: 'parametrizacao' } }],
         detalhes: [
           'O aviso do resultado (“Sincronizado: 3 nova(s), 2 atualizada(s).”) tem “Ver em Transações”: abre as Transações só com essas, no período delas, com o filtro “Novas e atualizadas na sincronização” em “Filtrando:”. Atualizada é a que já existia e mudou de verdade nessa sincronização. O aviso de “Adicionar” conexão traz o mesmo botão, com as transações da primeira carga. Sem nada novo, o aviso vem sem o botão. Com mais de 200, o botão abre o período inteiro, porque são muitas para listar uma a uma. O aviso fica 10 segundos e não some enquanto o mouse ou o foco estão nele.',
-          'Lançamento pendente que o banco efetivou com outro código sai sozinho, mesmo que seja de antes dos dias relidos: o site acha a efetivada do mesmo valor na mesma conta (até 10 dias depois), para não contar em dobro.',
+          'Lançamento pendente que o banco efetivou com outro código não conta em dobro, mesmo que o banco continue mandando a pendente: o site acha a efetivada do mesmo valor na mesma conta (de 2 dias antes a 10 dias depois da pendente) e deixa só ela. Vale também para a pendente de antes dos dias relidos.',
           'Conta em outra moeda (ex.: em dólar) gera um aviso nas notificações (o sino da barra do topo): o site soma as contas como reais, sem conversão.'
         ]
       },
@@ -526,7 +528,7 @@ export const MANUAL: CapituloManual[] = [
           'As regras ficam em Categorias › Regras automáticas › “Regras de descrição”. “+ Regra de descrição” cria uma direto, com prévia de quantas transações renomeia; dá para editar, desligar ou excluir.',
           'Uma regra de descrição também pega o nome dado por outra, mas cada regra vale uma vez só para a mesma transação: não há volta sem fim. Quando uma regra muda nomes, as regras de categoria valem de novo nessas transações (menos onde você escolheu a categoria à mão).',
           'Mesma descrição do banco e valores diferentes (duas contas do condomínio)? Preencha “E o valor”, “De” e “Até”, sem sinal (“De R$ 150,00 Até R$ 250,00” pega a despesa de R$ 200,00). Crie uma regra por valor; a com valor vem antes das outras.',
-          'Nome trocado à mão (pelo ✎ “Só nesta” ou pelo formulário) não é mudado por nenhuma regra. Para a regra valer nela, use “Também nas outras” de novo a partir dela.'
+          'Nenhuma regra muda o nome trocado à mão (pelo ✎ “Só nesta” ou pelo formulário). Para a regra valer nela, use “Também nas outras” de novo a partir dela.'
         ]
       },
       {
@@ -901,7 +903,7 @@ export const MANUAL: CapituloManual[] = [
           'Com conta ligada (“Acompanhar saldo de uma conta”) → progresso = valor inicial + saldo da conta.',
           'Mercado Pago → dá para escolher um cofrinho; o progresso usa o saldo dele.'
         ],
-        abrir: [{ rotulo: 'Abrir Metas', rota: '/metas' }, { rotulo: 'Conferir as reservas', rota: '/investimentos', params: { aba: 'reservas' } }],
+        abrir: [{ rotulo: 'Abrir Metas', rota: '/metas' }, { rotulo: 'Conferir os cofrinhos', rota: '/investimentos', params: { aba: 'reservas' } }],
         detalhes: ['“confira em Reservas” aparece quando o saldo do cofrinho é estimado: confira o real em Investimentos › Reservas.']
       },
       {
@@ -1322,13 +1324,13 @@ export const MANUAL: CapituloManual[] = [
         id: 'reservas',
         titulo: 'Reservas (cofrinhos do Mercado Pago)',
         paraQueServe: 'Contar no patrimônio o dinheiro guardado em cofrinhos da conta.',
-        print: { id: 'reservas', alt: 'Aba Reservas de Investimentos: tabela com cada reserva, a conta, o guardado, o retirado, o saldo e a base do saldo.' },
+        print: { id: 'reservas', alt: 'Aba Reservas de Investimentos: tabela com cada cofrinho, a conta, o guardado, o retirado, o saldo e a base do saldo.' },
         topicos: [
           'Saldo → aba Reservas: “informado pelo banco” ou estimado pelo extrato.',
           'Estimado → “conferir saldo” e informe o valor real de vez em quando.',
           'Gasto direto do cofrinho → “registrar saída” na linha, ou “+ Lançamento” em Transações.'
         ],
-        abrir: [{ rotulo: 'Abrir as reservas', rota: '/investimentos', params: { aba: 'reservas' } }],
+        abrir: [{ rotulo: 'Abrir os cofrinhos', rota: '/investimentos', params: { aba: 'reservas' } }],
         termos: ['reservaEmergencia'],
         detalhes: [
           'Quando o banco informa só o total da conta, cada cofrinho continua estimado. O que sobra do total aparece em “Reservado” (“restante do total do banco”).',
@@ -1337,7 +1339,7 @@ export const MANUAL: CapituloManual[] = [
           'Conta paga com cofrinho também baixa a estimativa (veja “Conta paga com um cofrinho”).',
           'Se o saldo informado ficar abaixo da estimativa, marque “Registrar a diferença (…) como gasto do cofrinho”.',
           'Valor muito diferente do esperado pede confirmação.',
-          'Reservas “para conferir” geram aviso no sino da barra de cima.'
+          'Cofrinhos “para conferir” geram aviso no sino da barra de cima.'
         ]
       },
       {
@@ -1348,7 +1350,7 @@ export const MANUAL: CapituloManual[] = [
           'Onde → aba Reservas: o Méli Dólar aparece com a quantidade em dólar e a PTAX do dia.',
           'Acertar → “conferir saldo”; em “Informado em”, escolha reais ou dólares.'
         ],
-        abrir: [{ rotulo: 'Abrir as reservas', rota: '/investimentos', params: { aba: 'reservas' } }],
+        abrir: [{ rotulo: 'Abrir os cofrinhos', rota: '/investimentos', params: { aba: 'reservas' } }],
         termos: ['ptax'],
         detalhes: [
           'A quantidade vem das compras e vendas do extrato. O saldo em reais usa a última PTAX e entra no patrimônio.',
@@ -1366,6 +1368,7 @@ export const MANUAL: CapituloManual[] = [
           'Câmbio → pode trocar pelo da corretora.'
         ],
         abrir: [{ rotulo: 'Abrir Investimentos', rota: '/investimentos' }],
+        termos: ['ptax'],
         detalhes: [
           'Os valores são convertidos para reais pela cotação do Banco Central, guardada no computador.'
         ]
@@ -1445,6 +1448,7 @@ export const MANUAL: CapituloManual[] = [
           'PLR tem imposto próprio: deixe “Tem INSS” e “Tem IRRF” desmarcados.',
           'Hora extra à noite: lance as horas com o percentual somado (50% sobre 20% dá 80%), sem lançar o adicional noturno de novo.',
           'Em “Recebido na conta”, o site sugere os créditos de “Parece o salário”. “Outros créditos do período” deixa ligar qualquer um. “Desligar” desfaz.',
+          'O período de “Recebido na conta” vai do dia 12 do mês ao dia 11 do mês seguinte: o pagamento antecipado por fim de semana ou feriado entra no mês certo.',
           'O holerite não é receita: a receita continua sendo a transação do salário.',
           'PDF com senha (parte do CPF, data de nascimento): o site pede e não guarda. O PDF é lido neste computador e não fica guardado.',
           'Na prévia, troque o tipo ou o valor de uma linha, ou deixe-a de fora. A prova real avisa se a soma não bate com o total do PDF.',
@@ -1506,7 +1510,7 @@ export const MANUAL: CapituloManual[] = [
           'A estimativa não conta a TR. Confira com o app de vez em quando.',
           '“Os últimos meses” mostra a correção, o depósito, os saques e o saldo; “conferido” marca o mês igual ao do app.',
           'Com mais de um emprego CLT, escolha o emprego no alto da tela.',
-          'A empresa deposita até o dia 20 do mês seguinte. Diferença grande pode ser depósito que não foi feito.',
+          'A empresa deposita até o dia 20 do mês seguinte. Diferença grande pode ser depósito que a empresa não fez.',
           '“Excluir” apaga um lançamento, e o saldo é recalculado.',
           'O FGTS não entra no patrimônio do Painel nem nos relatórios. O saque entra pela transação na conta.',
           'Estágio e PJ não têm FGTS.'
@@ -1686,7 +1690,7 @@ export const MANUAL: CapituloManual[] = [
           'A conversa com a Pluggy é do Open Finance. Para as taxas, saem datas (Selic e câmbio, no Banco Central); para as cotações, códigos de ativos (Yahoo Finance) e o pedido das criptomoedas à Binance, só com os pares fixos (Bitcoin, Ethereum, Solana e Tether, em reais).',
           'O gerenciador do Windows consulta o GitHub para saber se há versão nova e para baixá-la, sem mandar nada seu. O do Linux só vai ao GitHub na instalação de desenvolvimento, quando você clica em “Atualizar para a última do develop”.',
           'Com o acesso pelo celular ligado (Configurações › Segurança), o site também atende os aparelhos da sua rede de casa, que chegam à tela de entrar. Nada vai para a internet por causa disso, e fora de casa o celular não chega ao site.',
-          'Do Pix e da TED, o nome e o CPF de quem pagou ou recebeu não são guardados à parte: fica o meio e se as duas pontas são a mesma pessoa. Mas a descrição vem do banco como está e costuma trazer o nome (“PIX ENVIADO FULANO”); ela fica guardada, só no seu computador.'
+          'Do Pix e da TED, o site não guarda à parte o nome e o CPF de quem pagou ou recebeu: fica o meio e se as duas pontas são a mesma pessoa. Mas a descrição vem do banco como está e costuma trazer o nome (“PIX ENVIADO FULANO”); ela fica guardada, só no seu computador.'
         ]
       },
       {

@@ -14,6 +14,7 @@ import (
 	"github.com/shopspring/decimal"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/encargos"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/feriados"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
@@ -114,11 +115,8 @@ var (
 	cem      = decimal.NewFromInt(100)
 	trinta   = decimal.NewFromInt(30)
 	seisPct  = decimal.RequireFromString("0.06")
-	oitoPct  = decimal.RequireFromString("0.08")
 	vinteDef = decimal.NewFromInt(20)
 )
-
-func centavos(v decimal.Decimal) tipos.Decimal { return tipos.DeDecimal(v.Round(2)) }
 
 func dec(p *tipos.Decimal) decimal.Decimal {
 	if p == nil {
@@ -146,18 +144,13 @@ func DiasTrabalhados(mes, admissao tipos.Data, saida *tipos.Data) int {
 	return max(0, fim-inicio+1)
 }
 
-// feriadosNacionais são os feriados nacionais de data fixa (Leis 662/1949, 6.802/1980, 10.607/2002 e 14.759/2023), dia e
-// mês. Os de data móvel e os estaduais e municipais a pessoa acerta no holerite.
-var feriadosNacionais = map[[2]int]bool{{1, 1}: true, {21, 4}: true, {1, 5}: true, {7, 9}: true, {12, 10}: true,
-	{2, 11}: true, {15, 11}: true, {20, 11}: true, {25, 12}: true}
-
 // DiasDoDsr são os dias úteis (segunda a sábado) e os de descanso (domingos e os feriados nacionais fixos) do mês, o
-// padrão do DSR. Os outros feriados a pessoa acerta no holerite.
+// padrão do DSR. Os feriados móveis, estaduais e municipais a pessoa acerta no holerite. Os fixos vêm do pacote feriados.
 func DiasDoDsr(mes tipos.Data) (uteis, descanso int64) {
 	fim := mes.SomarMeses(1)
 	for d := mes; d.Antes(fim); d = d.SomarDias(1) {
 		domingo := time.Date(d.Ano(), d.Mes(), d.Dia(), 12, 0, 0, 0, time.UTC).Weekday() == time.Sunday
-		if domingo || feriadosNacionais[[2]int{d.Dia(), int(d.Mes())}] {
+		if domingo || feriados.NacionalFixo(d) {
 			descanso++
 		} else {
 			uteis++
@@ -189,12 +182,12 @@ func Calcular(e Entrada) Calculo {
 	if e.JornadaHoras > 0 {
 		valorHora = contratual.Div(decimal.NewFromInt(e.JornadaHoras))
 	}
-	c.ValorHora = centavos(valorHora)
+	c.ValorHora = tipos.Centavos(valorHora)
 	ref := "30 dias"
 	if c.DiasTrabalhados < 30 {
 		ref = fmt.Sprintf("%d de 30 dias", c.DiasTrabalhados)
 	}
-	c.Proventos = append(c.Proventos, Linha{Tipo: TipoSalario, Descricao: "Salário", Referencia: ref, Valor: centavos(salarioMes)})
+	c.Proventos = append(c.Proventos, Linha{Tipo: TipoSalario, Descricao: "Salário", Referencia: ref, Valor: tipos.Centavos(salarioMes)})
 
 	baseInss, rendIrrf, variaveis := salarioMes, salarioMes, decimal.Zero
 	proventos := salarioMes
@@ -236,8 +229,8 @@ func Calcular(e Entrada) Calculo {
 		c.Proventos = append(c.Proventos, Linha{Tipo: TipoDSR, Descricao: "DSR sobre horas extras e adicional noturno",
 			Referencia: fmt.Sprintf("÷ %d dias úteis × %d de descanso", e.DiasUteis, e.DiasDescanso), Valor: tipos.DeDecimal(dsr)})
 	}
-	c.TotalProventos = centavos(proventos)
-	c.BaseInss = centavos(baseInss)
+	c.TotalProventos = tipos.Centavos(proventos)
+	c.BaseInss = tipos.Centavos(baseInss)
 
 	// Os descontos da pessoa; a pensão (e o que ela marcar) entra nas deduções do IR.
 	outros, deducoesIr := decimal.Zero, decimal.Zero
@@ -271,12 +264,12 @@ func Calcular(e Entrada) Calculo {
 		descontos = descontos.Add(inss.Valor.Decimal()).Add(irrf.Valor.Decimal())
 		c.Descontos = append(c.Descontos, Linha{Tipo: TipoInss, Descricao: "INSS", Valor: inss.Valor},
 			Linha{Tipo: TipoIrrf, Descricao: "IRRF", Valor: irrf.Valor})
-		c.FgtsDoMes = centavos(baseInss.Mul(oitoPct))
+		c.FgtsDoMes = tipos.Centavos(baseInss.Mul(encargos.AliquotaFgts))
 	} else {
-		c.FgtsDoMes = centavos(decimal.Zero)
+		c.FgtsDoMes = tipos.Centavos(decimal.Zero)
 	}
 	c.Descontos = append(c.Descontos, linhasDescontos...)
-	c.TotalDescontos = centavos(descontos)
-	c.Liquido = centavos(proventos.Sub(descontos))
+	c.TotalDescontos = tipos.Centavos(descontos)
+	c.Liquido = tipos.Centavos(proventos.Sub(descontos))
 	return c
 }
