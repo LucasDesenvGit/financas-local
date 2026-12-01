@@ -1449,6 +1449,7 @@ export const MANUAL: CapituloManual[] = [
           'Hora extra à noite: lance as horas com o percentual somado (50% sobre 20% dá 80%), sem lançar o adicional noturno de novo.',
           'Em “Recebido na conta”, o site sugere os créditos de “Parece o salário”. “Outros créditos do período” deixa ligar qualquer um. “Desligar” desfaz.',
           'O período de “Recebido na conta” vai do dia 12 do mês ao dia 11 do mês seguinte: o pagamento antecipado por fim de semana ou feriado entra no mês certo.',
+          'Holerite com adiantamento (vindo do PDF): o esperado aparece em partes, adiantamento mais saldo, e as sugestões dizem qual crédito parece qual. Sem adiantamento no holerite, o site não estima um.',
           'O holerite não é receita: a receita continua sendo a transação do salário.',
           'PDF com senha (parte do CPF, data de nascimento): o site pede e não guarda. O PDF é lido neste computador e não fica guardado.',
           'Na prévia, troque o tipo ou o valor de uma linha, ou deixe-a de fora. A prova real avisa se a soma não bate com o total do PDF.',
@@ -1459,7 +1460,8 @@ export const MANUAL: CapituloManual[] = [
           '“Este PDF é uma imagem”: escaneado ou foto, o site só lê PDF com texto. Digite o holerite.',
           '“Este PDF tem uma proteção que o leitor não abre”: não é a senha. Abra o PDF no navegador, imprima em “Salvar como PDF” e mande a cópia, ou digite o holerite.',
           '“O PDF passa do limite”: até 700 KB e 5 páginas.',
-          '“O holerite do mês está fechado”: reabra o mês antes de gravar o lido.'
+          '“O holerite do mês está fechado”: reabra o mês antes de gravar o lido.',
+          'Emprego que paga em duas vezes: mande só o PDF do fim do mês. O recibo do dia 15 não é gravado; no mês sem adiantamento (admissão, férias), use “Gravar mesmo assim”.'
         ]
       },
       {

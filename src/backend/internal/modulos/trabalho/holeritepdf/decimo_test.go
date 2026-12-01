@@ -385,3 +385,16 @@ func TestOHoleriteComODecimoJuntoFicaNoMes(t *testing.T) {
 		t.Errorf("o JSON do holerite comum não ganha campo novo: %s (%v)", corpo, err)
 	}
 }
+
+// O holerite do 13º não tem o adiantamento descontado: no emprego que paga em duas vezes, ele não é o recibo do dia 15
+// (#866) e grava no 13º sem o "Gravar mesmo assim".
+func TestDecimoNoEmpregoQuePagaEmDuasVezes(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	id := a.emprego("5000", `,"cnpj":"12.345.678/0001-95","adiantamentoQuinzenal":true`)
+	r := a.confirmar(id, confirmacaoDoDecimo(t, a.previa(id, ficticios.Decimo1aParcela()), nil))
+	r.ConferirStatus(t, http.StatusCreated)
+	if g := decodificar[Gravado](t, r); g.Decimo == nil || g.Holerite != nil {
+		t.Fatalf("gravado: %+v", g)
+	}
+}

@@ -7,14 +7,16 @@ import { CampoValorComponent } from '../../compartilhado/ui/campo-valor.componen
 import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.directive';
 import { MesAno, SeletorMesComponent } from '../../compartilhado/ui/seletor-mes.component';
 import {
-  EscolhaDecimo, LinhaPrevia, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, faltaParaConfirmar, precisaEscolher, provasAtuais, situacaoDaLinha,
-  textoDaProva
+  EscolhaDecimo, LinhaPrevia, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, ehReciboDoAdiantamento, faltaParaConfirmar, precisaEscolher,
+  provasAtuais, situacaoDaLinha, textoDaProva
 } from './holerite-pdf';
 
 /**
  * #228 (ADR 0068): a prévia do holerite lido do PDF (apresentação, ADR 0059). Cada linha com o tipo, o valor e o
  * trecho do PDF de onde saiu, para conferir e corrigir; a situação em texto (Nielsen 1); a prova real, que diz qual
- * total não bateu e por quanto (WCAG 3.3.1); o lido × calculado. Nada é gravado até "Confirmar" (Nielsen 3).
+ * total não bateu e por quanto (WCAG 3.3.1); o lido × calculado. Nada é gravado até "Confirmar" (Nielsen 3). O recibo
+ * do adiantamento (dia 15, #866) não tem "Confirmar": evita gravá-lo como o holerite do mês (Nielsen 5), e "Gravar mesmo
+ * assim" fica para o mês sem adiantamento (Nielsen 3).
  */
 @Component({
   selector: 'app-holerite-pdf-previa',
@@ -126,15 +128,29 @@ import {
         </p>
       }
 
+      @if (recibo()) {
+        <div class="recibo" role="status">
+          <p><strong>Este parece ser o recibo do adiantamento (o do dia 15): não é gravado.</strong> O emprego paga em duas
+            vezes, e nenhuma linha é o adiantamento descontado. O holerite do mês é o do fim do mês, que desconta o adiantamento.</p>
+          <p class="texto-suave">É o do fim do mês? Se o adiantamento está numa linha com outro tipo, troque o tipo para
+            “Adiantamento”. Num mês sem adiantamento (a admissão depois do dia 15, as férias), use “Gravar mesmo assim”.</p>
+        </div>
+      }
       @if (falta(); as f) { <p class="aviso-inline" role="status">{{ f }}</p> }
       <div class="rodape-form">
-        <button type="button" class="botao" [disabled]="ocupado()" (click)="cancelar.emit()">{{ restantes() ? 'Pular este' : 'Cancelar' }}</button>
+        <button type="button" class="botao" [class.botao-primario]="recibo()" [disabled]="ocupado()" (click)="cancelar.emit()">{{ restantes() ? 'Pular este' : 'Cancelar' }}</button>
         <span class="cresce"></span>
-        <button type="button" class="botao botao-primario" [disabled]="ocupado() || !!falta()" (click)="confirmar.emit()">Confirmar e gravar</button>
+        @if (recibo()) {
+          <button type="button" class="botao" [disabled]="ocupado() || !!falta()" (click)="confirmar.emit()">Gravar mesmo assim</button>
+        } @else {
+          <button type="button" class="botao botao-primario" [disabled]="ocupado() || !!falta()" (click)="confirmar.emit()">Confirmar e gravar</button>
+        }
       </div>
     </section>
   `,
   styles: [`
+    .recibo { background: var(--alerta-suave); border-left: 4px solid var(--alerta); border-radius: var(--raio); padding: 8px 12px; margin-bottom: 12px; }
+    .recibo p { margin: 0 0 6px; }
     .avisos-previa { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
     .mes-previa { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
     .previa td { vertical-align: top; }
@@ -167,6 +183,8 @@ export class HoleritePdfPreviaComponent {
   readonly arquivo = input('');
   readonly restantes = input(0);
   readonly ocupado = input(false);
+  /** O emprego recebe em duas vezes: a prévia sem o adiantamento descontado é o recibo do dia 15 (#866). */
+  readonly pagaEmDuasVezes = input(false);
   readonly linhasMudaram = output<LinhaPrevia[]>();
   readonly mesMudou = output<MesAno>();
   readonly decimoMudou = output<EscolhaDecimo>();
@@ -181,6 +199,8 @@ export class HoleritePdfPreviaComponent {
 
   readonly provas = computed(() => provasAtuais(this.previa(), this.linhas()));
   readonly falta = computed(() => faltaParaConfirmar(this.linhas(), this.mes(), this.decimo()));
+  // O holerite do 13º não tem adiantamento e não é o recibo do dia 15.
+  readonly recibo = computed(() => !this.decimo() && ehReciboDoAdiantamento(this.pagaEmDuasVezes(), this.linhas()));
   readonly mesSeletor = computed<MesAno>(() => {
     const m = this.mes();
     if (!m) { const hoje = new Date(); return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 }; }

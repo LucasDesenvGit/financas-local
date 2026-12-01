@@ -992,6 +992,8 @@ export interface RubricaConfirmada { codigo: string; descricao: string; referenc
 export interface ConfirmarHoleritePdf {
   mes: string; rubricas: RubricaConfirmada[]; salarioBase: number | null; baseInss: number | null; baseFgts: number | null; fgtsDoMes: number | null;
   decimo?: DecimoConfirmado | null;
+  /** #866: a pessoa confirmou que não é o recibo do adiantamento ("Gravar mesmo assim"). */
+  gravarSemAdiantamento: boolean;
 }
 /** Do PDF do 13º, `holerite` é nulo e `decimo` é o 13º do ano; do comum, o contrário. */
 export interface HoleritePdfGravado { holerite: Holerite | null; decimo: DecimoTerceiro | null; desfazer: string; }
@@ -1068,6 +1070,8 @@ export interface RecebimentoHolerite extends CreditoSalario { valorLigado: numbe
 export interface SugestaoRecebimento extends CreditoSalario { motivos: string[]; }
 export interface RecebimentosHolerite {
   liquido: number | null; recebido: number; diferenca: number | null;
+  /** #768: o adiantamento descontado no holerite (só o lido do PDF; null se não tem) e o esperado (líquido + adiantamento). */
+  adiantamento: number | null; esperado: number | null;
   recebimentos: RecebimentoHolerite[]; sugestoes: SugestaoRecebimento[]; outros: CreditoSalario[];
 }
 

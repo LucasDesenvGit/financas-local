@@ -81,6 +81,9 @@ type Confirmacao struct {
 	BaseFgts    *tipos.Decimal      `json:"baseFgts"`
 	FgtsDoMes   *tipos.Decimal      `json:"fgtsDoMes"`
 	Decimo      *DecimoConfirmado   `json:"decimo"` // com ele, o holerite vai para o 13º do ano (#766)
+	// GravarSemAdiantamento: a pessoa confirmou que não é o recibo do adiantamento (#866), num emprego que paga em
+	// duas vezes e num holerite sem o adiantamento descontado (o mês da admissão depois do dia 15, as férias).
+	GravarSemAdiantamento bool `json:"gravarSemAdiantamento"`
 }
 
 // Gravado é o holerite gravado (ou, no PDF do 13º, o 13º do ano) e a chave do "Desfazer" (10 minutos).
@@ -171,9 +174,6 @@ func (s *Servico) avisar(ctx context.Context, e emprego.Emprego, p *Previa) erro
 	if len(p.Provas) == 0 {
 		p.Avisos = append(p.Avisos, "Não achei os totais no PDF, então não deu para conferir a soma: confira as linhas com o holerite.")
 	}
-	if e.AdiantamentoQuinzenal && !temAdiantamento(p.Rubricas) {
-		p.Avisos = append(p.Avisos, MensagemSemAdiantamento)
-	}
 	if err := s.avisarCnpj(ctx, e, p); err != nil {
 		return err
 	}
@@ -212,14 +212,14 @@ func (s *Servico) avisar(ctx context.Context, e emprego.Emprego, p *Previa) erro
 const MensagemDecimoJunto = "Este holerite traz o 13º junto com o mês; ele fica no holerite do mês, e o FGTS do 13º desse mês não é " +
 	"contado de novo. Para o 13º ir para Trabalho › 13º, use o holerite que só tem o 13º."
 
-// MensagemSemAdiantamento: o emprego paga em duas vezes, e o PDF não desconta o adiantamento. Costuma ser o recibo do
-// adiantamento (o do dia 15), que não é o holerite do mês: o mês tem um holerite só, o do fim do mês.
-const MensagemSemAdiantamento = "Este emprego paga em duas vezes, mas o PDF não tem o adiantamento entre os descontos. Se " +
-	"este for o recibo do adiantamento (o do dia 15), não grave: o holerite do mês é o do fim do mês, que já desconta o " +
-	"adiantamento. Se for o do fim do mês, confira o tipo das linhas."
+// MensagemReciboDoAdiantamento: o emprego paga em duas vezes, e o holerite não desconta o adiantamento. Costuma ser o
+// recibo do adiantamento (o do dia 15), que não é o holerite do mês: o mês tem um holerite só, o do fim do mês (#866).
+const MensagemReciboDoAdiantamento = "Este parece ser o recibo do adiantamento (o do dia 15): o emprego paga em duas vezes, e " +
+	"nenhuma linha é o adiantamento descontado. O holerite do mês é o do fim do mês. Se for ele, num mês sem adiantamento, " +
+	"grave mesmo assim."
 
-// temAdiantamento diz se alguma linha lida é o adiantamento descontado.
-func temAdiantamento(rubricas []RubricaLida) bool {
+// descontaAdiantamento diz se alguma linha confirmada é o adiantamento descontado.
+func descontaAdiantamento(rubricas []RubricaConfirmada) bool {
 	for _, r := range rubricas {
 		if r.Tipo == holerite.TipoAdiantamento {
 			return true
@@ -331,6 +331,9 @@ func (s *Servico) Confirmar(ctx context.Context, empregoId int64, c Confirmacao)
 	}
 	if c.Decimo != nil {
 		return s.confirmarDecimo(ctx, e, c)
+	}
+	if e.AdiantamentoQuinzenal && !c.GravarSemAdiantamento && !descontaAdiantamento(c.Rubricas) {
+		return Gravado{}, invalido(MensagemReciboDoAdiantamento)
 	}
 	calculo, err := montar(e, c)
 	if err != nil {
