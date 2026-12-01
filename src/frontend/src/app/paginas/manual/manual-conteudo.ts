@@ -1456,7 +1456,7 @@ export const MANUAL: CapituloManual[] = [
           'O tipo escolhido para uma linha desconhecida vale nos meses seguintes.',
           'O holerite lido entra fechado, como “Lido do PDF”. O aviso traz “Desfazer” por alguns segundos.',
           'O PDF só do 13º (1ª ou 2ª parcela) vai para Trabalho › 13º, e o holerite do mês não muda. O PDF que junta o mês e o 13º fica no holerite do mês: a prévia avisa.',
-          'O adiantamento que o PDF desconta já caiu na conta no mês: não entra nos descontos, e o líquido é o mês inteiro. Abaixo dele, o adiantamento e o saldo do fim do mês.',
+          'O adiantamento que o PDF desconta já caiu na conta no mês: não entra nos descontos, aparece antes do líquido, e o líquido é o mês inteiro.',
           '“Este PDF é uma imagem”: escaneado ou foto, o site só lê PDF com texto. Digite o holerite.',
           '“Este PDF tem uma proteção que o leitor não abre”: não é a senha. Abra o PDF no navegador, imprima em “Salvar como PDF” e mande a cópia, ou digite o holerite.',
           '“O PDF passa do limite”: até 700 KB e 5 páginas.',

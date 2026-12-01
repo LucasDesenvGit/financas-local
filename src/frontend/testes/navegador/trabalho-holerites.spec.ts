@@ -188,9 +188,9 @@ test('Trabalho › Holerites: ler o holerite em PDF', async ({ page, problemas }
   const aberto = page.locator('section', { has: page.getByRole('heading', { name: /setembro de 2026 Fechado/ }) });
   await expect(aberto.getByText('Lido do PDF', { exact: true })).toBeVisible();
   await expect(aberto.locator('tfoot')).toContainText('Líquido');
-  // O adiantamento já caiu na conta: está no líquido, e a tabela mostra o adiantamento e o saldo abaixo dele.
-  await expect(aberto.locator('tfoot')).toContainText('Adiantamento (já recebido)R$ 2.000,00');
-  await expect(aberto.locator('tfoot')).toContainText('Saldo do fim do mêsR$ 2.485,99');
+  // O adiantamento já caiu na conta: aparece antes do líquido, que é o mês inteiro, e sem o saldo à parte.
+  await expect(aberto.locator('tfoot')).toContainText('Adiantamento (já recebido)R$ 2.000,00LíquidoR$ 4.485,99');
+  await expect(aberto.locator('tfoot')).not.toContainText('Saldo');
 
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await expect(page.getByText('Desfeito: o holerite de setembro de 2026 voltou ao que era antes do PDF.')).toBeVisible();
