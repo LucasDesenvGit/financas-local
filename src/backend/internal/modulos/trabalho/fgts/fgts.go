@@ -67,13 +67,15 @@ func (s *Servico) emprego(ctx context.Context, id int64) (emprego.Emprego, error
 // mês, proporcional, sem holerite); 8% da 1ª parcela do 13º no mês em que ela foi paga e 8% do resto em dezembro; e 8%
 // das férias (+ 1/3) no mês em que começam, menos o salário dos dias de férias no mês de cada um (as férias pagam esses
 // dias; revisão do #702). O holerite lido do PDF (#228) já vem com o FGTS dos dias trabalhados: nele não se tira nada.
+// O FGTS de cada parcela do 13º vem do holerite do 13º lido do PDF (#766), no lugar dos 8% estimados, nunca os dois; e o
+// mês cujo holerite lido traz o 13º junto já tem o FGTS dele (Calculo.TrazDecimo) e não ganha o do 13º de novo.
 func (s *Servico) depositos(ctx context.Context, e emprego.Emprego, inicio, ate tipos.Data) (map[string]decimal.Decimal, error) {
 	porMes := map[string]decimal.Decimal{}
 	resumos, err := s.holerites.Listar(ctx, e.Id)
 	if err != nil {
 		return nil, err
 	}
-	doHolerite, lido := map[string]bool{}, map[string]bool{}
+	doHolerite, lido, trazDecimo := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, r := range resumos {
 		h, err := s.holerites.Obter(ctx, r.Id)
 		if err != nil {
@@ -83,6 +85,7 @@ func (s *Servico) depositos(ctx context.Context, e emprego.Emprego, inicio, ate 
 			porMes[h.Mes.String()] = h.Calculo.FgtsDoMes.Decimal()
 			doHolerite[h.Mes.String()] = true
 			lido[h.Mes.String()] = h.Origem == holerite.LidoDoPdf
+			trazDecimo[h.Mes.String()] = h.Calculo.TrazDecimo
 		}
 	}
 	for mes := inicio; !mes.Depois(ate); mes = mes.SomarMeses(1) {
@@ -111,8 +114,20 @@ func (s *Servico) depositos(ctx context.Context, e emprego.Emprego, inicio, ate 
 		// O mês fora do intervalo fica no mapa, mas o Estimar só lê os do intervalo.
 		primeira := d.Primeira.Valor.Decimal()
 		mesDaPrimeira, dezembro := emprego.InicioDoMes(d.Primeira.Data).String(), tipos.NovaData(ano, 12, 1).String()
-		porMes[mesDaPrimeira] = porMes[mesDaPrimeira].Add(primeira.Mul(encargos.AliquotaFgts))
-		porMes[dezembro] = porMes[dezembro].Add(d.Total.Decimal().Sub(primeira).Mul(encargos.AliquotaFgts))
+		daPrimeira := primeira.Mul(encargos.AliquotaFgts)
+		if l := d.Lidos.Primeira; l != nil && l.Fgts != nil {
+			daPrimeira = l.Fgts.Decimal()
+		}
+		daSegunda := d.Total.Decimal().Sub(primeira).Mul(encargos.AliquotaFgts)
+		if l := d.Lidos.Segunda; l != nil && l.Fgts != nil {
+			daSegunda = l.Fgts.Decimal()
+		}
+		if !trazDecimo[mesDaPrimeira] {
+			porMes[mesDaPrimeira] = porMes[mesDaPrimeira].Add(daPrimeira)
+		}
+		if !trazDecimo[dezembro] {
+			porMes[dezembro] = porMes[dezembro].Add(daSegunda)
+		}
 	}
 	periodos, err := s.ferias.Listar(ctx, e.Id)
 	if err != nil {

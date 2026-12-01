@@ -1,5 +1,5 @@
 import {
-  ComoRubrica, ConfirmarHoleritePdf, PreviaHoleritePdf, RubricaLida, TipoLinhaHolerite as T
+  ComoRubrica, ConfirmarHoleritePdf, DecimoDoPdf, PreviaHoleritePdf, RubricaLida, TipoLinhaHolerite as T
 } from '../../core/modelos';
 
 /** #228 (ADR 0068): as regras do holerite em PDF na tela Trabalho › Holerites, sem Angular (ADR 0059). A leitura é da API. */
@@ -94,9 +94,27 @@ export function textoDaProva(p: ProvaAtual): string {
   return p.diferenca > 0 ? 'a mais que o impresso' : 'a menos que o impresso';
 }
 
-/** O que falta para confirmar (vazio: pode). */
-export function faltaParaConfirmar(linhas: LinhaPrevia[], mes: string | null): string | null {
-  if (!mes) return 'Escolha o mês do holerite.';
+/** #766: o que a pessoa confirma do PDF do 13º: o ano, a parcela e, na 1ª, quando veio. */
+export interface EscolhaDecimo { ano: number | null; parcela: number; em: string | null; }
+
+/** O PDF do 13º que vai para o 13º do ano; null no comum e no que traz o 13º junto (esse fica no holerite do mês). */
+export function escolhaDoDecimo(p: PreviaHoleritePdf): EscolhaDecimo | null {
+  const d: DecimoDoPdf | null = p.decimo;
+  return d && !d.junto ? { ano: d.ano, parcela: d.parcela, em: d.em } : null;
+}
+
+/** O que falta no 13º (vazio: pode): o ano e, na 1ª parcela, a data dentro do ano. */
+export function faltaNoDecimo(d: EscolhaDecimo): string | null {
+  if (d.ano === null || !Number.isInteger(d.ano) || d.ano < 1900 || d.ano > 2200) return 'Informe o ano do 13º (de 1900 a 2200).';
+  if (d.parcela === 1 && (!d.em || !d.em.startsWith(`${d.ano}-`))) return `Informe quando a 1ª parcela veio, em ${d.ano}.`;
+  return null;
+}
+
+/** O que falta para confirmar (vazio: pode). No 13º, vale o ano e a parcela em vez do mês. */
+export function faltaParaConfirmar(linhas: LinhaPrevia[], mes: string | null, decimo: EscolhaDecimo | null = null): string | null {
+  const faltaDecimo = decimo ? faltaNoDecimo(decimo) : null;
+  if (faltaDecimo) return faltaDecimo;
+  if (!mes && !decimo) return 'Escolha o mês do holerite.';
   const valendo = linhas.filter((l) => !l.ignorar);
   if (!valendo.length) return 'Deixe pelo menos uma linha no holerite.';
   if (valendo.some((l) => l.tipo === null)) return 'Escolha o tipo de cada linha marcada “escolha o tipo”, ou deixe a linha de fora.';
@@ -104,15 +122,26 @@ export function faltaParaConfirmar(linhas: LinhaPrevia[], mes: string | null): s
   return null;
 }
 
-/** O corpo do "Confirmar": as linhas que ficam, com o tipo e o valor como a pessoa deixou, e o rodapé do PDF. */
-export function paraConfirmar(p: PreviaHoleritePdf, linhas: LinhaPrevia[], mes: string): ConfirmarHoleritePdf {
+/** #866: o emprego paga em duas vezes e nenhuma linha que fica é o adiantamento descontado: é o recibo do adiantamento
+ * (o do dia 15), não o holerite do mês. A API tem a mesma regra e só grava com "Gravar mesmo assim". */
+export function ehReciboDoAdiantamento(pagaEmDuasVezes: boolean, linhas: LinhaPrevia[]): boolean {
+  return pagaEmDuasVezes && !linhas.some((l) => !l.ignorar && l.tipo === T.Adiantamento);
+}
+
+/** O corpo do "Confirmar": as linhas que ficam, com o tipo e o valor como a pessoa deixou, e o rodapé do PDF. No recibo
+ * do adiantamento, o botão é "Gravar mesmo assim": gravar é a confirmação (#866). O do 13º não tem adiantamento e não
+ * é recibo. */
+export function paraConfirmar(p: PreviaHoleritePdf, linhas: LinhaPrevia[], mes: string, pagaEmDuasVezes: boolean,
+  decimo: EscolhaDecimo | null = null): ConfirmarHoleritePdf {
   return {
-    mes,
+    mes: decimo ? `${decimo.ano}-12-01` : mes,
+    ...(decimo ? { decimo: { ano: Number(decimo.ano), parcela: decimo.parcela, em: decimo.parcela === 1 ? decimo.em : null } } : {}),
     rubricas: linhas.filter((l) => !l.ignorar).map((l) => ({
       codigo: l.rubrica.codigo, descricao: l.rubrica.descricao, referencia: l.rubrica.referencia, valor: l.valor ?? 0,
       provento: l.rubrica.provento, tipo: Number(l.tipo)
     })),
-    salarioBase: p.salarioBase, baseInss: p.baseInss, baseFgts: p.baseFgts, fgtsDoMes: p.fgtsDoMes
+    salarioBase: p.salarioBase, baseInss: p.baseInss, baseFgts: p.baseFgts, fgtsDoMes: p.fgtsDoMes,
+    gravarSemAdiantamento: !decimo && ehReciboDoAdiantamento(pagaEmDuasVezes, linhas)
   };
 }
 

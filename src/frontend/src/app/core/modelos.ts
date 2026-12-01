@@ -953,6 +953,10 @@ export interface CalculoHolerite {
   proventos: LinhaHolerite[]; descontos: LinhaHolerite[];
   totalProventos: number; totalDescontos: number; liquido: number; baseInss: number;
   inss: CalculoInss | null; irrf: CalculoIrrf | null; fgtsDoMes: number; semEncargos: boolean;
+  /** #766: o holerite lido traz o 13º junto (o FGTS dele já está no do mês). */
+  trazDecimo?: boolean;
+  /** Só do PDF: o adiantamento que o holerite desconta. Já caiu na conta no mês, então está no líquido. */
+  adiantamento?: number;
 }
 
 export interface Holerite {
@@ -978,12 +982,21 @@ export interface PreviaHoleritePdf {
   totalVencimentos: number | null; totalDescontos: number | null; liquido: number | null; salarioBase: number | null;
   baseInss: number | null; baseFgts: number | null; fgtsDoMes: number | null; baseIrrf: number | null;
   provas: ProvaHolerite[]; comparacoes: ComparacaoHolerite[]; avisos: string[]; existente: Holerite | null;
+  /** #766: o PDF é do 13º (nulo, é um holerite comum). */
+  decimo: DecimoDoPdf | null;
 }
+/** #766: junto, o 13º vem no holerite do mês e fica nele; senão vai para o 13º do ano. parcela é 1 ou 2 (0 no junto). */
+export interface DecimoDoPdf { junto: boolean; ano: number; parcela: number; em: string | null; }
+export interface DecimoConfirmado { ano: number; parcela: number; em: string | null; }
 export interface RubricaConfirmada { codigo: string; descricao: string; referencia: string; valor: number; provento: boolean; tipo: TipoLinhaHolerite; }
 export interface ConfirmarHoleritePdf {
   mes: string; rubricas: RubricaConfirmada[]; salarioBase: number | null; baseInss: number | null; baseFgts: number | null; fgtsDoMes: number | null;
+  decimo?: DecimoConfirmado | null;
+  /** #866: a pessoa confirmou que não é o recibo do adiantamento ("Gravar mesmo assim"). */
+  gravarSemAdiantamento: boolean;
 }
-export interface HoleritePdfGravado { holerite: Holerite; desfazer: string; }
+/** Do PDF do 13º, `holerite` é nulo e `decimo` é o 13º do ano; do comum, o contrário. */
+export interface HoleritePdfGravado { holerite: Holerite | null; decimo: DecimoTerceiro | null; desfazer: string; }
 
 /** #214: o 13º salário do ano (estimativa). */
 /**
@@ -1002,6 +1015,8 @@ export interface DecimoTerceiro {
   mesesComHolerite: number;
   /** Saiu no ano: o 13º proporcional entra na rescisão. */
   saida: string | null;
+  /** #766: o lido do holerite do 13º em PDF ao lado do calculado; vazio, nenhum PDF foi lido. */
+  lidoDoPdf: ComparacaoHolerite[];
 }
 
 /** #213: as férias. */
@@ -1055,6 +1070,8 @@ export interface RecebimentoHolerite extends CreditoSalario { valorLigado: numbe
 export interface SugestaoRecebimento extends CreditoSalario { motivos: string[]; }
 export interface RecebimentosHolerite {
   liquido: number | null; recebido: number; diferenca: number | null;
+  /** #768: o adiantamento descontado no holerite (só o lido do PDF; null se não tem) e o esperado (líquido + adiantamento). */
+  adiantamento: number | null; esperado: number | null;
   recebimentos: RecebimentoHolerite[]; sugestoes: SugestaoRecebimento[]; outros: CreditoSalario[];
 }
 

@@ -49,7 +49,7 @@ func Novo(db *sql.DB, r relogio.Relogio, log *slog.Logger) *Modulo {
 		feriados: feriados.NovoServico(db, r, log),
 		receb:    recebimento.NovoServico(db, empregos, holerites, r, log),
 		rescisao: rescisao.NovoServico(db, empregos, holerites, decimo, asFerias, oFgts, r, log),
-		pdf:      holeritepdf.NovoServico(db, empregos, holerites, r, log)}
+		pdf:      holeritepdf.NovoServico(db, empregos, holerites, decimo, r, log)}
 }
 
 // Info é o que Configurações › Módulos mostra.
