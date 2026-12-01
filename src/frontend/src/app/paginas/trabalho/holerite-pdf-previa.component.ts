@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { FormsModule } from '@angular/forms';
 import { PreviaHoleritePdf, TipoLinhaHolerite } from '../../core/modelos';
 import { MoedaPipe } from '../../compartilhado/moeda.pipe';
+import { CampoDataComponent } from '../../compartilhado/ui/campo-data.component';
 import { CampoValorComponent } from '../../compartilhado/ui/campo-valor.component';
 import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.directive';
 import { MesAno, SeletorMesComponent } from '../../compartilhado/ui/seletor-mes.component';
 import {
-  LinhaPrevia, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, ehReciboDoAdiantamento, faltaParaConfirmar, precisaEscolher, provasAtuais,
-  situacaoDaLinha, textoDaProva
+  EscolhaDecimo, LinhaPrevia, TIPOS_LINHA_DESCONTO, TIPOS_LINHA_PROVENTO, ehReciboDoAdiantamento, faltaParaConfirmar, precisaEscolher,
+  provasAtuais, situacaoDaLinha, textoDaProva
 } from './holerite-pdf';
 
 /**
@@ -19,7 +20,7 @@ import {
  */
 @Component({
   selector: 'app-holerite-pdf-previa',
-  imports: [FormsModule, MoedaPipe, CampoValorComponent, ListaSuspensaDirective, SeletorMesComponent],
+  imports: [FormsModule, MoedaPipe, CampoDataComponent, CampoValorComponent, ListaSuspensaDirective, SeletorMesComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="painel-bloco previa-pdf" aria-labelledby="titulo-previa-pdf">
@@ -32,11 +33,28 @@ import {
           @for (a of previa().avisos; track $index) { <li class="aviso-inline">{{ a }}</li> }
         </ul>
       }
-      <div class="mes-previa">
-        <span id="rotulo-mes-pdf">Mês do holerite</span>
-        <app-seletor-mes aria-labelledby="rotulo-mes-pdf" [valor]="mesSeletor()" (mudou)="mesMudou.emit($event)" />
-        @if (!mes()) { <span class="aviso-inline">Escolha o mês: o PDF não diz.</span> }
-      </div>
+      @if (decimo(); as d) {
+        <div class="mes-previa" role="group" aria-label="13º salário">
+          <strong>É o 13º salário: vai para Trabalho › 13º, não para um mês.</strong>
+          <label>Ano <input type="number" inputmode="numeric" min="1900" max="2200" [ngModel]="d.ano" [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="decimoMudou.emit({ ...d, ano: $event === null || $event === '' ? null : +$event })"></label>
+          <label>Parcela
+            <select aria-label="Parcela do 13º" [ngModel]="d.parcela" [ngModelOptions]="{ standalone: true }" (ngModelChange)="decimoMudou.emit({ ...d, parcela: +$event })">
+              <option [ngValue]="1">1ª parcela</option><option [ngValue]="2">2ª parcela</option>
+            </select>
+          </label>
+          @if (d.parcela === 1) {
+            <label>Recebida em <app-campo-data [ngModel]="d.em" [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="decimoMudou.emit({ ...d, em: $event })" /></label>
+          }
+        </div>
+      } @else {
+        <div class="mes-previa">
+          <span id="rotulo-mes-pdf">Mês do holerite</span>
+          <app-seletor-mes aria-labelledby="rotulo-mes-pdf" [valor]="mesSeletor()" (mudou)="mesMudou.emit($event)" />
+          @if (!mes()) { <span class="aviso-inline">Escolha o mês: o PDF não diz.</span> }
+        </div>
+      }
 
       <div class="tabela-rolagem">
         <table class="tabela previa">
@@ -87,7 +105,7 @@ import {
       @if (previa().comparacoes.length) {
         <div class="tabela-rolagem">
           <table class="tabela comparacao">
-            <caption>Lido × calculado pelas tabelas do mês</caption>
+            <caption>{{ decimo() ? 'Lido × calculado do 13º do ano' : 'Lido × calculado pelas tabelas do mês' }}</caption>
             <thead><tr><th scope="col"></th><th scope="col" class="direita">Lido do PDF</th><th scope="col" class="direita">Calculado</th></tr></thead>
             <tbody>
               @for (c of previa().comparacoes; track c.descricao) {
@@ -96,7 +114,11 @@ import {
             </tbody>
           </table>
         </div>
-        <p class="texto-suave">O calculado é a estimativa do site para o mês (o salário cadastrado, os lançamentos do mês e as tabelas). O que vale é o lido.</p>
+        @if (decimo()) {
+          <p class="texto-suave">O calculado é o 13º do ano pelo site (o salário de dezembro, a média das horas extras e as tabelas). O que vale é o lido.</p>
+        } @else {
+          <p class="texto-suave">O calculado é a estimativa do site para o mês (o salário cadastrado, os lançamentos do mês e as tabelas). O que vale é o lido.</p>
+        }
       }
       @if (previa().salarioBase !== null || previa().baseInss !== null || previa().fgtsDoMes !== null) {
         <p class="texto-suave">Do rodapé do PDF:
@@ -156,6 +178,8 @@ export class HoleritePdfPreviaComponent {
   readonly linhas = input.required<LinhaPrevia[]>();
   /** "AAAA-MM-01", ou null enquanto a pessoa não escolheu (o PDF não disse). */
   readonly mes = input<string | null>(null);
+  /** #766: o PDF é do 13º: ano, parcela e data no lugar do mês; null, é um holerite do mês. */
+  readonly decimo = input<EscolhaDecimo | null>(null);
   readonly arquivo = input('');
   readonly restantes = input(0);
   readonly ocupado = input(false);
@@ -163,6 +187,7 @@ export class HoleritePdfPreviaComponent {
   readonly pagaEmDuasVezes = input(false);
   readonly linhasMudaram = output<LinhaPrevia[]>();
   readonly mesMudou = output<MesAno>();
+  readonly decimoMudou = output<EscolhaDecimo>();
   readonly confirmar = output<void>();
   readonly cancelar = output<void>();
 
@@ -173,8 +198,9 @@ export class HoleritePdfPreviaComponent {
   readonly Tipo = TipoLinhaHolerite;
 
   readonly provas = computed(() => provasAtuais(this.previa(), this.linhas()));
-  readonly falta = computed(() => faltaParaConfirmar(this.linhas(), this.mes()));
-  readonly recibo = computed(() => ehReciboDoAdiantamento(this.pagaEmDuasVezes(), this.linhas()));
+  readonly falta = computed(() => faltaParaConfirmar(this.linhas(), this.mes(), this.decimo()));
+  // O holerite do 13º não tem adiantamento e não é o recibo do dia 15.
+  readonly recibo = computed(() => !this.decimo() && ehReciboDoAdiantamento(this.pagaEmDuasVezes(), this.linhas()));
   readonly mesSeletor = computed<MesAno>(() => {
     const m = this.mes();
     if (!m) { const hoje = new Date(); return { ano: hoje.getFullYear(), mes: hoje.getMonth() + 1 }; }

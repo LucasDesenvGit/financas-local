@@ -1455,6 +1455,7 @@ export const MANUAL: CapituloManual[] = [
           'Na prévia, troque o tipo ou o valor de uma linha, ou deixe-a de fora. A prova real avisa se a soma não bate com o total do PDF.',
           'O tipo escolhido para uma linha desconhecida vale nos meses seguintes.',
           'O holerite lido entra fechado, como “Lido do PDF”. O aviso traz “Desfazer” por alguns segundos.',
+          'O PDF só do 13º (1ª ou 2ª parcela) vai para Trabalho › 13º, e o holerite do mês não muda. O PDF que junta o mês e o 13º fica no holerite do mês: a prévia avisa.',
           'O adiantamento que o PDF desconta já caiu na conta no mês: não entra nos descontos, aparece antes do líquido, e o líquido é o mês inteiro.',
           '“Este PDF é uma imagem”: escaneado ou foto, o site só lê PDF com texto. Digite o holerite.',
           '“Este PDF tem uma proteção que o leitor não abre”: não é a senha. Abra o PDF no navegador, imprima em “Salvar como PDF” e mande a cópia, ou digite o holerite.',
@@ -1469,13 +1470,15 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'Saber quanto vem de 13º, em quais datas, e quanto já veio adiantado.',
         topicos: [
           'Abrir → Trabalho › 13º salário; o ano troca em ‹ ›.',
-          '1ª parcela (até 30/11) e 2ª (até 20/12) → valores e datas na tela.'
+          '1ª parcela (até 30/11) e 2ª (até 20/12) → valores e datas na tela.',
+          'PDF do 13º lido → aparece aqui, ao lado do calculado.'
         ],
         abrir: [{ rotulo: 'Abrir o 13º salário', rota: '/trabalho/decimo-terceiro' }],
         detalhes: [
           'O 13º conta cada mês em que você trabalhou 15 dias ou mais.',
           'Veio outra 1ª parcela (com as férias, por exemplo)? Informe em “A 1ª parcela que veio”. “Voltar ao padrão” desfaz.',
           '“Como calculei” mostra cada passo.',
+          '“Lido do PDF × calculado”: vale o lido. A 1ª parcela lida vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
           'Saiu no ano? O 13º proporcional vem na rescisão.',
           'Estágio e PJ não têm 13º.'
         ]

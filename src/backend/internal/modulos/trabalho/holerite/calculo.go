@@ -110,6 +110,17 @@ type Calculo struct {
 	Irrf              *encargos.Irrf `json:"irrf"`
 	FgtsDoMes         tipos.Decimal  `json:"fgtsDoMes"` // 8% da base, depositado pela empresa: não sai do salário
 	SemEncargos       bool           `json:"semEncargos"`
+	// TrazDecimo: o holerite lido do PDF traz o 13º junto, e o FGTS dele já está no FgtsDoMes (#766). O FGTS do 13º do
+	// mês não conta de novo pelo 13º (ADR 0065).
+	TrazDecimo bool `json:"trazDecimo,omitempty"`
+}
+
+// Comparacao é um valor lido do PDF ao lado do calculado pelo site (o do holerite e o do 13º).
+type Comparacao struct {
+	Descricao string        `json:"descricao"`
+	Lido      tipos.Decimal `json:"lido"`
+	Calculado tipos.Decimal `json:"calculado"`
+	Diferenca tipos.Decimal `json:"diferenca"` // lido - calculado
 }
 
 var (

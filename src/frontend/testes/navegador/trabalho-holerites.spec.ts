@@ -273,6 +273,86 @@ test('Trabalho › Holerites: crédito que sumiu, virou débito ou mudou de valo
   await expect(recebido.getByRole('button', { name: /^Desligar/ })).toHaveCount(3);
 });
 
+/**
+ * #766: o PDF do 13º. A prévia diz que é do 13º e pede o ano, a parcela e a data da 1ª, no lugar do mês; "Confirmar e
+ * gravar" manda o `decimo` e leva para Trabalho › 13º, sem gravar holerite do mês; o que traz o 13º junto fica no mês.
+ */
+test('Trabalho › Holerites: o PDF do 13º vai para o 13º, e o que traz o 13º junto fica no mês', async ({ page }) => {
+  const pedidos: string[] = [];
+  const responder = (corpo: unknown, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify(corpo) });
+  const rubrica = (codigo: string, descricao: string, valor: number, provento: boolean, tipo: number) =>
+    ({ codigo, descricao, referencia: '', valor, provento, trecho: `${codigo} ${descricao} ${valor}`, tipo, como: 'dicionario' });
+  const base = { empregador: 'EMPRESA FICTÍCIA DE TESTES LTDA', cnpj: '12345678000195', totalVencimentos: 2500, totalDescontos: 0,
+    liquido: 2500, salarioBase: 5000, baseInss: null, baseFgts: 2500, fgtsDoMes: 200, baseIrrf: null, provas: [], existente: null };
+  const doDecimo = { ...base, mes: '2026-11-01', rubricas: [rubrica('050', '13º SALARIO 1ª PARCELA', 2500, true, 4)],
+    comparacoes: [{ descricao: '1ª parcela', lido: 2500, calculado: 2500, diferenca: 0 }],
+    decimo: { junto: false, ano: 2026, parcela: 1, em: '2026-11-30' },
+    avisos: ['Este é o holerite do 13º salário (1ª parcela): ele vai para Trabalho › 13º, e o holerite de dezembro não muda.'] };
+  const junto = { ...base, mes: '2026-12-01', rubricas: [rubrica('001', 'SALARIO', 5000, true, 0), rubrica('050', '13º SALARIO 2ª PARCELA', 2500, true, 4)],
+    comparacoes: [], decimo: { junto: true, ano: 2026, parcela: 0, em: null },
+    avisos: ['Este holerite traz o 13º junto com o mês; ele fica no holerite do mês, e o FGTS do 13º desse mês não é contado de novo.'] };
+  let previa: unknown = doDecimo;
+  await page.route('**/api/modulos', (r) => r.fulfill(responder([trabalho])));
+  await page.route('**/api/trabalho/empregos', (r) => r.fulfill(responder([emprego])));
+  await page.route('**/api/trabalho/empregos/1/holerites', (r) => r.fulfill(responder([])));
+  await page.route('**/api/trabalho/empregos/1/holerites/pdf', (r) => r.fulfill(responder(previa)));
+  await page.route('**/api/trabalho/empregos/1/holerites/pdf/confirmar', (r) => {
+    pedidos.push(r.request().postData()!);
+    return r.fulfill(responder({ holerite: null, decimo: null, desfazer: 'dec1' }, 201));
+  });
+  await page.route('**/api/trabalho/empregos/1/holerites/pdf/desfazer/dec1', (r) => r.fulfill({ status: 204 }));
+  await page.route('**/api/trabalho/empregos/1/decimo-terceiro/2026', (r) => r.fulfill(responder({ ano: 2026, avos: 12, salarioBase: 5000,
+    mediaVariaveis: 0, total: 5000, liquido: 3900, saida: null, excedente: 0, mesesComHolerite: 0,
+    primeira: { valor: 2500, data: '2026-11-30', informada: true, valorInformado: true, dataInformada: true },
+    segunda: { valor: 1400, data: '2026-12-20', informada: false, valorInformado: false, dataInformada: false },
+    inss: { base: 5000, valor: 500, noTeto: false, parcelas: [], fonte: '' },
+    irrf: { rendimento: 5000, deducoesLegais: 500, simplificado: 0, deducaoUsada: 'legal', base: 4500, aliquota: 0.225, parcelaADeduzir: 675, impostoDaTabela: 337, reducaoLei15270: 0, valor: 337, fonte: '' },
+    lidoDoPdf: [{ descricao: '1ª parcela', lido: 2500, calculado: 2500, diferenca: 0 }] })));
+
+  await page.goto('/trabalho/holerites');
+  const escolher = () => page.getByLabel('Ler holerite em PDF').setInputFiles({ name: 'decimo.pdf', mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 fictício', 'latin1') });
+  await escolher();
+  const bloco = page.locator('section.previa-pdf');
+  await expect(bloco).toContainText('É o 13º salário: vai para Trabalho › 13º, não para um mês.');
+  await expect(bloco).toContainText('Este é o holerite do 13º salário (1ª parcela)');
+  await expect(bloco.getByText('Mês do holerite')).toHaveCount(0);
+  await expect(bloco.getByLabel('Ano')).toHaveValue('2026');
+  await expect(bloco.getByLabel('Recebida em')).toHaveValue('30/11/2026');
+  await expect(bloco.getByRole('button', { name: 'Confirmar e gravar' })).toBeEnabled();
+
+  const pasta = process.env['FOTOS_PASTA'];
+  if (pasta) {
+    mkdirSync(pasta, { recursive: true });
+    await page.screenshot({ path: join(pasta, `trabalho-holerite-pdf-decimo-${test.info().project.name}.png`), fullPage: true });
+  }
+
+  // Sem a data, a 1ª parcela não confirma; na 2ª, a data não vale.
+  await bloco.getByLabel('Recebida em').fill('');
+  await expect(bloco).toContainText('Informe quando a 1ª parcela veio, em 2026.');
+  await expect(bloco.getByRole('button', { name: 'Confirmar e gravar' })).toBeDisabled();
+  await bloco.getByLabel('Parcela do 13º').selectOption({ label: '2ª parcela' });
+  await expect(bloco.getByLabel('Recebida em')).toHaveCount(0);
+  await bloco.getByLabel('Parcela do 13º').selectOption({ label: '1ª parcela' });
+  await bloco.getByLabel('Recebida em').fill('28/11/2026');
+
+  await bloco.getByRole('button', { name: 'Confirmar e gravar' }).click();
+  await expect(page).toHaveURL(/\/trabalho\/decimo-terceiro\?ano=2026/);
+  const enviado = JSON.parse(pedidos[0]);
+  expect(enviado.decimo).toEqual({ ano: 2026, parcela: 1, em: '2026-11-28' });
+  const lido = page.locator('section', { has: page.getByRole('heading', { name: 'Lido do PDF × calculado' }) });
+  await expect(lido).toContainText('1ª parcela');
+  await expect(lido).toContainText('R$ 2.500,00');
+
+  // O que traz o 13º junto fica no mês: a prévia tem o mês, e não o ano e a parcela.
+  previa = junto;
+  await page.goto('/trabalho/holerites');
+  await escolher();
+  await expect(bloco).toContainText('Este holerite traz o 13º junto com o mês; ele fica no holerite do mês');
+  await expect(bloco.getByText('Mês do holerite')).toBeVisible();
+  await expect(bloco.getByText('É o 13º salário')).toHaveCount(0);
+});
+
 // #768: o holerite que desconta o adiantamento: o esperado em partes, e os dois créditos explicados (adiantamento e saldo).
 test('Trabalho › Holerites: recebido com o adiantamento descontado', async ({ page }) => {
   const responder = (corpo: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(corpo) });

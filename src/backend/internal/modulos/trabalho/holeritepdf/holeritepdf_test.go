@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/decimoterceiro"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/emprego"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/holerite"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/leitor/ficticios"
@@ -33,10 +34,12 @@ func novo(t *testing.T) ambiente {
 	log := slog.New(slog.DiscardHandler)
 	empregos := emprego.NovoServico(db, r, log)
 	holerites := holerite.NovoServico(db, empregos, r, log)
-	s := NovoServico(db, empregos, holerites, r, log)
+	decimo := decimoterceiro.NovoServico(db, empregos, holerites, r, log)
+	s := NovoServico(db, empregos, holerites, decimo, r, log)
 	m := http.NewServeMux()
 	emprego.Registrar(m, empregos)
 	holerite.Registrar(m, holerites)
+	decimoterceiro.Registrar(m, decimo)
 	Registrar(m, s)
 	return ambiente{t: t, s: s, holerites: holerites, h: m}
 }
