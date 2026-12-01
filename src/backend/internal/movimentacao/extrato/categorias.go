@@ -237,7 +237,7 @@ func (s *Servico) categoriasEmLote(w http.ResponseWriter, r *http.Request) {
 				t.CategoriaManual, t.CategoriaId = true, e.categoria
 			}
 			rs.AplicarTipo(t)
-			if mesmoId(t.CategoriaId, antes.categoria) && t.CategoriaManual == antes.manual {
+			if tipos.MesmoId(t.CategoriaId, antes.categoria) && t.CategoriaManual == antes.manual {
 				continue
 			}
 			t.AtualizadoEm = agora
@@ -345,7 +345,7 @@ func (s *Servico) desfazerCategorias(w http.ResponseWriter, r *http.Request) {
 		agora := tipos.NovaDataHora(s.relogio.Agora())
 		for _, t := range lista {
 			a := porId[t.Id]
-			if !mesmoId(t.CategoriaId, a.aplicada) {
+			if !tipos.MesmoId(t.CategoriaId, a.aplicada) {
 				continue
 			}
 			t.CategoriaId = a.categoria

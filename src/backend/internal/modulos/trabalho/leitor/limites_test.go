@@ -302,3 +302,21 @@ func TestMesmaContaDaBiblioteca(t *testing.T) {
 		}
 	}
 }
+
+// A fonte padrão sem /Widths (#864): a Courier anda 600 milésimos por letra; as outras, meia letra (estimada).
+func TestFontePadraoSemWidths(t *testing.T) {
+	t.Parallel()
+	for base, quero := range map[string]Pontos{"Courier-Bold": 6, "Helvetica": 5} {
+		dados := ficticios.Montar([]string{"<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+			"<< /Type /Page /Parent 2 0 R /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+			"<< /Type /Font /Subtype /Type1 /BaseFont /" + base + " >>", fluxo("BT /F1 10 Tf 100 700 Td (Ab) Tj ET", false)})
+		r, err := pdf.NewReader(bytes.NewReader(dados), int64(len(dados)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		letras := letrasDa(t.Context(), r.Page(1).V)
+		if len(letras) != 2 || letras[0].w != quero || letras[1].x-letras[0].x != quero {
+			t.Errorf("%s: %+v, quero cada letra com %v pontos", base, letras, quero)
+		}
+	}
+}

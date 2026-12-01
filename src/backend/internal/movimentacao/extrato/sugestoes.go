@@ -3,8 +3,6 @@ package extrato
 import (
 	"errors"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/movimentacao/sugestoes"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/relogio"
@@ -48,9 +46,8 @@ func (s *Servico) sugestoesDeCategoria(w http.ResponseWriter, r *http.Request) {
 
 // sugestoesDaTransacao é o GET /api/transacoes/{id:long}/sugestoes-categoria: até 3 categorias para a transação.
 func (s *Servico) sugestoesDaTransacao(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 64)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
+	id, ok := respostas.IdLongDaRota(w, r)
+	if !ok {
 		return
 	}
 	lista, err := sugestoes.ParaTransacao(r.Context(), s.db, relogio.Hoje(s.relogio), id)

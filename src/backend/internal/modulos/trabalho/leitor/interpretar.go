@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/shopspring/decimal"
 
@@ -47,12 +49,17 @@ type Lido struct {
 	FgtsDoMes        *tipos.Decimal `json:"fgtsDoMes"`
 	BaseIrrf         *tipos.Decimal `json:"baseIrrf"`
 	Provas           []Prova        `json:"provas"`
+
+	// O que o título do PDF diz do 13º (#766): não vai para a API, o holeritepdf decide com as rubricas.
+	DecimoNoTitulo  bool `json:"-"`
+	ParcelaNoTitulo int  `json:"-"` // 1, 2 ou 0 (o título não diz)
+	AnoNoTitulo     int  `json:"-"` // 0 se o título não diz
 }
 
 var (
 	reDinheiro   = regexp.MustCompile(`^(?:R\$\s?)?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}-?$`)
 	reReferencia = regexp.MustCompile(`(?i)^\d+(?:[.,]\d+)?\s?(?:%|d|h|hs|dias|horas)?$|^\d{1,3}:\d{2}$`)
-	reCodigo     = regexp.MustCompile(`^\d{1,6}$`)
+	reCodigo     = regexp.MustCompile(`^\d{1,6}$|^/[0-9A-Z]{2,5}$`) // "0100", ou o "/314" e o "/B02" do SAP (#864)
 	reCnpj       = regexp.MustCompile(`\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}`)
 	reRotuloCnpj = regexp.MustCompile(`(?i)[\s\-–:]*\bCNPJ\b[\s:]*`)
 	reMesNome    = regexp.MustCompile(`(?i)(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s*(?:de|/|-)?\s*(\d{4})`)
@@ -74,8 +81,25 @@ func LerDinheiro(s string) (tipos.Decimal, bool) {
 	return tipos.DeDecimal(d), true
 }
 
-// normal é o texto como as regras comparam: maiúsculas, sem acento, só letras e números (ADR 0030).
-func normal(s string) string { return texto.ParaPalavras(s) }
+// normal é o texto como as regras comparam: maiúsculas, sem acento, só letras e números (ADR 0030), com as letras
+// espaçadas de um título juntas ("T O T A I S" = "TOTAIS", "F.G.T.S." = "FGTS"): três letras soltas seguidas ou mais
+// (#864).
+func normal(s string) string {
+	palavras := strings.Fields(texto.ParaPalavras(s))
+	var saida []string
+	for i := 0; i < len(palavras); {
+		j := i
+		for j < len(palavras) && utf8.RuneCountInString(palavras[j]) == 1 && unicode.IsLetter([]rune(palavras[j])[0]) {
+			j++
+		}
+		if j-i < 3 {
+			j = i + 1
+		}
+		saida = append(saida, strings.Join(palavras[i:j], ""))
+		i = j
+	}
+	return strings.Join(saida, " ")
+}
 
 // comeca diz se o texto normalizado começa por algum dos rótulos.
 func comeca(s string, rotulos ...string) bool {
@@ -147,6 +171,7 @@ func Interpretar(paginas [][]Linha) (Lido, error) {
 	}
 	lido := Lido{Rubricas: []Rubrica{}, Provas: []Prova{}}
 	lerCabecalho(&lido, linhas[:inicio])
+	lido.lerTituloDoDecimo(linhas[:inicio])
 	fim := len(linhas)
 	for i := inicio + 1; i < len(linhas); i++ {
 		if fimDaTabela(linhas[i]) || ehRodapeSemTotais(linhas[i]) {
@@ -158,6 +183,9 @@ func Interpretar(paginas [][]Linha) (Lido, error) {
 		}
 	}
 	lerRodape(&lido, ateAProximaVia(linhas[fim:]), cols)
+	for i := range inicio {
+		lerRotulos(&lido, linhas[:inicio], i) // as bases acima da tabela (#864): o rodapé vem antes
+	}
 	provar(&lido)
 	return lido, nil
 }
@@ -292,11 +320,11 @@ var rotulos = []struct {
 	{campoVencimentos, []string{"TOTAL DE VENCIMENTOS", "TOTAL VENCIMENTOS", "TOTAL DE PROVENTOS", "TOTAL PROVENTOS", "TOTAL DE CREDITOS", "TOTAL CREDITOS"}},
 	{campoDescontos, []string{"TOTAL DE DESCONTOS", "TOTAL DESCONTOS", "TOTAL DE DEBITOS", "TOTAL DEBITOS"}},
 	{campoLiquido, []string{"VALOR LIQUIDO", "LIQUIDO A RECEBER", "LIQUIDO"}},
-	{campoSalario, []string{"SALARIO BASE", "SAL BASE"}},
-	{campoBaseInss, []string{"BASE INSS", "BASE CALC INSS", "BASE DE CALCULO INSS", "BASE CALCULO INSS", "SAL CONTR INSS", "SALARIO CONTRIBUICAO INSS"}},
+	{campoSalario, []string{"SALARIO BASE", "SAL BASE", "SALARIO MENSAL"}},
+	{campoBaseInss, []string{"BASE INSS", "BASE P INSS", "BASE CALC INSS", "BASE DE CALCULO INSS", "BASE CALCULO INSS", "SAL CONTR INSS", "SALARIO CONTRIBUICAO INSS"}},
 	{campoBaseFgts, []string{"BASE FGTS", "BASE CALC FGTS", "BASE DE CALCULO FGTS", "BASE CALCULO FGTS"}},
-	{campoFgts, []string{"FGTS DO MES", "FGTS MES", "F G T S DO MES", "FGTS"}},
-	{campoBaseIrrf, []string{"BASE IRRF", "BASE CALC IRRF", "BASE DE CALCULO IRRF", "BASE CALCULO IRRF"}},
+	{campoFgts, []string{"FGTS DO MES", "FGTS MES", "FGTS"}},
+	{campoBaseIrrf, []string{"BASE IRRF", "BASE P IR", "BASE P IRRF", "BASE CALC IRRF", "BASE DE CALCULO IRRF", "BASE CALCULO IRRF"}},
 }
 
 // rotuloDoRodape diz qual campo o texto rotula: o rótulo inteiro, ou o começo dele seguido do valor ("Base INSS: 4.130,91").
@@ -353,14 +381,19 @@ func lerRodape(lido *Lido, linhas []Linha, cols colunas) {
 				}
 			}
 		}
-		for j, c := range l.Celulas {
-			alvo := lido.campo(rotuloDoRodape(c.Texto))
-			if alvo == nil || *alvo != nil {
-				continue
-			}
-			if v, ok := valorDoRotulo(linhas, i, j); ok {
-				*alvo = &v
-			}
+		lerRotulos(lido, linhas, i)
+	}
+}
+
+// lerRotulos preenche os campos ainda vazios com os rótulos da linha i e o valor de cada um.
+func lerRotulos(lido *Lido, linhas []Linha, i int) {
+	for j, c := range linhas[i].Celulas {
+		alvo := lido.campo(rotuloDoRodape(c.Texto))
+		if alvo == nil || *alvo != nil {
+			continue
+		}
+		if v, ok := valorDoRotulo(linhas, i, j); ok {
+			*alvo = &v
 		}
 	}
 }

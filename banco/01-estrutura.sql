@@ -685,7 +685,9 @@ CREATE INDEX IF NOT EXISTS IX_PagamentoCofrinho_Transacao ON PagamentoCofrinho (
 /* ------------------------------------------------------------------ */
 /* Módulo Trabalho (ADR 0064). Nada daqui entra nos relatórios: a receita continua vindo só das transações.
    Regime: 1 CLT, 2 estágio, 3 PJ (estágio e PJ ficam sem cálculo de encargos). AdiantamentoQuinzenal: o salário vem em
-   duas vezes, o adiantamento perto do dia 15 e o saldo no fim do mês (o holerite do mês desconta o adiantamento). */
+   duas vezes, o adiantamento perto do dia 15 e o saldo no fim do mês (o holerite do mês desconta o adiantamento).
+   SemanaDeTrabalho: os dias de trabalho por semana, 5 (segunda a sexta) ou 6 (segunda a sábado); as férias recomendadas
+   contam a folga por ela (#850). */
 CREATE TABLE IF NOT EXISTS Emprego
 (
     Id                 INTEGER NOT NULL CONSTRAINT PK_Emprego PRIMARY KEY AUTOINCREMENT,
@@ -698,6 +700,7 @@ CREATE TABLE IF NOT EXISTS Emprego
     Dependentes        INTEGER NOT NULL DEFAULT 0,
     ContaId            INTEGER NULL,
     AdiantamentoQuinzenal INTEGER NOT NULL DEFAULT 0,
+    SemanaDeTrabalho   INTEGER NOT NULL DEFAULT 5,
     -- Preenchido pela API; sem DEFAULT no banco.
     CriadoEm           TEXT    NOT NULL,
     CONSTRAINT FK_Emprego_Conta FOREIGN KEY (ContaId) REFERENCES Conta (Id) ON DELETE SET NULL
@@ -810,7 +813,8 @@ CREATE INDEX IF NOT EXISTS IX_HoleriteLancamento_Holerite ON HoleriteLancamento 
 /* Trabalho: 13º salário (#214, ADR 0065)                              */
 /* ------------------------------------------------------------------ */
 /* O 13º é calculado (salário, média das horas extras dos holerites do ano e os avos). Aqui fica só o que a pessoa
-   informa: quando e quanto recebeu da 1ª parcela (até 30/11, ou adiantada nas férias). Sem linha, vale o padrão. */
+   informa: quando e quanto recebeu da 1ª parcela (até 30/11, ou adiantada nas férias). Sem linha, vale o padrão.
+   As colunas "Lida" são o que o holerite do 13º em PDF trouxe (#766), para o lido × calculado e o FGTS. */
 CREATE TABLE IF NOT EXISTS DecimoTerceiro
 (
     EmpregoId            INTEGER NOT NULL,
@@ -818,6 +822,12 @@ CREATE TABLE IF NOT EXISTS DecimoTerceiro
     PrimeiraParcelaEm    TEXT    NULL,
     PrimeiraParcelaValor TEXT    NULL,
     AtualizadoEm         TEXT    NOT NULL,
+    PrimeiraLidaValor    TEXT    NULL,
+    PrimeiraLidaFgts     TEXT    NULL,
+    SegundaLidaInss      TEXT    NULL,
+    SegundaLidaIrrf      TEXT    NULL,
+    SegundaLidaLiquido   TEXT    NULL,
+    SegundaLidaFgts      TEXT    NULL,
     CONSTRAINT PK_DecimoTerceiro PRIMARY KEY (EmpregoId, Ano),
     CONSTRAINT FK_DecimoTerceiro_Emprego FOREIGN KEY (EmpregoId) REFERENCES Emprego (Id) ON DELETE CASCADE
 );
@@ -954,3 +964,19 @@ CREATE TABLE IF NOT EXISTS NoticiaFonte
     TentadaEm    TEXT NOT NULL,
     Erro         TEXT NULL
 );
+
+/* ------------------------------------------------------------------ */
+/* Trabalho: feriados locais (#850, ADR 0065)                          */
+/* ------------------------------------------------------------------ */
+/* Os feriados estaduais e municipais que a pessoa cadastra, para a recomendação das férias; os nacionais e os móveis
+   (Páscoa) são calculados no código. RepeteTodoAno: vale no mesmo dia e mês de todo ano; senão, só na Data. Valem para
+   todos os empregos. O nome indica a cidade: é dado pessoal (docs/DADOS-PESSOAIS.md). */
+CREATE TABLE IF NOT EXISTS FeriadoLocal
+(
+    Id            INTEGER NOT NULL CONSTRAINT PK_FeriadoLocal PRIMARY KEY AUTOINCREMENT,
+    Data          TEXT    NOT NULL,
+    Nome          TEXT    NOT NULL,
+    RepeteTodoAno INTEGER NOT NULL DEFAULT 0,
+    CriadoEm      TEXT    NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS UX_FeriadoLocal_Data_Nome ON FeriadoLocal (Data, Nome);

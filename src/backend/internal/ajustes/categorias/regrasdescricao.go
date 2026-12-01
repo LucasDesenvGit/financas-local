@@ -189,7 +189,7 @@ func (s *Servico) criarRegraDescricao(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) atualizarRegraDescricao(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -239,7 +239,7 @@ func lerAtributosDaRegraDescricao(w http.ResponseWriter, r *http.Request) (struc
 
 // excluirRegraDescricao: as transações com o nome dado pela regra voltam ao nome do banco (ou de outra regra).
 func (s *Servico) excluirRegraDescricao(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -334,7 +334,7 @@ func (s *Servico) recategorizar(ctx context.Context, tx *sql.Tx, lista []*transa
 			continue
 		}
 		nova := rs.Resolver(t)
-		if mesmoId(nova, t.CategoriaId) {
+		if tipos.MesmoId(nova, t.CategoriaId) {
 			continue
 		}
 		t.CategoriaId = nova

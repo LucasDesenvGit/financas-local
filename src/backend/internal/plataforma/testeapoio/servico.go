@@ -100,7 +100,7 @@ func (s *ServicoDeFora) Em(metodo, caminho string, respostas ...RespostaDeFora) 
 	s.rotas[metodo+" "+caminho] = respostas
 }
 
-// Exigir confere um cabeçalho em todo pedido (o User-Agent e o Accept que o .NET manda): diferente é erro do teste.
+// Exigir confere um cabeçalho em todo pedido (o User-Agent e o Accept que o cliente manda): diferente é erro do teste.
 func (s *ServicoDeFora) Exigir(cabecalho, valor string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

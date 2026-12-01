@@ -857,6 +857,8 @@ export enum RegimeEmprego { Clt = 1, Estagio = 2, Pj = 3 }
 /** Uma vigência do salário: o bruto a partir de um mês (sempre o dia 1). */
 export interface SalarioVigencia { id: number; inicio: string; salarioBruto: number; }
 
+export type SemanaDeTrabalho = 5 | 6;
+
 export interface Emprego {
   id: number;
   empregador: string;
@@ -870,6 +872,8 @@ export interface Emprego {
   contaNome: string | null;
   /** O salário vem em duas vezes: o adiantamento perto do dia 15 e o saldo no fim do mês. */
   adiantamentoQuinzenal: boolean;
+  /** Dias de trabalho por semana: 5 (segunda a sexta, o padrão) ou 6 (segunda a sábado). As férias recomendadas contam a folga por ela (#851). */
+  semanaDeTrabalho: SemanaDeTrabalho;
   /** Do mais novo para o mais antigo. */
   salarios: SalarioVigencia[];
 }
@@ -884,6 +888,7 @@ export interface SalvarEmprego {
   dependentes: number;
   contaId: number | null;
   adiantamentoQuinzenal: boolean;
+  semanaDeTrabalho: SemanaDeTrabalho;
   /** Só ao criar: o primeiro salário, no mês da admissão. */
   salarioBruto?: number;
 }
@@ -948,6 +953,10 @@ export interface CalculoHolerite {
   proventos: LinhaHolerite[]; descontos: LinhaHolerite[];
   totalProventos: number; totalDescontos: number; liquido: number; baseInss: number;
   inss: CalculoInss | null; irrf: CalculoIrrf | null; fgtsDoMes: number; semEncargos: boolean;
+  /** #766: o holerite lido traz o 13º junto (o FGTS dele já está no do mês). */
+  trazDecimo?: boolean;
+  /** Só do PDF: o adiantamento que o holerite desconta. Já caiu na conta no mês, então está no líquido. */
+  adiantamento?: number;
 }
 
 export interface Holerite {
@@ -973,12 +982,21 @@ export interface PreviaHoleritePdf {
   totalVencimentos: number | null; totalDescontos: number | null; liquido: number | null; salarioBase: number | null;
   baseInss: number | null; baseFgts: number | null; fgtsDoMes: number | null; baseIrrf: number | null;
   provas: ProvaHolerite[]; comparacoes: ComparacaoHolerite[]; avisos: string[]; existente: Holerite | null;
+  /** #766: o PDF é do 13º (nulo, é um holerite comum). */
+  decimo: DecimoDoPdf | null;
 }
+/** #766: junto, o 13º vem no holerite do mês e fica nele; senão vai para o 13º do ano. parcela é 1 ou 2 (0 no junto). */
+export interface DecimoDoPdf { junto: boolean; ano: number; parcela: number; em: string | null; }
+export interface DecimoConfirmado { ano: number; parcela: number; em: string | null; }
 export interface RubricaConfirmada { codigo: string; descricao: string; referencia: string; valor: number; provento: boolean; tipo: TipoLinhaHolerite; }
 export interface ConfirmarHoleritePdf {
   mes: string; rubricas: RubricaConfirmada[]; salarioBase: number | null; baseInss: number | null; baseFgts: number | null; fgtsDoMes: number | null;
+  decimo?: DecimoConfirmado | null;
+  /** #866: a pessoa confirmou que não é o recibo do adiantamento ("Gravar mesmo assim"). */
+  gravarSemAdiantamento: boolean;
 }
-export interface HoleritePdfGravado { holerite: Holerite; desfazer: string; }
+/** Do PDF do 13º, `holerite` é nulo e `decimo` é o 13º do ano; do comum, o contrário. */
+export interface HoleritePdfGravado { holerite: Holerite | null; decimo: DecimoTerceiro | null; desfazer: string; }
 
 /** #214: o 13º salário do ano (estimativa). */
 /**
@@ -997,6 +1015,8 @@ export interface DecimoTerceiro {
   mesesComHolerite: number;
   /** Saiu no ano: o 13º proporcional entra na rescisão. */
   saida: string | null;
+  /** #766: o lido do holerite do 13º em PDF ao lado do calculado; vazio, nenhum PDF foi lido. */
+  lidoDoPdf: ComparacaoHolerite[];
 }
 
 /** #213: as férias. */
@@ -1017,6 +1037,22 @@ export interface PeriodoFerias {
 }
 export interface AgendarFerias { periodoInicio: string; inicio: string; dias: number; diasVendidos: number; adiantarDecimo: boolean; }
 
+/** #851 (ADR 0065): as melhores datas para pedir férias e os feriados que elas emendam. */
+export type OrigemFeriado = 'nacional' | 'movel' | 'local';
+export interface FeriadoDoAno { data: string; nome: string; origem: OrigemFeriado; id: number | null; }
+/** Feriado estadual ou municipal cadastrado: repeteTodoAno vale o mesmo dia e mês em qualquer ano. */
+export interface FeriadoLocal { id: number; data: string; nome: string; repeteTodoAno: boolean; }
+export interface SalvarFeriadoLocal { data: string; nome: string; repeteTodoAno: boolean; }
+/** folgaInicio a folgaFim: a folga seguida (as férias mais os dias de descanso e feriado colados nelas); ganho: a folga menos os dias de férias. */
+export interface JanelaFerias {
+  inicio: string; fim: string; dias: number; folgaInicio: string; folgaFim: string; folgaTotal: number; ganho: number;
+  feriados: FeriadoDoAno[];
+}
+export interface TamanhoFerias { dias: number; janelas: JanelaFerias[]; }
+export interface RecomendacaoFerias {
+  periodoInicio: string; fim: string; fimConcessivo: string; saldo: number; tamanhos: TamanhoFerias[];
+}
+
 /** #216 (ADR 0066): o FGTS, estimado e conferido; fora do patrimônio. Tipo: 1 saldo do app, 2 saque, 3 distribuição. */
 export enum TipoLancamentoFgts { Conferencia = 1, Saque = 2, Distribuicao = 3 }
 export enum MotivoSaqueFgts { Rescisao = 1, SaqueAniversario = 2, Imovel = 3, Outro = 4 }
@@ -1034,6 +1070,8 @@ export interface RecebimentoHolerite extends CreditoSalario { valorLigado: numbe
 export interface SugestaoRecebimento extends CreditoSalario { motivos: string[]; }
 export interface RecebimentosHolerite {
   liquido: number | null; recebido: number; diferenca: number | null;
+  /** #768: o adiantamento descontado no holerite (só o lido do PDF; null se não tem) e o esperado (líquido + adiantamento). */
+  adiantamento: number | null; esperado: number | null;
   recebimentos: RecebimentoHolerite[]; sugestoes: SugestaoRecebimento[]; outros: CreditoSalario[];
 }
 

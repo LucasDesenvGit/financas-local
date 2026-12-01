@@ -94,6 +94,26 @@ import { anoDaUrl, camposDaPrimeira } from './decimo-terceiro';
           </form>
         </section>
       </div>
+      @if (d.lidoDoPdf.length) {
+        <section class="painel-bloco" aria-labelledby="titulo-lido">
+          <h2 id="titulo-lido">Lido do PDF × calculado</h2>
+          <div class="tabela-rolagem">
+            <table class="tabela comparacao">
+              <caption class="so-leitor">Lido do holerite do 13º em PDF × calculado pelo site</caption>
+              <thead><tr><th scope="col"></th><th scope="col" class="direita">Lido do PDF</th><th scope="col" class="direita">Calculado</th>
+                <th scope="col" class="direita">Diferença</th></tr></thead>
+              <tbody>
+                @for (c of d.lidoDoPdf; track c.descricao) {
+                  <tr><th scope="row">{{ c.descricao }}</th><td class="direita">{{ c.lido | currency }}</td>
+                    <td class="direita">{{ c.calculado | currency }}</td><td class="direita">{{ c.diferenca | currency }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="texto-suave">O que vale é o lido. A 1ª parcela lida já vale como a informada acima; o FGTS do 13º, em Trabalho › FGTS,
+            usa o FGTS lido no lugar da estimativa.</p>
+        </section>
+      }
     }
   `,
   styles: [`
@@ -105,6 +125,7 @@ import { anoDaUrl, camposDaPrimeira } from './decimo-terceiro';
     .como-calculei { margin-top: 12px; }
     .como-calculei ul { margin: 6px 0 0; padding-left: 20px; }
     .aviso-estimativa { margin-top: 0; }
+    .comparacao { max-width: 40em; }
   `]
 })
 export class TrabalhoDecimoTerceiroComponent implements OnInit {

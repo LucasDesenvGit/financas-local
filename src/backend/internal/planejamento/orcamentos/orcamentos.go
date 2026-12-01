@@ -11,8 +11,6 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/ajustes/parametros"
@@ -183,9 +181,8 @@ func gravar(ctx context.Context, tx *sql.Tx, categoria, ano, mes int64, valor ti
 
 // excluir: o id que não é número de 32 bits é 404 sem corpo ({id:int}); o que não existe, "Registro não encontrado.".
 func (s *Servico) excluir(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
+	id, ok := respostas.IdDaRota(w, r)
+	if !ok {
 		return
 	}
 	res, err := s.db.ExecContext(r.Context(), `DELETE FROM "Orcamento" WHERE "Id" = ?`, id)

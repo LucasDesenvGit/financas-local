@@ -472,7 +472,7 @@ func TestReclassificarEntradasNosCartoes(t *testing.T) {
 	}
 	for i, c := range casos {
 		e := estadoDe(t, db, ids[i])
-		if e.tipo != c.depois || e.ignorar != c.ignorarDep || !mesmoId(e.categoria, c.catDepois) || e.mudouEm(hoje) != c.muda {
+		if e.tipo != c.depois || e.ignorar != c.ignorarDep || !tipos.MesmoId(e.categoria, c.catDepois) || e.mudouEm(hoje) != c.muda {
 			t.Errorf("%s: tipo %d, ignorar %v, categoria %v, carimbada %v; esperado %d, %v, %v, %v",
 				c.nome, e.tipo, e.ignorar, derreferenciar(e.categoria), e.mudouEm(hoje), c.depois, c.ignorarDep, derreferenciar(c.catDepois), c.muda)
 		}
@@ -482,8 +482,6 @@ func TestReclassificarEntradasNosCartoes(t *testing.T) {
 		t.Errorf("segunda partida mudou %d", n)
 	}
 }
-
-func mesmoId(a, b *int64) bool { return (a == nil && b == nil) || (a != nil && b != nil && *a == *b) }
 
 func derreferenciar(p *int64) any {
 	if p == nil {

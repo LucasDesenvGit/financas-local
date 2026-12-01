@@ -64,7 +64,7 @@ func nomeDe(t *transacoes.Transacao) nomeAntes {
 }
 
 func (a nomeAntes) mudou(t *transacoes.Transacao) bool {
-	return a.descricao != t.Descricao || !mesmoId(a.regra, t.RegraDescricaoId) || a.descricaoManual != t.DescricaoManual
+	return a.descricao != t.Descricao || !tipos.MesmoId(a.regra, t.RegraDescricaoId) || a.descricaoManual != t.DescricaoManual
 }
 
 // regraAntes é a regra de descrição que o renomear em lote reaproveitou, com o nome e a situação de antes.
@@ -80,8 +80,6 @@ type desfazerNome struct {
 	criadas    []int64
 	alteradas  []regraAntes
 }
-
-func mesmoId(a, b *int64) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
 
 // reaplicar aplica as regras às transações que a rota já leu: para cada linha que a consulta acha, vale a mesma instância
 // que a rota já leu, com o que ela já mudou na memória. A consulta é a do banco (o que
@@ -122,7 +120,7 @@ func reaplicar(r *http.Request, tx *sql.Tx, agora tipos.DataHora, proprias []*tr
 // automático o "usar também nas outras" renomearia, com o texto e o tipo escolhidos (sem texto: a descrição do banco,
 // com "é igual a", ou o texto sugerido, com os outros tipos).
 func (s *Servico) previaRenomear(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -191,7 +189,7 @@ func (e erroDeRenomear) Error() string { return string(e) }
 // o erro depois de criar a regra a desfaz junto. O Desfazer guarda o nome de antes de cada transação que mudou e a
 // regra criada.
 func (s *Servico) renomear(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

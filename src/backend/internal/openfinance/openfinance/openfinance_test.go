@@ -64,7 +64,7 @@ func (f *sincronizadorFalso) TestarCredenciais(context.Context) (bool, string, e
 func (f *sincronizadorFalso) ConsultarItem(context.Context, string) (*pluggy.Item, error) {
 	return f.item()
 }
-func (f *sincronizadorFalso) Sincronizar(_ context.Context, conexao *int64, origem string) (sincronizacao.Resultado, error) {
+func (f *sincronizadorFalso) SincronizarDesacoplada(_ context.Context, conexao *int64, origem string) (sincronizacao.Resultado, error) {
 	f.conexoes, f.origens = append(f.conexoes, conexao), append(f.origens, origem)
 	return f.resultado, f.erro
 }
@@ -899,7 +899,7 @@ func TestMesmoId(t *testing.T) {
 		{"diferentes", p(int64(1)), p(int64(2)), false},
 	}
 	for _, caso := range casos {
-		if obtido := mesmoId(caso.a, caso.b); obtido != caso.esperado {
+		if obtido := tipos.MesmoId(caso.a, caso.b); obtido != caso.esperado {
 			t.Errorf("%s: mesmoId = %v", caso.nome, obtido)
 		}
 	}
@@ -1068,6 +1068,14 @@ func TestSincronizar(t *testing.T) {
 		c := novoCenario(t)
 		c.falso.erro = errors.New("banco")
 		conferirStatus(t, c.chamar(t, "POST", "/api/open-finance/sincronizar", ""), 500)
+	})
+	// Regra (#854): a rodada cortada pelo tempo máximo vira a mensagem da tela (200 com sucesso falso), não um 500.
+	t.Run("tempo máximo", func(t *testing.T) {
+		c := novoCenario(t)
+		c.falso.erro = sincronizacao.ErrTempoMaximo
+		r := c.chamar(t, "POST", "/api/open-finance/sincronizar", "")
+		conferirStatus(t, r, 200)
+		testeapoio.ConferirJSON(t, r.Corpo, `{"sucesso":false,"transacoesNovas":0,"transacoesAtualizadas":0,"mensagem":"A sincronização passou do tempo máximo e foi interrompida.","lancamentos":null}`)
 	})
 }
 

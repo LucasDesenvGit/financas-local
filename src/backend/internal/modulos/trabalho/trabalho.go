@@ -11,6 +11,7 @@ import (
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/decimoterceiro"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/emprego"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/feriados"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/ferias"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/fgts"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/modulos/trabalho/holerite"
@@ -30,6 +31,7 @@ type Modulo struct {
 	holerite *holerite.Servico
 	decimo   *decimoterceiro.Servico
 	ferias   *ferias.Servico
+	feriados *feriados.Servico
 	fgts     *fgts.Servico
 	receb    *recebimento.Servico
 	rescisao *rescisao.Servico
@@ -44,9 +46,10 @@ func Novo(db *sql.DB, r relogio.Relogio, log *slog.Logger) *Modulo {
 	decimo := decimoterceiro.NovoServico(db, empregos, holerites, r, log).ComFerias(asFerias)
 	oFgts := fgts.NovoServico(db, empregos, holerites, decimo, asFerias, r, log)
 	return &Modulo{emprego: empregos, holerite: holerites, decimo: decimo, ferias: asFerias, fgts: oFgts,
+		feriados: feriados.NovoServico(db, r, log),
 		receb:    recebimento.NovoServico(db, empregos, holerites, r, log),
 		rescisao: rescisao.NovoServico(db, empregos, holerites, decimo, asFerias, oFgts, r, log),
-		pdf:      holeritepdf.NovoServico(db, empregos, holerites, r, log)}
+		pdf:      holeritepdf.NovoServico(db, empregos, holerites, decimo, r, log)}
 }
 
 // Info é o que Configurações › Módulos mostra.
@@ -64,6 +67,7 @@ func (m *Modulo) Registrar(r *modulos.Rotas) {
 	holerite.Registrar(r, m.holerite)
 	decimoterceiro.Registrar(r, m.decimo)
 	ferias.Registrar(r, m.ferias)
+	feriados.Registrar(r, m.feriados)
 	fgts.Registrar(r, m.fgts)
 	recebimento.Registrar(r, m.receb)
 	rescisao.RegistrarRotas(r, m.rescisao)

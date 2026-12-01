@@ -11,7 +11,6 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/cambio"
@@ -141,9 +140,8 @@ func (s *Servico) historico(w http.ResponseWriter, r *http.Request) {
 // renomear dá um nome ao investimento ("Caixinha viagem", #170); vazio (ou só espaços) volta ao automático. A
 // sincronização não mexe nele. O id que não é número de 32 bits é 404 sem corpo ({id:int}).
 func (s *Servico) renomear(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
+	id, ok := respostas.IdDaRota(w, r)
+	if !ok {
 		return
 	}
 	nome := respostas.CampoTexto{Propriedade: "Nome", Maximo: 120, Opcional: true,

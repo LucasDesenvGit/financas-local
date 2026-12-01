@@ -36,7 +36,7 @@ analises/painel                 93.0
 ajustes/parametros              84.0
 movimentacao/parcelas           100.0
 partida                         100.0
-openfinance/pluggy              96.8
+openfinance/pluggy              98.0
 movimentacao/poucoinformativa   100.0
 ajustes/regrasdescricao         91.3
 analises/relatorios             96.9
@@ -48,7 +48,7 @@ plataforma/segredos             77.7
 patrimonio/selic                93.8
 plataforma/servidor             88.8
 plataforma/sessao               100.0
-openfinance/sincronizacao       85.5
+openfinance/sincronizacao       87.2
 movimentacao/sugestoes          94.9
 plataforma/tarefas              100.0
 plataforma/testeapoio           94.5
@@ -57,5 +57,6 @@ movimentacao/tipolancamento     100.0
 plataforma/tipos                93.3
 movimentacao/transacoes         97.3
 movimentacao/transferencias     91.5
+modulos/trabalho/feriados       90.1
 
 plataforma/banco/esquema/gerar  fora  o gerador do go generate, que não vai no executável
