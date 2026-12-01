@@ -25,7 +25,7 @@ type Executor interface {
 //	conta := fab.Conta(func(c *testeapoio.Conta) { c.Tipo = 3 }) // cartão de crédito
 //
 // Nomes que o banco exige únicos (Categoria.Nome) recebem um número sequencial da fábrica. Os carimbos (CriadoEm,
-// AtualizadoEm) vêm do relógio dado. Os Ids de enum seguem o Entidades/Enums.cs do C# e estão no comentário de
+// AtualizadoEm) vêm do relógio dado. Os Ids de enum estão no comentário de
 // cada campo; o pacote do assunto tem os tipos dele, que este pacote não importa (ver README.md). Campo opcional
 // se preenche com o new do Go 1.26: c.Banco = new("nubank").
 type Fabrica struct {
@@ -66,7 +66,7 @@ func bit(b bool) int64 {
 	return 0
 }
 
-// bitOpcional é o bool? do C#: NULL, 0 ou 1.
+// bitOpcional é o bool opcional da coluna: NULL, 0 ou 1.
 func bitOpcional(b *bool) any {
 	if b == nil {
 		return nil

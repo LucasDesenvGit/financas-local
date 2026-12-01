@@ -11,6 +11,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/movimentacao/transferencias"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/banco"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
 // RegraDto, na ordem dos campos do JSON.
@@ -108,7 +109,7 @@ func (s *Servico) criarRegra(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) atualizarRegra(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -151,7 +152,7 @@ func (s *Servico) atualizarRegra(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) excluirRegra(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -195,7 +196,7 @@ func (s *Servico) reaplicar(w http.ResponseWriter, r *http.Request) {
 			}
 			for _, t := range lote {
 				nova := rs.Resolver(t)
-				if mesmoId(nova, t.CategoriaId) {
+				if tipos.MesmoId(nova, t.CategoriaId) {
 					continue
 				}
 				t.CategoriaId = nova
@@ -223,8 +224,4 @@ func (s *Servico) reaplicar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respostas.JSON(w, http.StatusOK, respostas.ConteudoJSON, map[string]int{"transacoesAtualizadas": alteradas})
-}
-
-func mesmoId(a, b *int64) bool {
-	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
 }

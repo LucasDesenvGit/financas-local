@@ -122,7 +122,7 @@ func TestRegrasPelaRota(t *testing.T) {
 		esperado *int64
 	}{{"sem regra ganha a da regra", semRegra, &mercado.Id}, {"regra de prioridade menor vence", cinema, &lazer.Id},
 		{"manual fica", manual, &mercado.Id}, {"sem regra nem Pluggy fica sem", solta, nil}} {
-		if got := categoriaDe(c.id); !mesmoId(got, c.esperado) {
+		if got := categoriaDe(c.id); !tipos.MesmoId(got, c.esperado) {
 			t.Errorf("%s: categoria %v", c.nome, got)
 		}
 	}

@@ -13,7 +13,6 @@ import (
 	"math"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/ajustes/parametros"
@@ -61,16 +60,6 @@ func (s *Servico) erroInterno(w http.ResponseWriter, r *http.Request, etapa stri
 	}
 	s.log.ErrorContext(r.Context(), "erro nas metas", "origem", "API", "etapa", etapa, "erro", err)
 	servidor.ResponderErroInterno(w)
-}
-
-// idDaRota: o id que não é número de 32 bits é 404 sem corpo ({id:int}).
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
 }
 
 func naoEncontrado(w http.ResponseWriter) {
@@ -419,7 +408,7 @@ func (s *Servico) criar(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) atualizar(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -462,7 +451,7 @@ func (s *Servico) atualizar(w http.ResponseWriter, r *http.Request) {
 // aporte soma (ou subtrai, se negativo) um valor ao progresso da meta: para no zero, conclui ao chegar ao alvo e guarda
 // o que de fato mudou com a data de hoje (#318).
 func (s *Servico) aporte(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -513,7 +502,7 @@ func (s *Servico) aporte(w http.ResponseWriter, r *http.Request) {
 
 // aportes são os da meta, do mais antigo ao mais novo, com a hora de Brasília (CriadoEm é gravado em UTC).
 func (s *Servico) aportes(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -631,7 +620,7 @@ func (s *Servico) prioridades(w http.ResponseWriter, r *http.Request) {
 
 // excluir apaga a meta; os aportes saem junto pela chave estrangeira (ON DELETE CASCADE), como no ExecuteDelete.
 func (s *Servico) excluir(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

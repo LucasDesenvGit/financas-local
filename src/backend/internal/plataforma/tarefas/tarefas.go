@@ -1,4 +1,4 @@
-// Pacote tarefas roda as tarefas em segundo plano (#81): o BackgroundService do .NET com PeriodicTimer.
+// Pacote tarefas roda as tarefas em segundo plano (#81).
 //
 // Quem chama inicia a goroutine, quem cancela é o context (o serviço parou) e quem espera é o sync.WaitGroup de quem
 // iniciou. Desde a #85 o site roda todas as tarefas (tarefas.Todas): câmbio, cripto e a sincronização.
@@ -15,10 +15,9 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/erros"
 )
 
-// Periodica roda ciclo depois de atraso e, dali em diante, a cada intervalo, até o ctx acabar. É o
-// "Task.Delay(atraso) + do { ... } while (await timer.WaitForNextTickAsync())" das tarefas do .NET:
+// Periodica roda ciclo depois de atraso e, dali em diante, a cada intervalo, até o ctx acabar:
 //   - o ticker começa depois do primeiro ciclo esperar o atraso, e um ciclo demorado não acumula voltas (o
-//     time.Ticker descarta as que perdeu, como o PeriodicTimer);
+//     time.Ticker descarta as que perdeu);
 //   - erro do ciclo vira log de erro, e pânico também (com a pilha): a tarefa segue no próximo ciclo e o processo
 //     não cai. O recover fica aqui, em volta de cada ciclo, e não no processo inteiro: um pânico em outro lugar
 //     continua derrubando o Go, que é o certo para um bug fora das tarefas;
@@ -69,7 +68,7 @@ func rodarCiclo(ctx context.Context, log *slog.Logger, nome string, ciclo func(c
 	}
 }
 
-// mensagemDeFalha é a do .NET: a tarefa da sincronização só verifica se é hora, e a falha fala disso.
+// mensagemDeFalha é a mensagem da falha: a tarefa da sincronização só verifica se é hora, e a falha fala disso.
 func mensagemDeFalha(nome string) string {
 	if strings.Contains(nome, "sincronização") {
 		return "Falha na verificação da sincronização automática."
@@ -77,7 +76,7 @@ func mensagemDeFalha(nome string) string {
 	return "Falha na atualização automática d" + nome + "."
 }
 
-// origem é a origem do erro em Configurações › Erros, a mesma do .NET (RegistroErrosLoggerProvider.Origem): o câmbio
+// origem é a origem do erro em Configurações › Erros, a que a tela mostra: o câmbio
 // em "Câmbio", a sincronização em "Open Finance" e, desde a #298, a cripto em "Cripto".
 func origem(nome string) string {
 	switch {
@@ -94,8 +93,7 @@ func origem(nome string) string {
 // Conhecidas são as tarefas em segundo plano do site.
 var Conhecidas = []string{"Sincronizacao", "Cambio", "Cripto"}
 
-// Todas são as tarefas que o site roda (#85: o Go roda todas; até a #86, o Go:Tarefas dizia quais o .NET deixava
-// para o Go).
+// Todas são as tarefas que o site roda.
 func Todas() map[string]bool {
 	todas := map[string]bool{}
 	for _, c := range Conhecidas {

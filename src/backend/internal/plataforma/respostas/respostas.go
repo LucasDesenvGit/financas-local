@@ -28,6 +28,22 @@ func SemCorpo(w http.ResponseWriter, status int) {
 	w.WriteHeader(status)
 }
 
+// IdDaRota lê o {id} da rota como número de 32 bits (a restrição {id:int}). O que não é número de 32 bits não casa
+// com a rota e cai no 404 sem corpo: a resposta já foi escrita e o retorno é false.
+func IdDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) { return idDaRota(w, r, 32) }
+
+// IdLongDaRota é o IdDaRota para o {id:long}, de 64 bits.
+func IdLongDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) { return idDaRota(w, r, 64) }
+
+func idDaRota(w http.ResponseWriter, r *http.Request, bits int) (int64, bool) {
+	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, bits)
+	if err != nil {
+		SemCorpo(w, http.StatusNotFound)
+		return 0, false
+	}
+	return id, true
+}
+
 // CortarUtf16 corta o texto em n caracteres UTF-16, sem partir um caractere no meio.
 func CortarUtf16(s string, n int) string {
 	usados := 0

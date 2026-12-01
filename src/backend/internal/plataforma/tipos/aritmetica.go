@@ -21,7 +21,7 @@ const casasDoInt64 = 19
 var ErrDivisaoPorZero = errors.New("divisão por zero")
 
 // ErrEstouro: o resultado não cabe nos 96 bits do decimal.
-var ErrEstouro = errors.New("o resultado não cabe num decimal do C#")
+var ErrEstouro = errors.New("o resultado não cabe num decimal")
 
 // limite96 é 2^96: o decimal guarda o número sem a vírgula em 96 bits.
 var limite96 = new(big.Int).Lsh(big.NewInt(1), 96)

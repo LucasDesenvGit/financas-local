@@ -10,7 +10,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"strconv"
 	"strings"
 	"unicode"
 
@@ -55,16 +54,6 @@ func Registrar(mux *http.ServeMux, s *Servico) {
 func (s *Servico) hoje() tipos.Data { return relogio.Hoje(s.relogio) }
 
 func (s *Servico) agora() tipos.DataHora { return tipos.NovaDataHora(s.relogio.Agora()) }
-
-// idDaRota: o que não é número de 32 bits não casa com a rota, e a resposta é 404 sem corpo.
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
-}
 
 // erroInterno responde 500, com o erro no log; requisição cancelada não responde nem registra.
 func (s *Servico) erroInterno(w http.ResponseWriter, r *http.Request, etapa string, err error) {
@@ -428,14 +417,12 @@ func reservaDesde(antes, depois conta, hoje tipos.Data) *tipos.Data {
 		return nil
 	}
 	mudou := antes.ReservaNome == nil || antes.ReservaDesde == nil || antes.FormaCobranca != depois.FormaCobranca ||
-		!mesmoId(antes.ContaId, depois.ContaId) || (!antes.Ativa && depois.Ativa)
+		!tipos.MesmoId(antes.ContaId, depois.ContaId) || (!antes.Ativa && depois.Ativa)
 	if mudou {
 		return &hoje
 	}
 	return antes.ReservaDesde
 }
-
-func mesmoId(a, b *int64) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
 
 // aparado é o string.IsNullOrWhiteSpace(x) ? null : x.Trim().
 func aparado(x *string) *string {
@@ -460,7 +447,7 @@ func (s *Servico) criar(w http.ResponseWriter, r *http.Request) {
 
 // atualizar é o PUT: a conta a pagar que não existe é 404, antes da validação.
 func (s *Servico) atualizar(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -546,7 +533,7 @@ func (s *Servico) ler(ctx context.Context, id int64, c *conta) (bool, error) {
 
 // ligarExtrato é o "é a mesma" (#205): a sugestão do extrato é esta conta a pagar. Grava a chave aparada.
 func (s *Servico) ligarExtrato(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -560,7 +547,7 @@ func (s *Servico) ligarExtrato(w http.ResponseWriter, r *http.Request) {
 
 // desligarExtrato é o "Desfazer" do "é a mesma": a sugestão pode voltar.
 func (s *Servico) desligarExtrato(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -577,7 +564,7 @@ func (s *Servico) mudarChave(w http.ResponseWriter, r *http.Request, id int64, c
 }
 
 func (s *Servico) excluir(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -607,7 +594,7 @@ func (s *Servico) responderAlteradas(w http.ResponseWriter, r *http.Request, res
 // (#691, ADR 0063), saindo dele, na conta do Open Finance, com o "Desfazer". Em conta do Open Finance sem cofrinho, o
 // pagamento chega pela sincronização.
 func (s *Servico) pagar(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -700,7 +687,7 @@ func (s *Servico) pagar(w http.ResponseWriter, r *http.Request) {
 
 // desfazerPagamento é o "Desfazer" da última baixa pelo cofrinho (#691): o lançamento sai e a conta a pagar volta.
 func (s *Servico) desfazerPagamento(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -712,7 +699,7 @@ func (s *Servico) desfazerPagamento(w http.ResponseWriter, r *http.Request) {
 
 // ajustarPagamento é o "Ajustar valor" da última baixa pelo cofrinho (#691): a conta de consumo que veio diferente.
 func (s *Servico) ajustarPagamento(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

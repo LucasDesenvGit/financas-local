@@ -26,7 +26,7 @@ func AgoraEmBrasilia(ano int, mes time.Month, dia, hora, minuto int) relogio.Fix
 	return relogio.Fixo{Instante: time.Date(ano, mes, dia, hora, minuto, 0, 0, relogio.Brasilia).UTC()}
 }
 
-// Dia é um atalho para tipos.NovaData (o DateOnly do C#).
+// Dia é um atalho para tipos.NovaData.
 func Dia(ano int, mes time.Month, dia int) tipos.Data { return tipos.NovaData(ano, mes, dia) }
 
 // Valor lê um decimal escrito no teste ("-12.50"), guardando a escala. Entra em pânico se o texto não for um
