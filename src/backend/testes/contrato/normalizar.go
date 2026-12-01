@@ -15,12 +15,12 @@ import (
 // dinheiro, datas de negócio, mensagens) fica cru, porque o Go tem de produzir exatamente o mesmo.
 //
 // O que é trocado, e por quê (detalhes no README.md):
-//   - data e hora que saiu do relógio do processo: o servidor sobe com o relógio em Inicio (faketime no .NET), mas o
+//   - data e hora que saiu do relógio do processo: o servidor sobe com o relógio em Inicio (faketime), mas o
 //     relógio anda, e cada execução cai em outra fração de segundo. Vira "<relógio +N min, formato>", com N os
 //     minutos desde Inicio: um horário em outro fuso (3 h antes) fica fora da janela e aparece cru na diferença;
 //   - GUID gerado na hora (carimbo de segurança): "<GUID>" ou "<guid>", guardando se veio em maiúsculas;
 //   - a versão do sistema (calculada a cada merge, ADR 0070): "<versao>";
-//   - a pasta temporária dos dados: "<dados>", com o resto do caminho com "/" (no Windows o .NET e o Go usam "\\", e o
+//   - a pasta temporária dos dados: "<dados>", com o resto do caminho com "/" (no Windows o caminho usa "\\", e o
 //     esperado gravado no Linux vale nos dois);
 //   - o hash da senha (sal aleatório): "<hash v3 ...>" com os parâmetros, que têm de ser os mesmos;
 //   - o segredo cifrado da Configuracao: "<segredo cifrado>";
@@ -154,14 +154,14 @@ func (n Normalizador) colunaTexto(tabela, coluna, valor string) string {
 		return hashSenha(valor)
 	}
 	if tabela == "Configuracao" && coluna == "Valor" && (strings.HasPrefix(valor, "CfDJ8") || strings.HasPrefix(valor, "v2:")) {
-		return "<segredo cifrado>" // Data Protection no .NET, "v2:" no Go: muda a cada gravação
+		return "<segredo cifrado>" // "v2:" (ou o "CfDJ8" do Data Protection, em banco antigo): muda a cada gravação
 	}
 	return n.texto(valor)
 }
 
 // hashSenha descreve um hash do PasswordHasher do ASP.NET Identity, formato v3 (0x01, PRF, iterações, tamanho do
-// sal, sal, chave; inteiros em big-endian). O sal é aleatório; o resto tem de ser igual para o .NET ler a senha que
-// o Go gravou. https://github.com/dotnet/aspnetcore/blob/main/src/Identity/Extensions.Core/src/PasswordHasher.cs
+// sal, sal, chave; inteiros em big-endian). O sal é aleatório; o resto tem de ser igual para ler também a senha
+// gravada pelo .NET. https://github.com/dotnet/aspnetcore/blob/main/src/Identity/Extensions.Core/src/PasswordHasher.cs
 func hashSenha(valor string) string {
 	b, err := base64.StdEncoding.DecodeString(valor)
 	if err != nil || len(b) < 13 || b[0] != 0x01 {

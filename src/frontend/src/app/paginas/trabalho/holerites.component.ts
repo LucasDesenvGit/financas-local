@@ -14,7 +14,7 @@ import { HoleritesDetalheComponent } from './holerites-detalhe.component';
 import { HoleritesListaComponent } from './holerites-lista.component';
 import { HoleritesSenhaComponent } from './holerites-senha.component';
 import { HoleritePdfPreviaComponent } from './holerite-pdf-previa.component';
-import { LinhaPrevia, linhasDaPrevia, mesDoPdf, motivoDaRecusa, paraBase64, paraConfirmar, problemaDoArquivo } from './holerite-pdf';
+import { EscolhaDecimo, LinhaPrevia, escolhaDoDecimo, linhasDaPrevia, mesDoPdf, motivoDaRecusa, paraBase64, paraConfirmar, problemaDoArquivo } from './holerite-pdf';
 
 /**
  * #211 (ADR 0065): Trabalho › Holerites. A lista dos meses (bruto, descontos, líquido) e o holerite escolhido: os
@@ -49,9 +49,9 @@ import { LinhaPrevia, linhasDaPrevia, mesDoPdf, motivoDaRecusa, paraBase64, para
           <app-holerites-senha [arquivo]="arquivoAtual()" [restantes]="fila().length" [ocupado]="ocupado()"
             (abrirComSenha)="lerPdf($event)" (pular)="pularPdf()" />
         } @else if (previa(); as p) {
-          <app-holerite-pdf-previa [previa]="p" [linhas]="linhasPdf()" [mes]="mesPdf()" [arquivo]="arquivoAtual()"
+          <app-holerite-pdf-previa [previa]="p" [linhas]="linhasPdf()" [mes]="mesPdf()" [decimo]="decimoPdf()" [arquivo]="arquivoAtual()"
             [pagaEmDuasVezes]="emprego()!.adiantamentoQuinzenal"
-            [restantes]="fila().length" [ocupado]="ocupado()" (linhasMudaram)="linhasPdf.set($event)" (mesMudou)="mudarMesPdf($event)"
+            [restantes]="fila().length" [ocupado]="ocupado()" (linhasMudaram)="linhasPdf.set($event)" (mesMudou)="mudarMesPdf($event)" (decimoMudou)="decimoPdf.set($event)"
             (confirmar)="confirmarPdf()" (cancelar)="pularPdf()" />
         } @else if (aberto(); as h) {
           <app-holerites-detalhe [holerite]="h" [lancamentos]="lancamentos()" [mudou]="mudou()" [ocupado]="ocupado()"
@@ -86,6 +86,8 @@ export class TrabalhoHoleritesComponent implements OnInit {
   readonly previa = signal<PreviaHoleritePdf | null>(null);
   readonly linhasPdf = signal<LinhaPrevia[]>([]);
   readonly mesPdf = signal<string | null>(null);
+  /** #766: o PDF é do 13º: o ano, a parcela e a data que a pessoa confirma (null, é do mês). */
+  readonly decimoPdf = signal<EscolhaDecimo | null>(null);
   readonly pedindoSenha = signal(false);
   readonly arquivoAtual = signal('');
   readonly fila = signal<File[]>([]);
@@ -249,6 +251,7 @@ export class TrabalhoHoleritesComponent implements OnInit {
         this.previa.set(p);
         this.linhasPdf.set(linhasDaPrevia(p));
         this.mesPdf.set(mesDoPdf(p));
+        this.decimoPdf.set(escolhaDoDecimo(p));
       },
       error: (err) => {
         this.ocupado.set(false);
@@ -275,17 +278,27 @@ export class TrabalhoHoleritesComponent implements OnInit {
   confirmarPdf(): void {
     const e = this.emprego();
     const p = this.previa();
-    const mes = this.mesPdf();
-    if (!e || !p || !mes) return;
+    const decimo = this.decimoPdf();
+    const mes = this.mesPdf() ?? (decimo ? '' : null);
+    if (!e || !p || mes === null) return;
     this.ocupado.set(true);
-    this.api.confirmarHoleritePdf(e.id, paraConfirmar(p, this.linhasPdf(), mes, e.adiantamentoQuinzenal)).subscribe({
+    this.api.confirmarHoleritePdf(e.id, paraConfirmar(p, this.linhasPdf(), mes, e.adiantamentoQuinzenal, decimo)).subscribe({
       next: (g) => {
         this.ocupado.set(false);
+        const ultimo = !this.fila().length;
+        if (decimo) {
+          const nome = `13º de ${decimo.ano} (${decimo.parcela}ª parcela)`;
+          this.avisos.sucesso(`${nome} gravado, lido do PDF. O holerite do mês não mudou.`,
+            { rotulo: 'Desfazer', executar: () => this.desfazerPdf(e.id, g.desfazer, nome) });
+          this.proximoPdf();
+          if (ultimo) this.router.navigate(['/trabalho/decimo-terceiro'], { queryParams: { ano: decimo.ano } });
+          return;
+        }
+        if (!g.holerite) return;
         const nomeMes = nomeDoMes(g.holerite.mes);
         this.avisos.sucesso(`Holerite de ${nomeMes} gravado, lido do PDF.`,
-          { rotulo: 'Desfazer', executar: () => this.desfazerPdf(e.id, g.desfazer, nomeMes) });
+          { rotulo: 'Desfazer', executar: () => this.desfazerPdf(e.id, g.desfazer, `o holerite de ${nomeMes}`) });
         this.recarregarLista();
-        const ultimo = !this.fila().length;
         this.proximoPdf();
         if (ultimo) this.mostrar(g.holerite);
       },
@@ -293,10 +306,10 @@ export class TrabalhoHoleritesComponent implements OnInit {
     });
   }
 
-  private desfazerPdf(empregoId: number, chave: string, nomeMes: string): void {
+  private desfazerPdf(empregoId: number, chave: string, nome: string): void {
     this.api.desfazerHoleritePdf(empregoId, chave).subscribe({
       next: () => {
-        this.avisos.sucesso(`Desfeito: o holerite de ${nomeMes} voltou ao que era antes do PDF.`);
+        this.avisos.sucesso(`Desfeito: ${nome} voltou ao que era antes do PDF.`);
         this.recarregarLista();
         const h = this.aberto();
         if (h) {

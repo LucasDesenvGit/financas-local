@@ -16,6 +16,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/banco"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/texto"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
 // categoriaDto é o CategoriaPluggyDto.
@@ -125,7 +126,7 @@ func (s *Servico) reaplicar(ctx context.Context, id string) (int, error) {
 		}
 		for _, t := range lista {
 			nova := regras.Resolver(t)
-			if mesmoId(nova, t.CategoriaId) {
+			if tipos.MesmoId(nova, t.CategoriaId) {
 				continue
 			}
 			t.CategoriaId = nova
@@ -160,8 +161,4 @@ func comSubcategorias(ctx context.Context, tx *sql.Tx, id string) ([]any, error)
 		ids = append(ids, sub)
 	}
 	return ids, linhas.Err()
-}
-
-func mesmoId(a, b *int64) bool {
-	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
 }

@@ -899,7 +899,7 @@ func TestMesmoId(t *testing.T) {
 		{"diferentes", p(int64(1)), p(int64(2)), false},
 	}
 	for _, caso := range casos {
-		if obtido := mesmoId(caso.a, caso.b); obtido != caso.esperado {
+		if obtido := tipos.MesmoId(caso.a, caso.b); obtido != caso.esperado {
 			t.Errorf("%s: mesmoId = %v", caso.nome, obtido)
 		}
 	}

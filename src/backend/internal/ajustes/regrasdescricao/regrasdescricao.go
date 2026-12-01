@@ -160,16 +160,12 @@ func (rs *Regras) Aplicar(t *transacoes.Transacao) bool {
 		ultima := cadeia[len(cadeia)-1]
 		descricao, regraId = ultima.NovaDescricao, &ultima.Id
 	}
-	if t.Descricao == descricao && mesmoId(t.RegraDescricaoId, regraId) {
+	if t.Descricao == descricao && tipos.MesmoId(t.RegraDescricaoId, regraId) {
 		return false
 	}
 	t.Descricao = descricao
 	t.RegraDescricaoId = regraId
 	return true
-}
-
-func mesmoId(a, b *int64) bool {
-	return (a == nil && b == nil) || (a != nil && b != nil && *a == *b)
 }
 
 // ondeNomeAutomatico é o filtro das transações de nome automático, no SQL.

@@ -6,8 +6,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"strconv"
-	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/auditoria"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/configuracao"
@@ -141,20 +139,9 @@ func (s *Servico) Listar(ctx context.Context, f filtro) (PaginaErrosDto, error) 
 	return p, origens.Err()
 }
 
-// idDaRota é a restrição {id:long} da rota: o que não é um long não casa com a rota, e cai no 404 sem corpo do
-// MapFallback.
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 64)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
-}
-
 // detalhe devolve a categoria e a pilha: só quando a pessoa abre o detalhe (podem ter alguns KB cada).
 func (s *Servico) detalhe(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdLongDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -172,7 +159,7 @@ func (s *Servico) detalhe(w http.ResponseWriter, r *http.Request) {
 
 // situacao marca um erro como resolvido (com a hora) ou o reabre.
 func (s *Servico) situacao(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdLongDaRota(w, r)
 	if !ok {
 		return
 	}

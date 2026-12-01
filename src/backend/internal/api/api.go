@@ -5,7 +5,7 @@
 // assim, assuntos feitos em paralelo (#75, #77, #81) não mexem nas mesmas linhas. No merge, conflito neste arquivo é
 // sempre "fique com as duas linhas" (e o gofmt põe os imports em ordem).
 //
-// Desde a #86 o Go atende todas as rotas, sem o .NET na frente. Quem põe a autenticação na frente deste mux é o
+// O Go atende todas as rotas. Quem põe a autenticação na frente deste mux é o
 // cmd/financas (autenticacao.Proteger). O desenho das peças está em docs/arquitetura/componentes.md (#464).
 package api
 
@@ -64,7 +64,7 @@ type Montado struct {
 	Modulos       *modulos.Catalogo      // os módulos (ADR 0064): o cmd/financas roda as tarefas deles
 }
 
-// Montar monta os assuntos. Caminho sem rota recebe 404 sem corpo, como o MapFallback("/api/{**caminho}") do .NET.
+// Montar monta os assuntos. Caminho sem rota recebe 404 sem corpo.
 func Montar(d Dependencias) Montado {
 	if d.Contexto == nil {
 		d.Contexto = context.Background()
@@ -76,7 +76,7 @@ func Montar(d Dependencias) Montado {
 	})
 
 	// Uma linha por assunto, na ordem do épico #70.
-	saude.Registrar(mux, d.DB, d.Log, d.Relogio) // #231: o exemplo que passa pelo caminho todo (front-end → .NET → Go → banco)
+	saude.Registrar(mux, d.DB, d.Log, d.Relogio) // #231: o exemplo que passa pelo caminho todo (front-end → Go → banco)
 	par := parametros.Novo(parametros.Opcoes{
 		DB: d.DB, Relogio: d.Relogio, Log: d.Log, Versao: versao.Atual,
 		CaminhoBanco: d.Config.BancoCaminho, PastaChaves: d.Config.PastaChaves, Padroes: parametros.PadroesDoAppsettings(d.Config),

@@ -33,6 +33,10 @@ type Resposta struct {
 	Calculo
 	// Saida: a pessoa saiu no ano; o 13º proporcional entra na rescisão.
 	Saida *tipos.Data `json:"saida"`
+	// Comparacoes é o lido do holerite do 13º em PDF ao lado do calculado (#766); vazio, nenhum PDF foi lido.
+	Comparacoes []holerite.Comparacao `json:"lidoDoPdf"`
+	// Lidos é o lido de cada parcela, para o FGTS (fgts.depositos); não vai para a API.
+	Lidos Lidos `json:"-"`
 }
 
 // Servico calcula o 13º e guarda a 1ª parcela informada.
@@ -112,10 +116,21 @@ func (s *Servico) Obter(ctx context.Context, empregoId int64, ano int) (Resposta
 	}
 	entrada := Entrada{Ano: ano, Avos: avos, SalarioBase: salario.SalarioBruto, SomaVariaveis: soma, MesesComHolerite: meses,
 		Dependentes: e.Dependentes, Inss: tInss, Irrf: tIrrf}
-	err = s.db.QueryRowContext(ctx, `SELECT "PrimeiraParcelaEm", "PrimeiraParcelaValor" FROM "DecimoTerceiro"
-		WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&entrada.PrimeiraEm, &entrada.PrimeiraValor)
+	var lidaValor, lidaFgts, liquido, fgtsDaSegunda *tipos.Decimal
+	var inss, irrf tipos.Decimal // o INSS e o IRRF lidos vêm com o líquido; sem a 2ª lida, ficam zero e não são usados
+	err = s.db.QueryRowContext(ctx, `SELECT "PrimeiraParcelaEm", "PrimeiraParcelaValor", "PrimeiraLidaValor", "PrimeiraLidaFgts",
+		COALESCE("SegundaLidaInss", '0'), COALESCE("SegundaLidaIrrf", '0'), "SegundaLidaLiquido", "SegundaLidaFgts" FROM "DecimoTerceiro"
+		WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&entrada.PrimeiraEm, &entrada.PrimeiraValor, &lidaValor, &lidaFgts, &inss, &irrf,
+		&liquido, &fgtsDaSegunda)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return Resposta{}, fmt.Errorf("ler a 1ª parcela: %w", err)
+	}
+	var lidos Lidos
+	if lidaValor != nil {
+		lidos.Primeira = &LidaPrimeira{Valor: *lidaValor, Fgts: lidaFgts}
+	}
+	if liquido != nil {
+		lidos.Segunda = &LidaSegunda{Liquido: *liquido, Inss: inss, Irrf: irrf, Fgts: fgtsDaSegunda}
 	}
 	// Sem a 1ª informada, a que veio com as férias do ano (#213, revisão do #701): paga até 2 dias antes do início, no
 	// valor que as férias pagaram (a metade da remuneração do mês delas, e não a do 13º).
@@ -128,7 +143,8 @@ func (s *Servico) Obter(ctx context.Context, empregoId int64, ano int) (Resposta
 			entrada.PrimeiraEm, entrada.ValorDasFerias, entrada.PrimeiraComFerias = pagamento, valor, true
 		}
 	}
-	return Resposta{Calculo: Calcular(entrada), Saida: saida}, nil
+	c := Calcular(entrada)
+	return Resposta{Calculo: c, Saida: saida, Comparacoes: Comparar(c, lidos), Lidos: lidos}, nil
 }
 
 // DefinirPrimeira guarda quando e quanto veio a 1ª parcela (os dois nulos: volta ao padrão, metade até 30/11, porque o
@@ -160,9 +176,13 @@ func (s *Servico) DefinirPrimeira(ctx context.Context, empregoId int64, ano int,
 	return s.Obter(ctx, empregoId, ano)
 }
 
+// ErrInvalido é a família dos erros de validação, para quem chama de fora do pacote (a mensagem é o Error()).
+var ErrInvalido = errors.New("dados inválidos")
+
 type erroDeValidacao string
 
 func (e erroDeValidacao) Error() string { return string(e) }
+func (e erroDeValidacao) Unwrap() error { return ErrInvalido }
 
 func caminho(w http.ResponseWriter, r *http.Request) (int64, int, bool) {
 	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64) // id que não é número vira 0: o emprego não existe (404)

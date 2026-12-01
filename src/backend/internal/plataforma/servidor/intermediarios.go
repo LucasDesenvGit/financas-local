@@ -105,7 +105,7 @@ func hostPermitido(host string, permitidos []string) bool {
 	return false
 }
 
-// mensagemErroInterno é o corpo do 500, como o System.Text.Json escreve (ele troca o que não é ASCII por \uXXXX).
+// mensagemErroInterno é o corpo do 500, com o que não é ASCII escapado por \uXXXX, como no JSON já gravado.
 var mensagemErroInterno = []byte(`{"mensagem":"` +
 	EscaparComoDotnet("Ocorreu um erro interno. Ele foi registrado em Configurações › Erros.") + `"}`)
 

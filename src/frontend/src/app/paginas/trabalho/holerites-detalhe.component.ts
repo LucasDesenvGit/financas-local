@@ -114,11 +114,10 @@ import { nomeDoMes } from './salario';
             <tfoot>
               <tr><th scope="row">Totais</th><td class="direita">{{ c.totalProventos | currency }}</td>
                 <td class="direita">{{ c.totalDescontos | currency }}</td></tr>
-              <tr class="liquido"><th scope="row" colspan="2">{{ lido() ? 'Líquido' : 'Líquido estimado' }}</th><td class="direita">{{ c.liquido | currency }}</td></tr>
               @if (c.adiantamento) {
                 <tr class="parcela"><th scope="row" colspan="2">Adiantamento (já recebido)</th><td class="direita">{{ c.adiantamento | currency }}</td></tr>
-                <tr class="parcela"><th scope="row" colspan="2">Saldo do fim do mês</th><td class="direita">{{ c.liquido - c.adiantamento | currency }}</td></tr>
               }
+              <tr class="liquido"><th scope="row" colspan="2">{{ lido() ? 'Líquido' : 'Líquido estimado' }}</th><td class="direita">{{ c.liquido | currency }}</td></tr>
             </tfoot>
           </table>
         </div>

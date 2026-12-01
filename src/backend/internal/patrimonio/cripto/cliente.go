@@ -27,7 +27,7 @@ const (
 )
 
 var (
-	// ErrRede é a HttpRequestException do .NET: sem internet, fonte fora do ar (5xx), tempo esgotado ou limite de
+	// ErrRede é a falha de rede: sem internet, fonte fora do ar (5xx), tempo esgotado ou limite de
 	// pedidos (408 e 429). A tarefa a trata como aviso (tenta de novo no próximo ciclo); o resto é erro.
 	ErrRede = errors.New("falha ao consultar a Binance")
 	// ErrRecusa é a fonte que respondeu e recusou o pedido (os outros 4xx): o bloqueio do WAF (403), o país (451), o
@@ -146,7 +146,7 @@ func texto(item map[string]json.RawMessage, nome string) string {
 	return s
 }
 
-// decimalDoItem: a Binance manda os preços como texto ("372650.00000000"); número também vale, como no .NET.
+// decimalDoItem: a Binance manda os preços como texto ("372650.00000000"); número também vale.
 func decimalDoItem(item map[string]json.RawMessage, nome string) (tipos.Decimal, bool) {
 	bruto, ok := item[nome]
 	if !ok {
