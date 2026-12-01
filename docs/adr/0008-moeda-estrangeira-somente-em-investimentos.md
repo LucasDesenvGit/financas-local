@@ -1,53 +1,54 @@
-# 0008. Moeda estrangeira só em investimentos; demais registros em reais
+# 0008. Moeda estrangeira só em investimentos e na carteira manual
 
-- **Status:** Aceita — o item sobre a carteira manual foi substituído pela [0009](0009-ativos-no-exterior-na-carteira-manual.md)
+- **Status:** Aceita
 - **Data:** 2026-10-16
-- **Relacionadas:** [0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md)
+- **Relacionadas:** [0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md) (PTAX)
 
 ## Contexto
 
-Com a cotação de câmbio disponível ([0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md)), falta decidir **em quais registros** a moeda passa a valer. A necessidade atual é só de **investimentos em outras moedas**; contas, transações, orçamentos e empréstimos continuam sendo em reais.
+Com a cotação de câmbio guardada ([0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md)), falta decidir em quais registros a moeda vale. A necessidade é de investimentos em outras moedas: os do Open Finance e ativos comprados no exterior lançados à mão (ex.: AAPL, VOO). Contas, transações, orçamentos e empréstimos continuam em reais.
 
-Estado do código no momento da decisão:
-
-- A Pluggy envia `currencyCode` em contas, investimentos e empréstimos, e a sincronização já grava esse código na coluna `Moeda` (padrão `'BRL'`) das tabelas `Conta`, `Investimento` e `Emprestimo`. Transações não têm moeda.
-- Os totais somam os valores sem olhar a moeda: o patrimônio no `RelatorioService` e os totais do `CarteiraService` somam `Investimento.Saldo` direto. Um investimento de US$ 1.000 entra como R$ 1.000.
-- A carteira de renda variável lançada à mão (`Ativo`) só aceita códigos da B3, sempre em reais.
+A Pluggy envia `currencyCode` em contas, investimentos e empréstimos, e a sincronização o grava na coluna `Moeda` (padrão `'BRL'`) de `Conta`, `Investimento` e `Emprestimo`. Transações não têm moeda. Para o investidor brasileiro, o que importa é o resultado em reais: o custo de cada compra é o preço em dólar vezes o câmbio daquele dia, e o ganho inclui a variação do dólar.
 
 ## Alternativas consideradas
 
-- **Moeda em todos os registros** (conta, transação, investimento, empréstimo) — modelo completo. Contras: toda soma, orçamento, projeção e relatório passa a converter; transação precisa de valor original + valor em reais + taxa; muito trabalho para uma necessidade que hoje não existe.
-- **Moeda só em investimentos** — resolve a necessidade atual e aproveita a coluna que já existe. Contras: uma conta em dólar (ex.: conta global) ou uma compra internacional no cartão continuam tratadas como reais.
-- **Gravar o valor já convertido** (ex.: `SaldoEmReais`) junto do original — leitura simples. Contras: dado duplicado que envelhece a cada variação do câmbio e precisa ser recalculado; o valor original continuaria sendo a fonte da verdade de qualquer forma.
+- **Moeda em todos os registros:** modelo completo. Contra: toda soma, orçamento, projeção e relatório passa a converter, e a transação precisa de valor original, valor em reais e taxa. Muito trabalho para uma necessidade que não existe.
+- **Gravar o valor já convertido** (ex.: `SaldoEmReais`) junto do original. Contra: dado duplicado que envelhece a cada variação do câmbio.
+- **Na carteira manual, converter no lançamento** e gravar só o preço em reais. Contra: o valor fica congelado no câmbio da compra, o preço original se perde e a cotação automática não funciona.
+- **Na carteira manual, um câmbio médio por ativo.** Contra: compras em datas diferentes têm câmbios diferentes, e o câmbio médio distorce o custo e o lucro de cada venda.
 
 ## Decisão
 
-A única moeda respeitada pelo sistema é a de **`Investimento.Moeda`**:
+A moeda vale só em **`Investimento.Moeda`** e em **`Ativo.Moeda`**; o resto é real.
 
-- `Investimento.Saldo`, `ValorAplicado` e `Rendimento` ficam **na moeda original**, como vêm do Open Finance.
-- A conversão para reais acontece **na leitura**, onde os valores são somados ou comparados, com a última cotação guardada pelo `CambioService` (`ConversorMoeda`, taxa de **compra** da PTAX — a que vale para avaliar um bem em moeda estrangeira). Nenhum valor convertido é gravado.
-- Investimento cuja moeda não tem cotação guardada **fica fora dos totais**, com aviso ao usuário — nunca é somado como se fosse real.
-- `Conta.Moeda` e `Emprestimo.Moeda` continuam sendo gravadas pela sincronização, mas **não são usadas**: contas, transações e empréstimos são tratados como reais.
-- ~~A carteira manual (`Ativo`) continua só em reais.~~ Substituído pela [0009](0009-ativos-no-exterior-na-carteira-manual.md): a carteira manual aceita ativos no exterior.
+**Investimentos do Open Finance**
+- `Saldo`, `ValorAplicado` e `Rendimento` ficam na moeda original, como vêm.
+- A conversão para reais acontece na leitura, onde os valores são somados ou comparados, com a última PTAX de compra guardada (`cambio.Conversor`). Nenhum valor convertido é gravado.
+- Investimento sem cotação da moeda fica fora dos totais, com aviso; nunca é somado como real.
+- `Conta.Moeda` e `Emprestimo.Moeda` são gravadas, mas não usadas. A conta em outra moeda gera um aviso no Painel, sugerindo tirá-la do saldo (#172).
+
+**Carteira manual (`Ativo` e `OperacaoAtivo`)**
+- `Ativo.Moeda` (ISO 4217, padrão `BRL`) é definida no primeiro lançamento e não muda. Ativo em reais é da B3; em outra moeda, usa o código do Yahoo (ex.: `AAPL`, `SAP.DE`) e não pode ser FII nem BDR.
+- `OperacaoAtivo.Cambio` guarda os reais por unidade da moeda naquela operação (`1` para BRL). `PrecoUnitario` e `Taxas` ficam na moeda do ativo.
+- No formulário, o câmbio vem com a PTAX da data e pode ser editado para a taxa da corretora: na compra, a PTAX de venda; na venda, a de compra.
+- Custo, preço médio, lucro realizado e comparação com a Selic usam cada operação convertida pelo próprio câmbio.
+- Valor atual = quantidade × cotação na moeda do ativo × última PTAX de compra. A valorização em reais inclui o câmbio.
+- Proventos são convertidos pela PTAX de compra da data-com (último dia útil anterior, até 7 dias); sem ela, pela última guardada.
+- A cotação vem do Yahoo, com o código sem `.SA`, e é recusada se a moeda informada for diferente da do ativo. O histórico de câmbio é baixado desde a primeira operação, quando as cotações são atualizadas.
 
 ## Consequências
 
-- **Positivas:** nada muda no banco; o escopo da conversão fica limitado aos poucos pontos que somam investimentos; o valor original nunca se perde, e trocar o critério de conversão não exige migrar dados.
+- **Positivas:** o valor original nunca se perde, e trocar o critério de conversão não exige migrar dados; o resultado em reais da carteira manual inclui o câmbio, com o custo real de cada compra; ativos da B3 seguem iguais (moeda BRL, câmbio 1).
 - **Negativas:**
-  - o valor em reais de um investimento muda com o câmbio mesmo sem o investimento mudar, e a cotação usada é a última guardada (pode ter até um dia útil de atraso);
-  - uma conta ou empréstimo em moeda estrangeira, se aparecer, é somado como reais. Desde a #172, a conta em outra moeda gera um **aviso no Painel** (`PainelController`), sugerindo tirá-la do saldo; a conversão continua fora (é o "Quando revisitar" abaixo);
-  - investimento em moeda sem PTAX (fora das 10 moedas da [0007](0007-cotacao-de-cambio-pela-ptax-do-banco-central.md)) nunca entra nos totais: o patrimônio fica menor que o real, avisado no painel e na tela de investimentos;
-  - rentabilidade e comparação com a Selic são calculadas **na moeda do investimento**, sem a variação do câmbio — um investimento em dólar parado mostra 0% mesmo que o dólar suba.
+  - o valor em reais muda com o câmbio mesmo sem o investimento mudar, e a cotação usada pode ter um dia útil de atraso;
+  - conta ou empréstimo em moeda estrangeira é somado como real (só a conta tem aviso);
+  - investimento em moeda sem PTAX nunca entra nos totais: o patrimônio fica menor, com aviso;
+  - a rentabilidade dos investimentos do Open Finance é na moeda deles, sem o câmbio: um investimento em dólar parado mostra 0% mesmo que o dólar suba;
+  - proventos do exterior aparecem brutos (nos EUA, 30% retidos na fonte), então ficam maiores que o recebido;
+  - código do exterior digitado errado só aparece como "sem cotação"; sem cotação da moeda, o ativo é avaliado pelo custo em reais;
+  - a moeda de um ativo não muda: lançou errado, exclui e lança de novo;
+  - o painel de FIIs, a importação pelo extrato e a do Open Finance continuam só para a B3.
 - **Na prática:**
-  - toda soma ou comparação de `Investimento` com outros valores em reais usa `CambioService.ObterConversorAsync` e `ConversorMoeda.ParaReais` (que devolve `null` sem cotação). Hoje passam por ele: o patrimônio (`CarteiraService.ComposicaoAsync`), a reserva líquida (`RelatorioService`), os totais e a distribuição da tela de investimentos (`CarteiraService.MontarAsync`) e `GET /api/investimentos`;
-  - DTOs de investimento expõem `Moeda`, `Saldo` (original) e `SaldoEmReais`; quem soma devolve as moedas que ficaram de fora (`MoedasSemCotacao`).
-
-## Quando revisitar
-
-Abra uma ADR nova que substitua esta quando surgir:
-- uma conta em moeda estrangeira;
-- a necessidade do valor original de compras internacionais no cartão;
-- um empréstimo em moeda estrangeira;
-- ~~ativos de bolsa estrangeira na carteira manual~~ (feito na [0009](0009-ativos-no-exterior-na-carteira-manual.md)).
-
-O ponto de partida já existe: `Conta.Moeda` e `Emprestimo.Moeda` estão gravadas, e as transações precisariam de colunas novas (valor original, moeda e taxa) pelo processo de [BANCO-DE-DADOS.md](../BANCO-DE-DADOS.md).
+  - toda soma de `Investimento` com valores em reais passa por `cambio.Servico.ObterConversor` e `Conversor.ParaReais` (que devolve `nil` sem cotação); quem soma devolve `MoedasSemCotacao`, e os DTOs expõem `Moeda`, `Saldo` e `SaldoEmReais`;
+  - toda conta com `OperacaoAtivo` usa o valor convertido pelo `Cambio` da operação (`carteira.Calcular`), nunca `Quantidade × PrecoUnitario` direto; `Ativo.PrecoAtual` é na moeda do ativo e passa pelo conversor antes de somar;
+  - **quando revisitar:** conta ou empréstimo em moeda estrangeira, ou o valor original de compras internacionais no cartão, pedem ADR nova. `Conta.Moeda` e `Emprestimo.Moeda` já estão gravadas; transações precisariam de colunas novas pelo processo de [BANCO-DE-DADOS.md](../BANCO-DE-DADOS.md).

@@ -1,5 +1,5 @@
 // Pacote cripto é a cotação de criptomoedas em reais (ADR 0073, #81): o último negócio na Binance (até 14/11/2026, no
-// Mercado Bitcoin, ADR 0048), guardado a cada 30 minutos por 30 dias, e a rota GET /api/cripto/cotacoes. O contrato, casos/03-cripto.json, confere.
+// Mercado Bitcoin), guardado a cada 30 minutos por 30 dias, e a rota GET /api/cripto/cotacoes. O contrato, casos/03-cripto.json, confere.
 package cripto
 
 import (

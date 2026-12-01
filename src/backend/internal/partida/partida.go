@@ -1,7 +1,7 @@
 // Pacote partida são as rotinas que acertam dados toda vez que a API sobe (logo depois do
 // EsquemaBanco.Aplicar): sete, sempre nesta ordem, que importa (#444).
 //
-//  1. regras padrão novas, uma vez por banco, com marca em Configuracao (ADR 0038, #172);
+//  1. regras padrão novas, uma vez por banco, com marca em Configuracao (ADR 0037, #172);
 //  2. entrada no cartão é estorno ou pagamento de fatura, nunca receita (ADR 0036, #166);
 //  3. compra parcelada devolvida inteira sai dos relatórios (ADR 0036, #257): precisa da 2, que é quem transforma em
 //     estorno (despesa positiva) a entrada que o banco mandou como receita;

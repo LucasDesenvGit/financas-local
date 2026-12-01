@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-18
-- **Relacionadas:** [0025](0025-tipo-de-lancamento-pelo-open-finance-e-descricao.md) (mesmo titular pelo Open Finance), [0010](0010-reservas-estimadas-pelo-extrato.md) (reservas pelo extrato)
+- **Relacionadas:** [0025](0025-tipo-de-lancamento-pelo-open-finance-e-descricao.md) (mesmo titular pelo Open Finance), [0037](0037-reservas-pelo-valor-do-open-finance.md) (reservas pelo extrato)
 
 ## Contexto
 
@@ -27,7 +27,7 @@ O dado de mesmo titular (`MesmaTitularidade`, ADR 0025) existe só nas transaç�
   1. lançada pelo site como transferência entre contas;
   2. o banco informa o mesmo titular;
   3. o par em outra conta sua (mesmo valor, sinal oposto, até 5 dias);
-  4. dinheiro guardado numa reserva ("Dinheiro reservado/retirado", como na ADR 0010).
+  4. dinheiro guardado numa reserva ("Dinheiro reservado/retirado", como na ADR 0037).
 
   O banco informar **outro** titular vale mais que o par. O resto conta como despesa ou receita, e a categoria continua "Transferências".
 

@@ -21,6 +21,6 @@ Registramos cada decisão de arquitetura como um ADR em `docs/adr/`, no formato 
 
 ## Consequências
 
-- **Positivas:** o motivo de cada escolha fica junto do código e revisável no PR; decisões substituídas continuam legíveis.
+- **Positivas:** o motivo de cada escolha fica junto do código e revisável no PR; decisões substituídas continuam legíveis pelo link do índice (o texto num commit fixo).
 - **Negativas:** mais um artefato para manter; ADR desatualizada engana mais que ADR inexistente, então a revisão do PR precisa conferir.
 - **Na prática:** `docs/ARQUITETURA.md` descreve o estado atual e aponta para as ADRs; `docs/adr/README.md` define quando escrever uma e mantém o índice; o checklist do PR em `CONTRIBUINDO.md` pergunta pela ADR.

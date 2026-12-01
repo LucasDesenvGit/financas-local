@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-22 (issue #344)
-- **Relacionadas:** [0047](0047-ci-paralela-so-testes-afetados-no-pr.md) (substitui a parte do .msi no PR); [0029](0029-instalador-msi-com-wix-gerado-pela-ci.md) (o .msi na CI); [0039](0039-versao-sobe-a-cada-pr-pelo-tipo-do-commit.md) (a versão sobe em todo PR)
+- **Relacionadas:** [0047](0047-ci-paralela-so-testes-afetados-no-pr.md) (substitui a parte do .msi no PR); [0029](0029-instalador-msi-com-wix-gerado-pela-ci.md) (o .msi na CI); [0070](0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md) (versão calculada no build)
 
 ## Contexto
 

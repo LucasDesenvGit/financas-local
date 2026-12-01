@@ -11,7 +11,7 @@ type numero struct{ x, y, z int }
 
 func (n numero) String() string { return fmt.Sprintf("%d.%d.%d", n.x, n.y, n.z) }
 
-// subir é a tabela da ADR 0039, que a 0070 manteve: funcionalidade (feat) sobe o do meio e zera o último; o resto,
+// subir é a tabela da ADR 0070: funcionalidade (feat) sobe o do meio e zera o último; o resto,
 // o último.
 func (n numero) subir(funcionalidade bool) numero {
 	if funcionalidade {
