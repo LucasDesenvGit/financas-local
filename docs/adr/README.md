@@ -116,6 +116,7 @@ As ADRs mais antigas foram escritas depois das decisões, a partir do código e 
 - [0052](0052-gerenciador-em-go-com-bandeja-e-pagina-local.md) Gerenciador em Go com o Wails
 - [0040](0040-atualizar-pelo-develop-so-na-instalacao-de-desenvolvimento.md) Atualizar pelo develop na instalação de desenvolvimento
 - [0053](0053-receber-versoes-de-desenvolvimento-por-escolha.md) Versões de desenvolvimento por escolha
+- [0075](0075-configuracao-inicial-so-com-o-segredo-do-gerenciador.md) Configuração inicial só com o segredo do gerenciador
 
 ### Acesso pelo celular
 
