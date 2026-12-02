@@ -30,10 +30,10 @@ func Texto(conteudo []byte) string {
 	return strings.TrimPrefix(string(conteudo), "\uFEFF")
 }
 
-// Assinatura é o número que vai no PRAGMA user_version, calculado como o EsquemaBanco.Assinatura do .NET: SHA-256
+// Assinatura é o número que vai no PRAGMA user_version, SHA-256
 // da estrutura (CRLF virando LF), de uma quebra de linha e das colunas "Tabela|Coluna|Definicao", uma por linha; os
 // 4 primeiros bytes lidos como inteiro little-endian (o BitConverter.ToInt32), sem o bit de sinal, e 1 no lugar de 0.
-// Igual dos dois lados, trocar entre o .NET e o Go não refaz a cópia do banco a cada partida.
+// A conta é a que o .NET fazia, para o banco de quem veio dele não refazer a cópia na primeira partida.
 func Assinatura(estrutura string, colunas []ColunaNova) int32 {
 	linhas := make([]string, len(colunas))
 	for i, c := range colunas {

@@ -1,4 +1,4 @@
-// Package atualizacao é a versão nova pelo GitHub Releases (ADR 0028 e 0040), como o Atualizacoes.cs: procurar a
+// Package atualizacao é a versão nova pelo GitHub Releases (ADR 0052 e 0040), como o Atualizacoes.cs: procurar a
 // última versão publicada ou de desenvolvimento, baixar o .msi conferindo o SHA-256, abrir o instalador e separar as
 // notas no que mudou desde a versão instalada.
 package atualizacao

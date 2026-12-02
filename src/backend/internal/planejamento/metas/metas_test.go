@@ -374,6 +374,7 @@ func TestErroDoBanco(t *testing.T) {
 		{"GET", "/api/metas/plano", ""},
 		{"PUT", "/api/metas/prioridades", `{"ids":[1]}`},
 		{"POST", "/api/metas", `{"nome":"X","valorAlvo":1,"valorAtual":0,"cor":"#000000","concluida":false,"contaId":1}`},
+		{"POST", "/api/metas", `{"nome":"X","valorAlvo":1,"valorAtual":0,"cor":"#000000","concluida":false}`},
 		{"PUT", "/api/metas/1", `{"nome":"X","valorAlvo":1,"valorAtual":0,"cor":"#000000","concluida":false}`},
 		{"POST", "/api/metas/1/aporte", `{"valor":1}`},
 		{"GET", "/api/metas/1/aportes", ""},
@@ -498,5 +499,19 @@ func TestErroInterno(t *testing.T) {
 	s.responderMeta(w, httptest.NewRequest("GET", "/api/metas", nil), 999)
 	if w.Code != http.StatusInternalServerError {
 		t.Errorf("meta que sumiu: %d %s", w.Code, w.Body)
+	}
+}
+
+// Regra: o {id} das rotas da meta é número de 32 bits; o resto é o 404 sem corpo.
+func TestIdInvalidoDaMeta(t *testing.T) {
+	t.Parallel()
+	_, _, mux, _ := ambiente(t, testeapoio.HojeEmBrasilia(2026, 10, 14))
+	for _, c := range []struct{ metodo, caminho string }{
+		{"PUT", "/api/metas/abc"}, {"POST", "/api/metas/2147483648/aporte"}, {"GET", "/api/metas/1.5/aportes"}, {"DELETE", "/api/metas/-"},
+	} {
+		resp := testeapoio.Chamar(t, mux, c.metodo, c.caminho, `{}`)
+		if resp.Status != http.StatusNotFound || len(resp.Corpo) != 0 {
+			t.Errorf("%s %s: %d %q; esperado 404 sem corpo", c.metodo, c.caminho, resp.Status, resp.Corpo)
+		}
 	}
 }

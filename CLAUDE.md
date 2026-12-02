@@ -52,15 +52,12 @@ O que a CI roda, os testes e os limites de tempo: [CONTRIBUINDO.md](CONTRIBUINDO
 
 ## Decisões de arquitetura (ADRs) — obrigatório
 
-As decisões ficam em `docs/adr/` (índice, critérios e ciclo de vida em [docs/adr/README.md](docs/adr/README.md); modelo em `docs/adr/0000-modelo.md`). **Antes de implementar** qualquer mudança que adicione ou troque dependência/integração externa (inclusive novo domínio de saída de rede), mude o banco além de uma tabela/coluna rotineira, mexa em segurança, infraestrutura/publicação/CI, ou crie/quebre um padrão de código do projeto:
+As decisões ficam em `docs/adr/` (índice por assunto, regras e ciclo de vida em [docs/adr/README.md](docs/adr/README.md); modelo em `docs/adr/0000-modelo.md`).
 
-1. Leia o índice de `docs/adr/README.md` e as ADRs do assunto. Se a mudança contraria uma ADR **Aceita**, avise o usuário antes de seguir — não contorne a decisão em silêncio.
-2. **Já existe ADR do assunto:** atualize-a se a mudança só detalha ou ajusta a mesma decisão (consequências, passos práticos). Se a decisão em si mudou, crie uma ADR nova e marque a antiga como `Substituída por NNNN` — nunca apague ADR.
-3. **Não existe:** crie `docs/adr/NNNN-titulo-em-kebab-case.md` a partir do modelo, com o próximo número livre, alternativas consideradas e consequências negativas; marque como *inferido* o que não foi confirmado pelo usuário.
-4. Atualize o índice em `docs/adr/README.md` e, se mudar o estado atual descrito, `docs/ARQUITETURA.md`.
-5. A ADR vai no mesmo commit/PR da mudança. Ao final, diga ao usuário qual ADR foi criada ou atualizada (ou por que a mudança não precisou de uma).
-
-Não precisa de ADR: bugfix, refatoração local, ajuste visual, tela ou endpoint que só segue padrões já registrados.
+- **ADR nova só para decisão difícil de desfazer ou com alternativas de peso:** dependência ou integração externa (inclusive domínio de saída de rede novo), segurança, banco além da tabela ou coluna rotineira, infraestrutura ou publicação (CI, instalação, serviço). O resto (padrão de código, tela, detalhe de uma decisão) vira uma linha no `docs/ARQUITETURA.md` ou no guia do assunto.
+- **Antes de implementar** num desses assuntos, leia as ADRs dele. A mudança contraria uma ADR **Aceita**? Avise o usuário antes de seguir; não contorne em silêncio.
+- **Mesma decisão:** edite a ADR, sem seção "Atualização de <data>" (a história fica no git e no PR). **Decisão nova:** ADR nova, a partir do modelo, com o próximo número livre, alternativas e consequências negativas; marque como *inferido* o que o usuário não confirmou. A substituída sai da pasta, com uma linha no índice; o número nunca é reusado.
+- A ADR vai no mesmo PR da mudança, com o índice e, se o estado atual mudou, o `docs/ARQUITETURA.md`. No fim, diga qual ADR criou ou mudou (ou por que não precisou).
 
 **Diagramas sempre junto** ([ADR 0055](docs/adr/0055-documentacao-de-arquitetura-em-diagramas-mermaid.md)): mudou um contêiner, uma saída de rede ou uma fronteira? Atualize os diagramas de Contexto, de Contêineres e de implantação em `docs/ARQUITETURA.md` **no mesmo PR**, como o Manual (#177). Pacote novo em `src/backend/internal/` entra na tabela do [diagrama de Componentes](docs/arquitetura/componentes.md) (#464; o teste de arquitetura local confere). Termo novo do domínio entra na lista de [`docs/arquitetura/dominio.md`](docs/arquitetura/dominio.md), e estado novo (enum, `Status`) atualiza o diagrama de estados de lá.
 

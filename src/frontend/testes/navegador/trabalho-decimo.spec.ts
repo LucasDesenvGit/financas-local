@@ -7,7 +7,7 @@ const trabalho = { id: 'trabalho', nome: 'Trabalho', descricao: 'd', acessaInter
 const emprego = { id: 1, empregador: 'Empresa Fictícia Ltda', cnpj: null, admissao: '2024-03-11', saida: null, regime: 1,
   jornadaMensalHoras: 220, dependentes: 0, contaId: null, contaNome: null, salarios: [{ id: 1, inicio: '2024-03-01', salarioBruto: 6000 }] };
 const decimo = { ano: 2026, avos: 12, salarioBase: 6000, mediaVariaveis: 0, total: 6000, liquido: 4973.39, saida: null,
-  excedente: 0, mesesComHolerite: 12,
+  excedente: 0, mesesComHolerite: 12, lidoDoPdf: [],
   primeira: { valor: 3000, data: '2026-11-30', informada: false, valorInformado: false, dataInformada: false },
   segunda: { valor: 1973.39, data: '2026-12-20', informada: false, valorInformado: false, dataInformada: false },
   inss: { base: 6000, valor: 641.51, noTeto: false, parcelas: [], fonte: '' },

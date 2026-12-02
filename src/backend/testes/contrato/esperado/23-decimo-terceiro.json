@@ -53,6 +53,7 @@
         "simplificado": 0,
         "valor": 403.43
       },
+      "lidoDoPdf": [],
       "liquido": 4997.69,
       "mediaVariaveis": 49.58,
       "mesesComHolerite": 2,
@@ -131,6 +132,7 @@
         "simplificado": 0,
         "valor": 403.43
       },
+      "lidoDoPdf": [],
       "liquido": 4997.69,
       "mediaVariaveis": 49.58,
       "mesesComHolerite": 2,
@@ -161,8 +163,14 @@
             "Ano": 2026,
             "AtualizadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
             "EmpregoId": 1,
+            "PrimeiraLidaFgts": null,
+            "PrimeiraLidaValor": null,
             "PrimeiraParcelaEm": "2026-07-10",
-            "PrimeiraParcelaValor": "2800.0"
+            "PrimeiraParcelaValor": "2800.0",
+            "SegundaLidaFgts": null,
+            "SegundaLidaInss": null,
+            "SegundaLidaIrrf": null,
+            "SegundaLidaLiquido": null
           }
         ]
       }

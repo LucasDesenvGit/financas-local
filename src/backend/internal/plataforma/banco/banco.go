@@ -1,8 +1,8 @@
-// Pacote banco abre o SQLite do Finanças Local do jeito que o back-end .NET abre, dá a função de transação e cria e
-// atualiza o esquema como o EsquemaBanco do .NET (AplicarEsquema, em esquema_banco.go).
+// Pacote banco abre o SQLite do Finanças Local, dá a função de transação e cria e atualiza o esquema
+// (AplicarEsquema, em esquema_banco.go).
 //
-// O Go e o .NET convivem no mesmo arquivo durante a migração (ADR 0049), então tudo o que se grava aqui tem de
-// estar no formato do EF Core: use os tipos do pacote tipos (Decimal, Data, DataHora, Guid). Armadilhas no
+// O arquivo nasceu no formato do EF Core (o do .NET), então tudo o que se grava aqui tem de
+// seguir esse formato: use os tipos do pacote tipos (Decimal, Data, DataHora, Guid). Armadilhas no
 // README.md desta pasta.
 package banco
 
@@ -31,7 +31,7 @@ const EsperaSeOcupado = 30_000
 // em internal/plataforma/tipos/testdata) e a espera de banco ocupado.
 //
 // Não muda o journal_mode: ele é do arquivo, não da conexão, e quem passa o banco para WAL é quem aplica o esquema
-// (#231): o EsquemaBanco do .NET, antes de iniciar o Go, ou o AplicarEsquema, só com -aplicar-esquema (ADR 0049).
+// (#231): o AplicarEsquema, só com -aplicar-esquema (ADR 0049).
 func Abrir(ctx context.Context, caminho string) (*sql.DB, error) {
 	parametros := url.Values{}
 	parametros.Add("_pragma", "foreign_keys(1)")
@@ -51,7 +51,7 @@ func Abrir(ctx context.Context, caminho string) (*sql.DB, error) {
 	return db, nil
 }
 
-// ModoDoDiario é o journal_mode do arquivo: "wal" quando o .NET e o Go dividem o banco (#231).
+// ModoDoDiario é o journal_mode do arquivo: "wal" depois do AplicarEsquema (#231).
 func ModoDoDiario(ctx context.Context, db *sql.DB) (string, error) {
 	var modo string
 	if err := db.QueryRowContext(ctx, "PRAGMA journal_mode").Scan(&modo); err != nil {

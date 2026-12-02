@@ -1,6 +1,5 @@
 // Pacote cripto é a cotação de criptomoedas em reais (ADR 0073, #81): o último negócio na Binance (até 14/11/2026, no
-// Mercado Bitcoin, ADR 0048), guardado a cada 30 minutos por 30 dias, e a rota GET /api/cripto/cotacoes. Porte do
-// CriptoService, do CriptoController e do CriptoHostedService do .NET (o contrato, casos/03-cripto.json, confere).
+// Mercado Bitcoin), guardado a cada 30 minutos por 30 dias, e a rota GET /api/cripto/cotacoes. O contrato, casos/03-cripto.json, confere.
 package cripto
 
 import (
@@ -24,7 +23,7 @@ import (
 // par XXXBRL (ADR 0073).
 var Moedas = []string{"BTC", "ETH", "SOL", "USDT"}
 
-// ChaveUltimaAtualizacao é a chave da Configuracao, a mesma do .NET.
+// ChaveUltimaAtualizacao é a chave da Configuracao.
 const ChaveUltimaAtualizacao = "Cripto.UltimaAtualizacao"
 
 // Fonte, como aparece no JSON.
@@ -51,7 +50,7 @@ type Cotacoes struct {
 	Cotacoes     []Cotacao              `json:"cotacoes"`
 }
 
-// ResultadoAtualizacao é o ResultadoAtualizacaoCripto do .NET.
+// ResultadoAtualizacao é o que a atualização devolve.
 type ResultadoAtualizacao struct {
 	Novas  int
 	Falhas []string
@@ -99,7 +98,7 @@ func (s *Servico) Atualizar(ctx context.Context) (ResultadoAtualizacao, error) {
 	}
 
 	err = banco.EmTransacao(ctx, s.db, func(tx *sql.Tx) error {
-		// Em ordem de moeda, para o resultado não depender da ordem do map (o .NET segue a da resposta).
+		// Em ordem de moeda, para o resultado não depender da ordem do map.
 		for _, m := range Moedas {
 			n, ok := lidas[m]
 			if !ok {
@@ -133,8 +132,7 @@ func (s *Servico) Atualizar(ctx context.Context) (ResultadoAtualizacao, error) {
 			"moedas", strings.Join(resultado.Falhas, ", "))
 	}
 
-	// O ExecuteDeleteAsync do .NET roda depois do SaveChangesAsync, fora da transação dele. A comparação da data
-	// em TEXT ("2026-10-13 21:00:00") é a mesma que o EF Core faz.
+	// A comparação da data em TEXT ("2026-10-13 21:00:00") é a mesma que o EF Core faz.
 	limite := tipos.NovaDataHora(agora.AddDate(0, 0, -diasGuardados))
 	if _, err := s.db.ExecContext(ctx, `DELETE FROM "CotacaoCripto" WHERE "DataHora" < ?`, limite); err != nil {
 		return resultado, fmt.Errorf("apagar as cotações antigas: %w", err)
@@ -175,7 +173,7 @@ func (s *Servico) Ultimas(ctx context.Context) (Cotacoes, error) {
 		if len(daMoeda) == 0 {
 			continue
 		}
-		// OrderByDescending(DataHora) do .NET, estável.
+		// Da mais nova para a mais velha, estável.
 		slices.SortStableFunc(daMoeda, func(a, b guardada) int { return b.DataHora.Tempo().Compare(a.DataHora.Tempo()) })
 		ultima := daMoeda[0]
 		variacao, err := variacao24h(ultima, daMoeda)
@@ -185,7 +183,7 @@ func (s *Servico) Ultimas(ctx context.Context) (Cotacoes, error) {
 		cotacoes = append(cotacoes, Cotacao{
 			Moeda:       m,
 			Preco:       ultima.Preco,
-			DataHora:    configuracao.InstanteUTC(ultima.DataHora.Tempo()), // o DateTime.SpecifyKind(..., Utc) do .NET
+			DataHora:    configuracao.InstanteUTC(ultima.DataHora.Tempo()), // o instante em UTC
 			Variacao24h: variacao,
 			Fonte:       Fonte,
 		})
@@ -198,7 +196,7 @@ func (s *Servico) Ultimas(ctx context.Context) (Cotacoes, error) {
 }
 
 // variacao24h é a variação, em %, da última contra a guardada mais perto de 24 h antes, dentro de 22 a 26 h:
-// Math.Round((ultima - anterior) / anterior * 100, 2), com a escala do decimal do C#.
+// (ultima - anterior) / anterior * 100, com 2 casas.
 func variacao24h(ultima guardada, daMoeda []guardada) (*tipos.Decimal, error) {
 	t := ultima.DataHora.Tempo()
 	alvo := t.Add(-horasAlvo * time.Hour)
@@ -270,5 +268,5 @@ func argumentos(lista []string) []any {
 	return args
 }
 
-// ehDeRede diz se o erro é de rede (vira aviso na tarefa, como a HttpRequestException do .NET).
+// ehDeRede diz se o erro é de rede (vira aviso na tarefa).
 func ehDeRede(err error) bool { return errors.Is(err, ErrRede) }

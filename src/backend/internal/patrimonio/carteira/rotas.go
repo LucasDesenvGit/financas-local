@@ -80,7 +80,7 @@ func (s *Servico) primeiraDataDoAtivo(ctx context.Context, id int64) (tipos.Data
 }
 
 func (s *Servico) operacoes(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

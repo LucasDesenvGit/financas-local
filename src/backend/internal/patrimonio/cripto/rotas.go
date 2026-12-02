@@ -25,7 +25,7 @@ func Registrar(mux *http.ServeMux, db *sql.DB, log *slog.Logger, r relogio.Relog
 func RegistrarCom(mux *http.ServeMux, s *Servico, log *slog.Logger) {
 	mux.HandleFunc("GET /api/cripto/cotacoes", func(w http.ResponseWriter, req *http.Request) {
 		if _, ok := sessao.Usuario(req.Context()); !ok {
-			w.WriteHeader(http.StatusUnauthorized) // o .NET já conferiu o login; chegar sem é requisição de fora
+			w.WriteHeader(http.StatusUnauthorized) // o login já foi conferido antes; chegar sem é requisição de fora
 			return
 		}
 		cotacoes, err := s.Ultimas(req.Context())

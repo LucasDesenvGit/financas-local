@@ -23,7 +23,7 @@ function textoVisivel(secao: SecaoManual): string {
 }
 
 /**
- * Manual do site (#113, ADR 0026). /manual: índice dos capítulos (Shneiderman: visão geral primeiro) e busca;
+ * Manual do site (#113, ADR 0071). /manual: índice dos capítulos (Shneiderman: visão geral primeiro) e busca;
  * /manual/<capitulo>#<secao>: o capítulo, com cada seção em "uma linha → print → até 4 tópicos
  * (→ passo a passo, só quando a ordem importa) → abrir a tela → Mais detalhes, fechado" (Nielsen 8, minimalista, e 10, ajuda
  * focada na tarefa; NN/g, divulgação progressiva; o <details> nativo abre com Enter e Espaço, WCAG 2.1.1). Capítulo e busca

@@ -474,7 +474,7 @@ func Grupos(ctx context.Context, q banco.DBTX, hoje tipos.Data, somenteSemCatego
 		var categoriaAtual *int64
 		unica := true
 		for _, t := range g.itens[1:] {
-			if !mesmoId(t.categoria, exemplo.categoria) {
+			if !tipos.MesmoId(t.categoria, exemplo.categoria) {
 				unica = false
 				break
 			}
@@ -517,8 +517,6 @@ func Grupos(ctx context.Context, q banco.DBTX, hoje tipos.Data, somenteSemCatego
 	slices.SortStableFunc(resultado, func(a, b SugestaoDto) int { return ordem[a.Confianca] - ordem[b.Confianca] })
 	return resultado, nil
 }
-
-func mesmoId(a, b *int64) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
 
 // ErrNaoEncontrada: a transação não existe.
 var ErrNaoEncontrada = errors.New("transação não encontrada")

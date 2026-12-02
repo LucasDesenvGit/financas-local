@@ -1,4 +1,4 @@
-import { CalculoIrrf, Emprego, RegimeEmprego, SalarioVigencia, SalvarEmprego } from '../../core/modelos';
+import { CalculoIrrf, Emprego, RegimeEmprego, SalarioVigencia, SalvarEmprego, SemanaDeTrabalho } from '../../core/modelos';
 
 /**
  * #210 (ADR 0065): as regras da tela Trabalho › Salário, sem Angular (ADR 0059). O cálculo do INSS e do IRRF é da API;
@@ -18,6 +18,16 @@ export const REGIMES: { valor: RegimeEmprego; rotulo: string }[] = [
 
 export function rotuloRegime(r: RegimeEmprego): string {
   return REGIMES.find((x) => x.valor === r)?.rotulo ?? '—';
+}
+
+/** #851: a semana de trabalho em palavras. Vale para as férias recomendadas (o sábado é folga na de segunda a sexta). */
+export const SEMANAS: { valor: SemanaDeTrabalho; rotulo: string }[] = [
+  { valor: 5, rotulo: 'Segunda a sexta' },
+  { valor: 6, rotulo: 'Segunda a sábado' }
+];
+
+export function rotuloSemana(s: SemanaDeTrabalho): string {
+  return SEMANAS.find((x) => x.valor === s)?.rotulo ?? SEMANAS[0].rotulo;
 }
 
 /** Uma linha do histórico: o salário e quanto mudou em relação ao anterior (null no primeiro). */
@@ -79,18 +89,19 @@ export interface FormularioEmprego {
   dependentes: number | null;
   contaId: number | null;
   adiantamentoQuinzenal: boolean;
+  semanaDeTrabalho: SemanaDeTrabalho;
   salarioBruto: number | null;
 }
 
 export function formularioVazio(): FormularioEmprego {
   return { empregador: '', cnpj: '', admissao: null, saida: null, regime: RegimeEmprego.Clt, jornadaMensalHoras: 220,
-    dependentes: 0, contaId: null, adiantamentoQuinzenal: false, salarioBruto: null };
+    dependentes: 0, contaId: null, adiantamentoQuinzenal: false, semanaDeTrabalho: 5, salarioBruto: null };
 }
 
 export function formularioDe(e: Emprego): FormularioEmprego {
   return { empregador: e.empregador, cnpj: formatarCnpj(e.cnpj), admissao: e.admissao, saida: e.saida, regime: e.regime,
     jornadaMensalHoras: e.jornadaMensalHoras, dependentes: e.dependentes, contaId: e.contaId,
-    adiantamentoQuinzenal: e.adiantamentoQuinzenal, salarioBruto: null };
+    adiantamentoQuinzenal: e.adiantamentoQuinzenal, semanaDeTrabalho: e.semanaDeTrabalho, salarioBruto: null };
 }
 
 /** O corpo do POST ou do PUT. A validação de verdade é da API, que responde a mensagem. */
@@ -98,7 +109,8 @@ export function paraSalvar(f: FormularioEmprego, criando: boolean): SalvarEmpreg
   const corpo: SalvarEmprego = {
     empregador: f.empregador.trim(), cnpj: f.cnpj.trim() || null, admissao: f.admissao ?? '', saida: f.saida || null,
     regime: Number(f.regime), jornadaMensalHoras: f.jornadaMensalHoras ?? 220, dependentes: f.dependentes ?? 0,
-    contaId: f.contaId ? Number(f.contaId) : null, adiantamentoQuinzenal: f.adiantamentoQuinzenal
+    contaId: f.contaId ? Number(f.contaId) : null, adiantamentoQuinzenal: f.adiantamentoQuinzenal,
+    semanaDeTrabalho: Number(f.semanaDeTrabalho) === 6 ? 6 : 5
   };
   if (criando && f.salarioBruto !== null) corpo.salarioBruto = f.salarioBruto;
   return corpo;

@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-10-15
-- **Relacionadas:** [0005](0005-segredos-criptografados-com-data-protection.md)
+- **Relacionadas:** [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md)
 
 ## Contexto
 

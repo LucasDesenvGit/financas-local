@@ -17,7 +17,6 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/movimentacao/poucoinformativa"
@@ -475,9 +474,8 @@ func compararSemSinal(a, b tipos.Decimal) int {
 
 // obter: {id:long}; o que não é número de 64 bits não casa com a rota (404 sem corpo).
 func (s *Servico) obter(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 64)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
+	id, ok := respostas.IdLongDaRota(w, r)
+	if !ok {
 		return
 	}
 	lista, err := lerDtos(r.Context(), s.db, `WHERE t."Id" = ?`, id)

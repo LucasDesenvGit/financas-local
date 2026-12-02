@@ -1,7 +1,7 @@
 import { ChaveGlossario } from '../../compartilhado/glossario/glossario';
 
 /**
- * Manual do site (#113, ADR 0026). Conteúdo em dados, num lugar só: a página de Manual desenha, a busca procura e
+ * Manual do site (#113, ADR 0071). Conteúdo em dados, num lugar só: a página de Manual desenha, a busca procura e
  * os testes conferem que todo link "Abrir a tela" aponta para uma rota que existe e que toda tela do menu tem seção.
  * Mudou o jeito de usar uma tela? Atualize a seção aqui (checklist do PR em CONTRIBUINDO.md).
  *
@@ -1422,6 +1422,7 @@ export const MANUAL: CapituloManual[] = [
           'É estimativa. Vale o valor do seu holerite.',
           '“Como calculei” mostra a conta linha a linha, com a fonte de cada tabela.',
           'Salário em duas vezes (adiantamento e saldo)? Marque “Recebo em duas vezes”.',
+          '“Semana de trabalho”: segunda a sexta (o padrão) ou segunda a sábado. As melhores datas de Férias contam o sábado como folga só na primeira.',
           'O aumento vale para o mês inteiro. “Apagar” tira um aumento; o primeiro salário não sai (grave outro valor no mesmo mês).',
           '“+ Outro emprego” cadastra mais um; “Editar emprego” muda os dados ou exclui.',
           'Estágio e PJ ficam sem INSS e IRRF.',
@@ -1449,14 +1450,19 @@ export const MANUAL: CapituloManual[] = [
           'Hora extra à noite: lance as horas com o percentual somado (50% sobre 20% dá 80%), sem lançar o adicional noturno de novo.',
           'Em “Recebido na conta”, o site sugere os créditos de “Parece o salário”. “Outros créditos do período” deixa ligar qualquer um. “Desligar” desfaz.',
           'O período de “Recebido na conta” vai do dia 12 do mês ao dia 11 do mês seguinte: o pagamento antecipado por fim de semana ou feriado entra no mês certo.',
+          'Holerite com adiantamento (vindo do PDF): o esperado aparece em partes, adiantamento mais saldo, e as sugestões dizem qual crédito parece qual. Sem adiantamento no holerite, o site não estima um.',
           'O holerite não é receita: a receita continua sendo a transação do salário.',
           'PDF com senha (parte do CPF, data de nascimento): o site pede e não guarda. O PDF é lido neste computador e não fica guardado.',
           'Na prévia, troque o tipo ou o valor de uma linha, ou deixe-a de fora. A prova real avisa se a soma não bate com o total do PDF.',
           'O tipo escolhido para uma linha desconhecida vale nos meses seguintes.',
           'O holerite lido entra fechado, como “Lido do PDF”. O aviso traz “Desfazer” por alguns segundos.',
-          '“Este PDF é uma imagem”: só lê PDF com texto. Digite o holerite.',
+          'O PDF só do 13º (1ª ou 2ª parcela) vai para Trabalho › 13º, e o holerite do mês não muda. O PDF que junta o mês e o 13º fica no holerite do mês: a prévia avisa.',
+          'O adiantamento que o PDF desconta já caiu na conta no mês: não entra nos descontos, aparece antes do líquido, e o líquido é o mês inteiro.',
+          '“Este PDF é uma imagem”: escaneado ou foto, o site só lê PDF com texto. Digite o holerite.',
+          '“Este PDF tem uma proteção que o leitor não abre”: não é a senha. Abra o PDF no navegador, imprima em “Salvar como PDF” e mande a cópia, ou digite o holerite.',
           '“O PDF passa do limite”: até 700 KB e 5 páginas.',
-          '“O holerite do mês está fechado”: reabra o mês antes de gravar o lido.'
+          '“O holerite do mês está fechado”: reabra o mês antes de gravar o lido.',
+          'Emprego que paga em duas vezes: mande só o PDF do fim do mês. O recibo do dia 15 não é gravado; no mês sem adiantamento (admissão, férias), use “Gravar mesmo assim”.'
         ]
       },
       {
@@ -1465,13 +1471,15 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'Saber quanto vem de 13º, em quais datas, e quanto já veio adiantado.',
         topicos: [
           'Abrir → Trabalho › 13º salário; o ano troca em ‹ ›.',
-          '1ª parcela (até 30/11) e 2ª (até 20/12) → valores e datas na tela.'
+          '1ª parcela (até 30/11) e 2ª (até 20/12) → valores e datas na tela.',
+          'PDF do 13º lido → aparece aqui, ao lado do calculado.'
         ],
         abrir: [{ rotulo: 'Abrir o 13º salário', rota: '/trabalho/decimo-terceiro' }],
         detalhes: [
           'O 13º conta cada mês em que você trabalhou 15 dias ou mais.',
           'Veio outra 1ª parcela (com as férias, por exemplo)? Informe em “A 1ª parcela que veio”. “Voltar ao padrão” desfaz.',
           '“Como calculei” mostra cada passo.',
+          '“Lido do PDF × calculado”: vale o lido. A 1ª parcela lida vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
           'Saiu no ano? O 13º proporcional vem na rescisão.',
           'Estágio e PJ não têm 13º.'
         ]
@@ -1479,14 +1487,23 @@ export const MANUAL: CapituloManual[] = [
       {
         id: 'ferias',
         titulo: 'Férias',
-        paraQueServe: 'Ver os dias de férias, agendar e calcular quanto vem, inclusive vendendo dias.',
+        paraQueServe: 'Ver os dias de férias, achar as melhores datas para pedir, agendar e calcular quanto vem, inclusive vendendo dias.',
         topicos: [
           'Dias → Trabalho › Férias: cada período mostra direito, agendados, vendidos e o prazo.',
-          'Agendar → período, início, dias e dias vendidos (até 1/3).',
+          'Melhores datas → escolha os “Dias de férias”: as opções vêm da que mais emenda folga para a que menos.',
+          '“Agendar” numa opção → preenche o formulário de agendamento, sem gravar: confira e clique em “Agendar” de lá.',
           '“Ver a conta” → quanto cai na conta; “Comparar” → tirar tudo × vender 1/3.'
         ],
         abrir: [{ rotulo: 'Abrir as Férias', rota: '/trabalho/ferias' }],
+        termos: ['folgaEmendada'],
         detalhes: [
+          'Cada opção diz os dias de férias, a folga seguida que dão, as datas dessa folga e o feriado que emendam. A linha de baixo traz o primeiro e o último dia das férias.',
+          'O tamanho já vem com o saldo inteiro. Troque para dividir as férias (uma fração de 14 dias ou mais, as outras de 5 ou mais). Sem opção para o tamanho, o site explica o motivo.',
+          'As férias só podem começar de segunda a quarta na semana de segunda a sexta (de segunda a quinta na de segunda a sábado), e não nos 2 dias antes de feriado: CLT, art. 134, § 3º. As opções já respeitam isso.',
+          'Calendário: um mês por vez, com ‹ › (ou PageUp e PageDown). Pelo teclado, as setas andam pelos dias, Home e End vão ao domingo e ao sábado, e Shift com PageUp ou PageDown troca o ano.',
+          'Marcas do calendário: N feriado nacional, M feriado de data móvel (Carnaval, Páscoa…), L feriado local, F férias que você já agendou. As férias da opção escolhida ficam preenchidas, e a folga emendada, tracejada. A lista “Feriados do mês” repete tudo em texto.',
+          'Feriados locais (estaduais e municipais): em “Feriados locais”, data, nome e “Repete todo ano”. Eles entram nas opções e no calendário na hora. “Editar” e “Apagar” ficam na lista.',
+          'A semana de trabalho (segunda a sexta ou segunda a sábado) muda a folga. Acerte em Trabalho › Salário, “Editar emprego”.',
           '“Vencida”: o prazo passou com dias sobrando, e a empresa paga em dobro. “Vencendo”: faltam 60 dias ou menos.',
           'Faltas sem justificativa diminuem os dias de direito. Digite as faltas do período.',
           'As férias vão em até 3 frações: uma de 14 dias ou mais e as outras de 5 ou mais.',

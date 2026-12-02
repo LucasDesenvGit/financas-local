@@ -213,7 +213,7 @@ func (s *Servico) medias(ctx context.Context, p *ProjecaoDto, lancamentos []Lanc
 		mediaMensal := dividirPorPositivo(c.Valor, meses)
 		valorUltimo := tipos.Zero
 		for _, u := range ultimo {
-			if mesmoId(u.CategoriaId, c.CategoriaId) && u.Nome == c.Nome {
+			if tipos.MesmoId(u.CategoriaId, c.CategoriaId) && u.Nome == c.Nome {
 				valorUltimo = u.Valor
 				break
 			}
@@ -226,8 +226,6 @@ func (s *Servico) medias(ctx context.Context, p *ProjecaoDto, lancamentos []Lanc
 	})
 	return nil
 }
-
-func mesmoId(a, b *int64) bool { return (a == nil && b == nil) || (a != nil && b != nil && *a == *b) }
 
 // somaPorCategoria é um grupo do GroupBy(t => t.CategoriaId) feito no SQLite: a soma no formato do banco.
 type somaPorCategoria struct {

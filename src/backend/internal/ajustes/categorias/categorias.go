@@ -13,7 +13,6 @@ import (
 	"log/slog"
 	"math"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/ajustes/categorizacao"
@@ -62,17 +61,6 @@ func Registrar(mux *http.ServeMux, s *Servico) {
 }
 
 func (s *Servico) agora() tipos.DataHora { return tipos.NovaDataHora(s.relogio.Agora()) }
-
-// idDaRota: o que não é um int de 32 bits não casa com a rota e cai no 404 sem corpo do
-// fallback de /api.
-func idDaRota(w http.ResponseWriter, r *http.Request) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimPrefix(r.PathValue("id"), "+"), 10, 32)
-	if err != nil {
-		respostas.SemCorpo(w, http.StatusNotFound)
-		return 0, false
-	}
-	return id, true
-}
 
 // erroInterno registra o erro e responde o 500 de sempre. Pedido cancelado (o navegador desistiu) não é erro.
 func (s *Servico) erroInterno(w http.ResponseWriter, r *http.Request, etapa string, err error) {
@@ -242,7 +230,7 @@ func (s *Servico) criarCategoria(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Servico) atualizarCategoria(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}
@@ -341,7 +329,7 @@ func refazerTipoDasTransacoes(ctx context.Context, tx *sql.Tx, categoriaId, tipo
 // excluirCategoria: as transações ficam sem categoria (e deixam de ser de categoria manual); orçamentos e regras dela
 // saem pela chave estrangeira em cascata.
 func (s *Servico) excluirCategoria(w http.ResponseWriter, r *http.Request) {
-	id, ok := idDaRota(w, r)
+	id, ok := respostas.IdDaRota(w, r)
 	if !ok {
 		return
 	}

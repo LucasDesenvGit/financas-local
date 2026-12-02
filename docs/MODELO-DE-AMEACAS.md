@@ -102,7 +102,7 @@ Com o .NET fora, o site é um processo só, sem porta interna. O número fica pa
 | | Ameaça | Proteção que existe | O que falta |
 |---|---|---|---|
 | **Falsificação** | Outro servidor oferece um `.msi` | HTTPS, com o repositório fixo no código | — |
-| **Adulteração** | `.msi` trocado no caminho | O SHA256 tem de bater com o publicado junto ([ADR 0028](adr/0028-gerenciador-do-windows-e-atualizacao-pelo-github.md)) | O `.msi` não é assinado: o hash vem do mesmo lugar que o arquivo |
+| **Adulteração** | `.msi` trocado no caminho | O SHA256 tem de bater com o publicado junto ([ADR 0052](adr/0052-gerenciador-em-go-com-bandeja-e-pagina-local.md)) | O `.msi` não é assinado: o hash vem do mesmo lugar que o arquivo |
 | **Repúdio** | Não saber o que foi instalado | O log do instalador ([OPERACAO.md](OPERACAO.md#atualização-que-falhou)) | — |
 | **Vazamento** | O gerenciador envia dados seus | Só lê o release público, sem enviar nada seu | — |
 | **Negação de serviço** | O download falha | Nada é instalado, e a versão atual continua | — |

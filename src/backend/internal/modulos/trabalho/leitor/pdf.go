@@ -20,6 +20,7 @@ import (
 const (
 	TamanhoMaximo = 700 << 10 // 700 KB: em base64, cabe no limite de 1 MB do corpo dos pedidos ao site
 	PaginasMaximo = 5
+	tolerancia    = 1024 // bytes do começo e do fim do arquivo onde a especificação aceita o cabeçalho e o %%EOF
 )
 
 // Erros que a pessoa resolve.
@@ -30,6 +31,8 @@ var (
 	ErrSemTexto  = errors.New("o PDF não tem texto")
 	ErrIlegivel  = errors.New("o PDF não abriu")
 	ErrSemTabela = errors.New("não achei a tabela do holerite")
+
+	ErrCriptografia = errors.New("o PDF tem uma criptografia que o leitor não abre")
 )
 
 // Pontos é uma posição ou uma medida na página do PDF (1/72 de polegada), como a biblioteca dá. Não é dinheiro.
@@ -73,10 +76,30 @@ func LerPDF(dados []byte, senha string) ([][]Linha, error) {
 	if len(dados) > TamanhoMaximo {
 		return nil, ErrGrande
 	}
-	if !bytes.HasPrefix(dados, []byte("%PDF-")) { // pelo conteúdo, não pela extensão
+	dados = prepararPDF(dados) // pelo conteúdo, não pela extensão
+	if dados == nil {
 		return nil, ErrNaoEPDF
 	}
 	return comPrazo(vaga, prazo, func(ctx context.Context) ([][]Linha, error) { return lerComLimites(ctx, dados, senha) })
+}
+
+// prepararPDF acerta o que os leitores comuns aceitam e a biblioteca não: a especificação deixa o "%PDF-" e o "%%EOF"
+// a até 1024 bytes das pontas do arquivo (a biblioteca exige o cabeçalho no byte 0 e o fim nos últimos 100), e há
+// holerite de portal com uma linha em branco ou o BOM antes do cabeçalho, ou com bytes zero depois do fim. Corta o que
+// vem antes do cabeçalho (os deslocamentos da tabela contam dele) e o que vem depois do último %%EOF, e troca o
+// cabeçalho pelo "%PDF-1.7" e uma quebra de linha, do mesmo tamanho (ela não conhece o 2.0, nem o cabeçalho sem a quebra). Devolve uma cópia, ou
+// nil se não achar o cabeçalho.
+func prepararPDF(dados []byte) []byte {
+	ini := bytes.Index(dados[:min(len(dados), tolerancia)], []byte("%PDF-"))
+	if ini < 0 {
+		return nil
+	}
+	d := bytes.Clone(dados[ini:])
+	if fim := bytes.LastIndex(d[max(0, len(d)-tolerancia):], []byte("%%EOF")); fim >= 0 {
+		d = d[:max(0, len(d)-tolerancia)+fim+len("%%EOF")]
+	}
+	copy(d, "%PDF-1.7\n")
+	return d
 }
 
 // Agrupar junta as letras em linhas (a mesma altura, com folga de 2 pontos) e as linhas em células: um vão de mais
