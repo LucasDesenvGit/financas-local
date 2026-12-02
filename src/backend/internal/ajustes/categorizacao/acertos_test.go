@@ -94,7 +94,7 @@ func (c cenaDeRegras) criar(t *testing.T) int {
 	return emTx(t, c.db, func(tx *sql.Tx) (int, error) { return CriarRegrasPadrao(t.Context(), tx, hoje) })
 }
 
-// Regra: CriarRegrasPadrao (#169, #172, ADR 0038): passa para "Investimentos" a transação que bate com a regra nova (o
+// Regra: CriarRegrasPadrao (#169, #172, ADR 0037): passa para "Investimentos" a transação que bate com a regra nova (o
 // texto do banco, ou o nome se não houver; sem acento nem caixa) e que não tem categoria escolhida à mão nem grupo de
 // transferência, e muda o tipo e o "fora dos relatórios" junto (AplicarTipo).
 func TestCriarRegrasPadraoMudaAsTransacoes(t *testing.T) {

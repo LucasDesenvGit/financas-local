@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-14
-- **Relacionadas:** [0065](0065-trabalho-emprego-salario-com-vigencia-e-tabelas-oficiais.md), [0010](0010-reservas-estimadas-pelo-extrato.md), [0064](0064-modulos-compilados-no-executavel-e-ligados-no-banco.md)
+- **Relacionadas:** [0065](0065-trabalho-emprego-salario-com-vigencia-e-tabelas-oficiais.md), [0037](0037-reservas-pelo-valor-do-open-finance.md), [0064](0064-modulos-compilados-no-executavel-e-ligados-no-banco.md)
 
 ## Contexto
 
@@ -22,7 +22,7 @@ O épico Trabalho (#209) quer acompanhar o FGTS (#216): o depósito de cada mês
 
 - **O FGTS fica fora do patrimônio**, numa tela própria em Trabalho › FGTS. Não entra no Painel nem nos relatórios. O saque entra pela transação, como qualquer crédito (ADR 0065, "não contar duas vezes").
 - **Saldo estimado** mês a mês, a partir do último saldo conferido (ou de zero na admissão): o saldo de antes corrigido a **3% ao ano** (0,2466% ao mês, juros compostos), mais o depósito do mês (8% da base do INSS do holerite, ou do salário quando não há holerite), mais 8% do 13º (a 1ª parcela no mês em que foi paga e o resto em dezembro) e das férias (+ 1/3) no mês em que começam, sem a dobra do art. 137 nem o 1/3 dela (#751: a Lei 8.036, art. 15, § 6º, tira do FGTS o que a Lei 8.212, art. 28, § 9º, "d", tira do INSS; a base é a do INSS das férias), menos o salário dos dias de férias em cada mês (as férias pagam esses dias), mais a distribuição de resultados informada, menos os saques. Depois da saída não há depósito, mas o saldo segue corrigido, e os saques e as conferências de depois dela contam (revisão do #702). *Inferido:* sem a TR, que tem sido perto de zero e pede uma saída de rede; a conferência com o app acerta a diferença.
-- **Saldo conferido**, como nas reservas (ADR 0010): a pessoa digita o saldo do app do FGTS de vez em quando, e a estimativa recomeça dali. A tela mostra a diferença entre o que o site estimava e o que o app disse.
+- **Saldo conferido**, como nas reservas (ADR 0037): a pessoa digita o saldo do app do FGTS de vez em quando, e a estimativa recomeça dali. A tela mostra a diferença entre o que o site estimava e o que o app disse.
 - **Lançamentos** numa tabela só (`FgtsLancamento`): a conferência do saldo, o saque (com o motivo: rescisão, saque-aniversário, imóvel, outro) e a distribuição de resultados.
 - **A conferência e a data do depósito** (revisão do #702): a empresa deposita o FGTS de um mês até o dia 20 do mês seguinte (o FGTS Digital, desde a competência 03/2024) e, até a competência 02/2024, até o dia 7 (#751: o site usava o dia 20 também antes). O saldo do app num dia D tem os depósitos até o mês anterior (do dia do vencimento em diante) ou até dois meses antes (antes dele). A resposta diz, em cada conferência, quanto ficou pendente, e a tela explica o saldo acima do digitado: "o saldo parte do que o app disse e soma os depósitos que ainda não apareciam" (#751). O site compara o app com a estimativa sem os depósitos que ainda não caíram e, depois da conferência, soma esses depósitos. *Inferido:* há empresa que paga antes do dia 20, e aí a estimativa fica um depósito acima do app até a próxima conferência.
 - O FGTS é por emprego (como a conta vinculada da Caixa).

@@ -4,7 +4,7 @@ import { TipoOperacao } from '../../../src/app/core/modelos';
 import { abrirConferencia, conferencia, rendimento, taxa, troco } from '../apoio/conferencia';
 
 /**
- * Regressão de "Conferir investimentos" (ADR 0027): o GARE11 entrou como ação, a compra de 15/06 ficou fora do
+ * Regressão de "Conferir investimentos" (ADR 0044): o GARE11 entrou como ação, a compra de 15/06 ficou fora do
  * histórico da corretora e o troco das compras contava como rendimento. Cada correção vai para a lista certa da API.
  */
 describe('Regressão: Conferir investimentos', () => {

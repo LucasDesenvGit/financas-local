@@ -373,7 +373,7 @@ func (s *Servico) Total(ctx context.Context) (tipos.Decimal, error) {
 	return total, nil
 }
 
-// meliDolar é o MeliDolarAsync (#169, ADR 0038): o Méli Dólar de cada conta. A quantidade em dólar vem da descrição
+// meliDolar é o MeliDolarAsync (#169, ADR 0037): o Méli Dólar de cada conta. A quantidade em dólar vem da descrição
 // ("MUSD 32,09") ou do valor em reais pela PTAX do dia; compra soma, venda subtrai. A conferência guarda a quantidade
 // em dólar, e os lançamentos seguintes somam a partir dela. O saldo em reais é a quantidade pela última PTAX guardada.
 func (s *Servico) meliDolar(ctx context.Context) ([]ReservaDto, error) {

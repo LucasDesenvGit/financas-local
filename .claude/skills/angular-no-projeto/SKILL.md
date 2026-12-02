@@ -20,7 +20,7 @@ Você escreve, avalia e revisa o front-end do projeto (`src/frontend`). O que va
 | Glossário e `<app-termo>` | [ADR 0020](../../../docs/adr/0020-glossario-unico-com-balao-na-top-layer.md) |
 | Gráficos, `<app-mais-analises>`, telas densas | [ADR 0021](../../../docs/adr/0021-componentes-padrao-para-graficos-e-telas-densas.md) |
 | Página grande: componente da tela, componentes de apresentação, funções puras, quando o template vai para `.html` | [ADR 0059](../../../docs/adr/0059-paginas-grandes-divididas-em-tela-apresentacao-e-funcoes-puras.md) |
-| Manual do site como dados | [ADR 0026](../../../docs/adr/0026-manual-do-site-como-dados-no-front-end.md) e `CLAUDE.md`, "Manual do site sempre junto" |
+| Manual do site como dados | [ADR 0071](../../../docs/adr/0071-manual-do-site.md) e `CLAUDE.md`, "Manual do site sempre junto" |
 | Interruptor, caixa de marcar, campo de valor, campo de data, lista suspensa, seleção em tabela | [ADR 0032](../../../docs/adr/0032-controles-padrao-interruptor-e-campo-de-valor.md) |
 | Menu lateral em grupos | [ADR 0046](../../../docs/adr/0046-menu-lateral-em-grupos-que-abrem-e-fecham.md) |
 | Testes: Jest × navegador, tempo, importação pesada | [ADR 0013](../../../docs/adr/0013-testes-do-front-end-com-jest.md), [ADR 0041](../../../docs/adr/0041-testes-no-navegador-com-playwright.md), [ADR 0047](../../../docs/adr/0047-ci-paralela-so-testes-afetados-no-pr.md) e `CONTRIBUINDO.md`, "Testes rápidos" |
@@ -45,7 +45,7 @@ Você escreve, avalia e revisa o front-end do projeto (`src/frontend`). O que va
 5. **Componente** em `paginas/<grupo>/<tela>.component.ts` (o grupo do menu em que a tela aparece; ADR 0058), na forma de `referencias/estilo.md` (standalone, `Eager`, template inline, `inject()`, signals, `@if`/`@for`), com os componentes de `compartilhado/` (`referencias/componentes.md`).
 6. **Rota e menu:** `loadComponent` e `title: '<Tela> · Finanças Local'` em `app.routes.ts`; a tela no grupo do assunto em `MENU` (`layout/shell.component.ts`, ADR 0046).
 7. **UI/UX:** cada decisão de desenho cita o princípio de `docs/UI-UX.md` que a sustenta, separando o que vem da fonte do que é julgamento seu.
-8. **Manual:** seção da tela em `paginas/manual/manual-conteudo.ts` e a rota em `AJUDA_POR_ROTA` (ADR 0026); termo técnico novo no glossário (`compartilhado/glossario/glossario.ts`) e, se for do domínio, em `docs/arquitetura/dominio.md`.
+8. **Manual:** seção da tela em `paginas/manual/manual-conteudo.ts` e a rota em `AJUDA_POR_ROTA` (ADR 0071); termo técnico novo no glossário (`compartilhado/glossario/glossario.ts`) e, se for do domínio, em `docs/arquitetura/dominio.md`.
 9. **Testes:** a tela em `TELAS` (`testes/navegador/base.ts`) e os endpoints dela em `testes/navegador/api-falsa.ts`; a lógica no Jest (`referencias/testes.md`).
 
 ## Mudança em tela que já existe

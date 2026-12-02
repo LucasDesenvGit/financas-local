@@ -2,7 +2,7 @@
 
 - **Status:** Aceita
 - **Data:** 2026-11-14
-- **Relacionadas:** [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (bibliotecas do Go), [0064](0064-modulos-compilados-no-executavel-e-ligados-no-banco.md) (módulos), [0065](0065-trabalho-emprego-salario-com-vigencia-e-tabelas-oficiais.md) (Trabalho), [0026](0026-manual-do-site-como-dados-no-front-end.md) (dado no código), [0027](0027-conferencia-de-investimentos-com-previa-e-desfazer.md) (prévia e desfazer), [0030](0030-regras-de-descricao-em-tabela-propria.md) (texto normalizado e a escolha lembrada)
+- **Relacionadas:** [0049](0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md) (bibliotecas do Go), [0064](0064-modulos-compilados-no-executavel-e-ligados-no-banco.md) (módulos), [0065](0065-trabalho-emprego-salario-com-vigencia-e-tabelas-oficiais.md) (Trabalho), [0071](0071-manual-do-site.md) (dado no código), [0044](0044-conferencia-de-investimentos.md) (prévia e desfazer), [0030](0030-regras-de-descricao-em-tabela-propria.md) (texto normalizado e a escolha lembrada)
 
 Os passos da leitura em detalhe e o relato da revisão do #706 (os PDFs que travaram a leitura) ficaram na [versão anterior desta ADR](https://github.com/LucasDesenvGit/financas-local/blob/2790797b27114f4f7561300c2084101cad9a57cd/docs/adr/0068-holerite-em-pdf-lido-no-go-com-ledongthuc-pdf.md).
 
@@ -46,7 +46,7 @@ Restrições:
 - **Modelo de IA local**: pesado demais para instalar junto com o site. Rejeitada.
 - **Dicionário de rubricas numa tabela do banco, editável na tela** × **no código**.
   - O banco deixa a pessoa mudar o dicionário, mas pede uma tela e uma migração para cada nome novo.
-  - O código é como o Manual (ADR 0026): é dado, testado, revisado no PR e aumentado sem tela.
+  - O código é como o Manual (ADR 0071): é dado, testado, revisado no PR e aumentado sem tela.
   - O que muda de pessoa para pessoa (a rubrica que só aquela empresa usa) vai para a tabela das escolhas.
 
 ## Decisão
@@ -64,7 +64,7 @@ O `holeritepdf` classifica as rubricas: o **dicionário fica no código** (`dici
 
 **Limites da leitura:** a biblioteca não se protege de um PDF malformado, então o `leitor/conteudo.go` percorre as páginas com limite, confere o tamanho aberto antes de ler, tem teto de letras por página e lê um PDF por vez, com prazo. Os números e o que fica de fora estão no [modelo de ameaças](../MODELO-DE-AMEACAS.md) (negação de serviço). Para pôr esses limites, a extração do texto é uma cópia da conta do `Content()` da biblioteca.
 
-**O que é gravado:** nada sem "Confirmar", depois de uma prévia com cada linha, o tipo, as provas e os avisos. O holerite lido entra fechado, com `Origem` = 2 e o cálculo montado das linhas confirmadas, e por isso o 13º, as férias, o FGTS e a rescisão o usam sem mudança ([domínio](../arquitetura/dominio.md)). No mês fechado, o site pede para reabrir antes. "Desfazer" por 10 minutos, na memória do processo, como a ADR 0027.
+**O que é gravado:** nada sem "Confirmar", depois de uma prévia com cada linha, o tipo, as provas e os avisos. O holerite lido entra fechado, com `Origem` = 2 e o cálculo montado das linhas confirmadas, e por isso o 13º, as férias, o FGTS e a rescisão o usam sem mudança ([domínio](../arquitetura/dominio.md)). No mês fechado, o site pede para reabrir antes. "Desfazer" por 10 minutos, na memória do processo, como a ADR 0044.
 
 ## Consequências
 
