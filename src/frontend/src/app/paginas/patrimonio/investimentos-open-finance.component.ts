@@ -1,15 +1,15 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TermoComponent } from '../../compartilhado/glossario/termo.component';
 import { MoedaPipe } from '../../compartilhado/moeda.pipe';
 import { InvestimentoComparado } from '../../core/modelos';
-import { nomeTipoPluggy, percentual } from './investimentos';
+import { contarZerados, investimentosParaMostrar, nomeTipoPluggy, percentual } from './investimentos';
 
 /**
  * A aba "Open Finance" de Investimentos, sem o rendimento por mês (que tem componente próprio): a barra de "Registrar
  * compras na carteira" e a grade dos investimentos do Open Finance (#731, ADR 0059). Componente de apresentação: recebe
  * os investimentos e avisa os cliques; a grade recolhe pelo título (#331, Disclosure), e a escolha, que fica neste
- * navegador (ADR 0017), é guardada pela tela.
+ * navegador (ADR 0017), é guardada pela tela. Os investimentos com saldo zero ficam ocultos até pedir (#877).
  */
 @Component({
   selector: 'app-investimentos-open-finance',
@@ -25,6 +25,8 @@ import { nomeTipoPluggy, percentual } from './investimentos';
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .botao-grade-of:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; border-radius: 6px; }
+    .cabecalho-grade-of .interruptor { margin-left: auto; }
+    .vazio-zerados { margin: 8px 2px 4px; }
     tr.encerrada td { opacity: 0.6; }
     .nota { font-size: 0.82rem; margin: 12px 2px 0; }
     .barra-importacao { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -48,11 +50,25 @@ import { nomeTipoPluggy, percentual } from './investimentos';
       <h2><button type="button" class="botao-grade-of" [attr.aria-expanded]="!recolhida()" aria-controls="grade-of"
         (click)="alternarGrade.emit()"><span aria-hidden="true">{{ recolhida() ? '▸' : '▾' }}</span>
         Investimentos do Open Finance</button></h2>
-      <span class="texto-suave">{{ investimentos().length }} {{ investimentos().length === 1 ? 'investimento' : 'investimentos' }} ·
-        {{ total() | currency }}</span>
+      <span class="texto-suave">{{ visiveis().length }} {{ visiveis().length === 1 ? 'investimento' : 'investimentos' }} ·
+        {{ total() | currency }}
+        @if (zerados() > 0 && !mostrarZerados()) {
+          · {{ zerados() }} {{ zerados() === 1 ? 'zerado oculto' : 'zerados ocultos' }}
+        }</span>
+      <!-- #877: efeito imediato → interruptor (ADR 0032), com o rótulo fixo e a contagem; a escolha fica neste navegador. -->
+      @if (zerados() > 0 && !recolhida()) {
+        <label class="interruptor"><input type="checkbox" role="switch" [checked]="mostrarZerados()"
+          (change)="alternarZerados.emit()"> Mostrar zerados ({{ zerados() }})</label>
+      }
     </div>
     <div id="grade-of">
     @if (!recolhida()) {
+    @if (visiveis().length === 0 && zerados() > 0) {
+      <!-- #877: tudo zerado e oculto: diz por que não há linhas e oferece o caminho (Nielsen 1 e 3). Fora da tabela, que no
+           celular rola para o lado e esconderia a frase. -->
+      <p class="vazio-zerados texto-suave">{{ zerados() === 1 ? 'O único investimento está zerado.' : 'Todos os ' + zerados() + ' investimentos estão zerados.' }}
+        <button type="button" class="link" (click)="alternarZerados.emit()">Mostrar zerados</button></p>
+    } @else {
     <div class="tabela-rolagem">
       <table class="tabela">
         <thead>
@@ -61,7 +77,7 @@ import { nomeTipoPluggy, percentual } from './investimentos';
             <th>Vencimento</th></tr>
         </thead>
         <tbody>
-          @for (i of investimentos(); track i.id) {
+          @for (i of visiveis(); track i.id) {
             <tr [class.encerrada]="i.jaNaCarteira">
               <!-- #170: o nome que se reconhece (Nielsen 2 e 6), com o do banco embaixo para achar no app. -->
               <td>{{ i.nomeExibicao }} <span class="etiqueta etiqueta-suave">{{ nomeTipoPluggy(i.tipo, i.subtipo, i.codigo) }}</span>
@@ -98,6 +114,7 @@ import { nomeTipoPluggy, percentual } from './investimentos';
         </tbody>
       </table>
     </div>
+    }
     <p class="texto-suave nota">
       A comparação usa a data e o valor aplicado informados pela instituição. Em produtos com vários aportes (fundos,
       previdência) a instituição pode informar só o total, e o resultado fica aproximado. Valores brutos, antes do IR.
@@ -114,9 +131,15 @@ export class InvestimentosOpenFinanceComponent {
   readonly registrando = input(false);
   /** A grade recolhida (a escolha fica neste navegador, guardada pela tela). */
   readonly recolhida = input(false);
+  /** #877: mostrar também os com saldo zero (a escolha fica neste navegador, guardada pela tela). */
+  readonly mostrarZerados = input(false);
   readonly registrarCompras = output<void>();
   readonly alternarGrade = output<void>();
+  readonly alternarZerados = output<void>();
   readonly renomear = output<InvestimentoComparado>();
+
+  readonly visiveis = computed(() => investimentosParaMostrar(this.investimentos(), this.mostrarZerados()));
+  readonly zerados = computed(() => contarZerados(this.investimentos()));
 
   readonly pct = percentual;
   readonly nomeTipoPluggy = nomeTipoPluggy;

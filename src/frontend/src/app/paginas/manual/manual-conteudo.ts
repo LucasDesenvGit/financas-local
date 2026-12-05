@@ -1311,6 +1311,7 @@ export const MANUAL: CapituloManual[] = [
         topicos: [
           'Lista → aba Open Finance: saldo, rentabilidade e comparação com a Selic.',
           'Nome → “renomear” dá o seu nome; a sincronização não muda.',
+          'Zerados → ficam ocultos; “Mostrar zerados (N)”, no título da tabela, traz de volta os resgatados e vencidos.',
           '“Rendimento por mês” → embaixo da tabela, por investimento.'
         ],
         abrir: [{ rotulo: 'Abrir Investimentos › Open Finance', rota: '/investimentos', params: { aba: 'of' } }],
@@ -1319,6 +1320,7 @@ export const MANUAL: CapituloManual[] = [
           'Para voltar ao nome automático, abra “renomear” e clique em “Voltar ao nome automático”.',
           '“Rendimento por mês”: quanto o saldo cresceu além do que você guardou ou tirou. “por investimento” abre os outros meses.',
           'A tabela recolhe pelo título “Investimentos do Open Finance”; a escolha fica neste navegador.',
+          'Zerado é o saldo em zero na moeda do investimento. Quem tem saldo mas ainda não tem cotação continua à vista. Os totais não mudam, e “Mostrar zerados” fica neste navegador.',
           'O rendimento da caixinha fica no saldo e não vira lançamento no extrato.',
           'O Open Finance manda só o saldo de hoje. O site guarda um por dia, então os meses antigos não aparecem.'
         ]
