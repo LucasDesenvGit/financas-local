@@ -785,6 +785,11 @@ a.categoria-com-icone:hover { text-decoration: underline; }
 .tabela td .truncar { max-width: 420px; }
 .tabela td .detalhe { display: flex; gap: 6px; align-items: center; margin-top: 3px; font-size: 0.8rem; }
 .tabela .col-check { width: 40px; }
+/* #898: no celular, a tabela vazia fica sem o cabeçalho, que não descreve dado nenhum e a alargava além da tela: a frase do
+   .vazio ficava no meio da tabela inteira, fora da parte visível (Nielsen 1; WCAG 1.4.10). */
+@media (max-width: 760px) {
+  .tabela:has(> tbody > tr:only-child > td.vazio) > thead { display: none; }
+}
 
 .etiqueta {
   display: inline-block; font-size: 0.74rem; font-weight: 550; padding: 2px 9px; border-radius: 99px;

@@ -117,3 +117,38 @@ test('Investimentos › Open Finance: sem zerados não há controle (#877)', asy
   await expect(page.getByRole('switch', { name: /Mostrar zerados/ })).toHaveCount(0);
   expect(problemas.lista).toEqual([]);
 });
+
+/**
+ * #898: a frase de tabela vazia aparece inteira no celular. A tabela rola para o lado, e a frase centralizada na largura
+ * toda dela ficava fora da parte visível ("Nenhum investimento" e o resto cortado). No computador, o cabeçalho continua.
+ */
+for (const largura of [320, 360, 412]) {
+  test(`Investimentos › Open Finance: sem investimento, a frase cabe na tela a ${largura} px (#898)`, async ({ page, isMobile, problemas }) => {
+    test.skip(!isMobile, 'no computador, o teste de baixo');
+    await page.setViewportSize({ width: largura, height: 800 });
+    await comInvestimentosOf(page, []);
+    const vazio = page.locator('#grade-of td.vazio');
+    await expect(vazio).toHaveText('Nenhum investimento importado pelo Open Finance.');
+    await vazio.scrollIntoViewIfNeeded();
+    const [texto, caixa] = await vazio.evaluate((td) => {
+      const intervalo = document.createRange();
+      intervalo.selectNodeContents(td);
+      const r = intervalo.getBoundingClientRect();
+      const c = td.closest('.tabela-rolagem')!.getBoundingClientRect();
+      return [{ esquerda: r.left, direita: r.right }, { esquerda: c.left, direita: c.right }];
+    });
+    expect(texto.esquerda).toBeGreaterThanOrEqual(caixa.esquerda);
+    expect(texto.direita).toBeLessThanOrEqual(caixa.direita);
+    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(sobra).toBeLessThanOrEqual(1);
+    expect(problemas.lista).toEqual([]);
+  });
+}
+
+test('Investimentos › Open Finance: no computador, a tabela vazia continua com o cabeçalho (#898)', async ({ page, isMobile, problemas }) => {
+  test.skip(isMobile, 'só no computador');
+  await comInvestimentosOf(page, []);
+  await expect(page.locator('#grade-of td.vazio')).toBeVisible();
+  await expect(page.locator('#grade-of thead')).toBeVisible();
+  expect(problemas.lista).toEqual([]);
+});
