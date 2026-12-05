@@ -92,7 +92,7 @@ import { diferencaDaVenda, faltasDigitadas, opcoesDaVenda, periodoParaAgendar, p
               </div>
               <label class="caixa"><input type="checkbox" name="decimo" [(ngModel)]="adiantarDecimo" (ngModelChange)="limparSimulacao()"> Receber a 1ª parcela do 13º junto</label>
               <p class="texto-suave">Até 3 frações: uma de 14 dias ou mais, as outras de 5 ou mais. Vender até 1/3 (10 de 30 dias).</p>
-              <div class="rodape-form">
+              <div class="rodape-form acoes-agendar">
                 <button type="button" class="botao" [disabled]="!inicio || ocupado()" (click)="simular()">Ver a conta</button>
                 <button type="button" class="botao" [disabled]="!inicio || ocupado()" (click)="comparar()">Comparar {{ opcoes().tirar }} dias × vender {{ opcoes().vender }}</button>
                 <span class="cresce"></span>
@@ -183,6 +183,16 @@ import { diferencaDaVenda, faltasDigitadas, opcoesDaVenda, periodoParaAgendar, p
     .conta, .comparacao { margin-top: 16px; }
     .conta h3, .comparacao h3 { font-size: 1rem; margin: 0 0 8px; }
     .aviso-estimativa { margin-top: 0; }
+    /* #857: o texto do botão não quebra (se faltar lugar, o botão desce para a linha de baixo); no celular, um por linha,
+       na largura toda, com a ação principal por último. */
+    .acoes-agendar { flex-wrap: wrap; }
+    .acoes-agendar .botao { white-space: nowrap; }
+    @media (max-width: 760px) {
+      .acoes-agendar { flex-direction: column; align-items: stretch; gap: 12px; }
+      .acoes-agendar .cresce { display: none; }
+      .acoes-agendar .botao { min-height: 44px; }
+      .acoes-agendar .botao:disabled { opacity: 0.6; border-color: var(--linha); }
+    }
   `]
 })
 export class TrabalhoFeriasComponent implements OnInit {
