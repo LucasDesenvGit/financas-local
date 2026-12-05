@@ -50,7 +50,7 @@ import { Icones } from '../../compartilhado/ui/icones';
       <h2>Prévia</h2>
       <div class="previa">
         <article class="kpi kpi-destaque">
-          <span>Patrimônio líquido</span>
+          <span>Patrimônio financeiro</span>
           <strong>R$ 48.320,15</strong>
           <small>contas + investimentos − cartões</small>
         </article>

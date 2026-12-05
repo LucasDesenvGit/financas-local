@@ -58,9 +58,17 @@ export const GLOSSARIO = {
     termo: 'Comprometimento com parcelas',
     definicao: 'A parte da renda mensal que já está presa a parcelas: compras parceladas no cartão, financiamentos e empréstimos.'
   },
+  patrimonioFinanceiro: {
+    termo: 'Patrimônio financeiro',
+    definicao: 'O dinheiro nas contas e nos investimentos, menos o que você deve nos cartões. Não desconta financiamentos e empréstimos, que são dívidas de anos: esses ficam no patrimônio líquido.'
+  },
+  patrimonioLiquido: {
+    termo: 'Patrimônio líquido',
+    definicao: 'O patrimônio financeiro menos o saldo devedor dos financiamentos e dos empréstimos. O bem comprado com o financiamento (imóvel, carro) não entra, por isso pode ficar negativo.'
+  },
   patrimonioSemRendaVariavel: {
     termo: 'Patrimônio sem renda variável',
-    definicao: 'O patrimônio líquido sem contar ações, FIIs e ETFs, cujo valor sobe e desce todo dia. Mostra a parte mais estável do que você tem.'
+    definicao: 'O patrimônio financeiro sem contar ações, FIIs e ETFs, cujo valor sobe e desce todo dia. Mostra a parte mais estável do que você tem.'
   },
   tipoLancamento: {
     termo: 'Tipo de lançamento',

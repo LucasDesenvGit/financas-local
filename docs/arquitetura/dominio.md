@@ -235,6 +235,7 @@ O [glossário do site](../../src/frontend/src/app/compartilhado/glossario/glossa
 | Aviso prévio proporcional | `rescisao.DiasDeAviso`, `rescisao.AvisoPago` | 30 dias mais 3 por ano de casa, até 90 (Lei 12.506/2011); indenizado, conta como tempo de serviço (a data projetada) | — |
 | DSR | `holerite.Calcular`, `DiasDoDsr` | Descanso semanal remunerado sobre as horas extras e o adicional noturno: o total ÷ os dias úteis × os domingos e feriados | — |
 | Fatura do mês | `faturas.DoMes` | A fatura que fecha no mês escolhido, a mesma no Painel e em Contas | `faturaDoMes` |
+| Patrimônio financeiro | `PainelDto.PatrimonioFinanceiro` | Contas + investimentos − cartões: o destaque do Painel. O patrimônio líquido desconta também financiamentos e empréstimos ([ADR 0014](../adr/0014-emprestimos-e-financiamentos-pelo-open-finance.md)) | `patrimonioFinanceiro`, `patrimonioLiquido` |
 | Dívida total | `conferenciabanco.CartaoDto` | O saldo negativo do cartão, com as parcelas futuras; nunca abaixo de zero | `dividaCartao` |
 | Natureza do gasto | `NaturezaGasto`, `Categoria.Natureza` | Essencial ou estilo de vida, para a regra 50/30/20 | — |
 | Preço médio | `Posicao.PrecoMedio`, `carteira.Calcular` | Custo ÷ quantidade. A venda não muda o preço médio | `precoMedio` |

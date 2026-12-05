@@ -422,7 +422,7 @@ export interface Avisos {
 }
 
 export interface Painel {
-  saldoContas: number; dividaCartoes: number; totalInvestido: number; patrimonioLiquido: number;
+  saldoContas: number; dividaCartoes: number; totalInvestido: number; patrimonioFinanceiro: number; patrimonioLiquido: number;
   rendaVariavel: number; patrimonioSemRendaVariavel: number;
   receitasMes: number; despesasMes: number; gastosPorCategoria: ValorCategoria[]; evolucao: MesValores[];
   orcamentos: Orcamento[]; proximasContas: ContaAgendada[]; ultimasTransacoes: Transacao[]; alertas: string[];

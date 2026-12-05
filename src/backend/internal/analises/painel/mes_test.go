@@ -127,7 +127,8 @@ func cobrancasDoMes() cobrancasFalsas {
 }
 
 // Regra (#80, o PainelController): o painel soma o saldo das contas, a dívida dos cartões (só o negativo) e a conta de
-// investimento no investido (com a carteira); o patrimônio tira as dívidas; o mês traz as emergências (sem as
+// investimento no investido (com a carteira); o patrimônio financeiro tira só os cartões, e o líquido também os
+// financiamentos e os empréstimos (#883); o "sem renda variável" parte do financeiro; o mês traz as emergências (sem as
 // ignoradas), as últimas e as futuras transações e o aviso das descrições pouco informativas (a mais repetida, sem
 // diferença de maiúsculas e de espaços, como apareceu primeiro); os avisos vêm na ordem do C#.
 func TestPainelDoMes(t *testing.T) {
@@ -147,9 +148,10 @@ func TestPainelDoMes(t *testing.T) {
 	igual("saldo", p.SaldoContas, "1000")
 	igual("cartões", p.DividaCartoes, "300")
 	igual("investido", p.TotalInvestido, "335")
-	igual("patrimônio", p.PatrimonioLiquido, "980")
+	igual("patrimônio financeiro", p.PatrimonioFinanceiro, "1035")
+	igual("patrimônio líquido", p.PatrimonioLiquido, "980")
 	igual("renda variável", p.RendaVariavel, "110")
-	igual("sem renda variável", p.PatrimonioSemRendaVariavel, "870")
+	igual("sem renda variável", p.PatrimonioSemRendaVariavel, "925")
 	igual("receitas", p.ReceitasMes, "500")
 	igual("emergência", p.DespesasEmergenciaMes, "40")
 	igual("financiamentos", p.DividaFinanciamentos, "50")

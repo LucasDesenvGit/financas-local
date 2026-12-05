@@ -71,9 +71,10 @@ import { fatiasRosca } from './rosca-categorias';
       <!-- #322: colunas pelo número de cards, para nenhum ficar sozinho embaixo. -->
       <section class="kpis kpis-equilibrados" [style.--colunas]="colunasHoje(d)">
         <article class="kpi kpi-destaque">
-          <span class="kpi-rotulo"><app-icone [icone]="Icones.patrimonio" [tamanho]="16" /> Patrimônio líquido</span>
-          <strong>{{ d.patrimonioLiquido | currency }}</strong>
-          <small>contas + investimentos (cotação atual) − cartões{{ d.dividaFinanciamentos + d.dividaEmprestimos > 0 ? ' − financiamentos − empréstimos' : '' }}</small>
+          <span class="kpi-rotulo"><app-icone [icone]="Icones.patrimonio" [tamanho]="16" />
+            <app-termo chave="patrimonioFinanceiro">Patrimônio financeiro</app-termo></span>
+          <strong>{{ d.patrimonioFinanceiro | currency }}</strong>
+          <small>contas + investimentos (cotação atual) − cartões</small>
         </article>
         <article class="kpi">
           <span><app-termo chave="patrimonioSemRendaVariavel">Patrimônio sem renda variável</app-termo></span>
@@ -92,6 +93,14 @@ import { fatiasRosca } from './rosca-categorias';
         </article>
         <!-- #322: o total das faturas em aberto dos cartões escolhidos em Contas e cartões (posição de hoje). -->
         @if (faturasAbertas().length) { <app-kpi-faturas-abertas [itens]="faturasAbertas()" /> }
+        <!-- #883: o líquido (com o crédito de longo prazo) fica fora do destaque, ao lado dos contratos. -->
+        @if (temCredito(d)) {
+          <article class="kpi">
+            <span><app-termo chave="patrimonioLiquido">Patrimônio líquido</app-termo></span>
+            <strong [class.negativo]="d.patrimonioLiquido < 0">{{ d.patrimonioLiquido | currency }}</strong>
+            <small>financeiro − financiamentos − empréstimos</small>
+          </article>
+        }
         @if (d.dividaFinanciamentos > 0) {
           <article class="kpi kpi-credito kpi-financiamento">
             <span class="kpi-rotulo"><app-icone [icone]="Icones.financiamento" [tamanho]="16" /> Financiamentos</span>
@@ -391,10 +400,15 @@ export class PainelComponent implements OnInit {
   /** #322: cartões escolhidos em Contas e cartões (neste navegador) e as contas, carregadas só se houver algum. */
   private readonly cartoesNoPainel = lerCartoesNoPainel();
   private readonly contas = signal<Conta[]>([]);
-  /** #322: "Situação hoje" tem 5 cards fixos, mais financiamentos, empréstimos e a fatura em aberto, quando há. */
+  /** #322: "Situação hoje" tem 5 cards fixos, mais o patrimônio líquido, financiamentos, empréstimos e a fatura em
+   * aberto, quando há. */
   colunasHoje(d: Painel): number {
-    return colunasEquilibradas(5 + (d.dividaFinanciamentos > 0 ? 1 : 0) + (d.dividaEmprestimos > 0 ? 1 : 0)
-      + (this.faturasAbertas().length ? 1 : 0));
+    return colunasEquilibradas(5 + (this.temCredito(d) ? 1 : 0) + (d.dividaFinanciamentos > 0 ? 1 : 0)
+      + (d.dividaEmprestimos > 0 ? 1 : 0) + (this.faturasAbertas().length ? 1 : 0));
+  }
+
+  temCredito(d: Painel): boolean {
+    return d.dividaFinanciamentos + d.dividaEmprestimos > 0;
   }
 
   readonly faturasAbertas = computed((): FaturaAbertaDoCartao[] => faturasAbertasDe(this.contas(), new Set(this.cartoesNoPainel)));
