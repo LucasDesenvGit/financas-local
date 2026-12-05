@@ -97,6 +97,25 @@ export class InvestimentosComponent implements OnInit {
     }
   }
 
+  /** #877: os investimentos do Open Finance com saldo zero, ocultos até pedir; a escolha fica neste navegador (ADR 0017). */
+  static readonly CHAVE_ZERADOS_OF = 'financas.investimentos.zeradosVisiveis';
+  readonly zeradosOfVisiveis = signal(InvestimentosComponent.lerZeradosOf());
+
+  alternarZeradosOf(): void {
+    this.zeradosOfVisiveis.update((v) => !v);
+    try {
+      localStorage.setItem(InvestimentosComponent.CHAVE_ZERADOS_OF, this.zeradosOfVisiveis() ? '1' : '0');
+    } catch { /* sem armazenamento (modo privado): a escolha só não fica lembrada */ }
+  }
+
+  private static lerZeradosOf(): boolean {
+    try {
+      return localStorage.getItem(InvestimentosComponent.CHAVE_ZERADOS_OF) === '1';
+    } catch {
+      return false;
+    }
+  }
+
   readonly mostrarEncerradas = signal(false);
   readonly atualizando = signal(false);
   readonly salvando = signal(false);
