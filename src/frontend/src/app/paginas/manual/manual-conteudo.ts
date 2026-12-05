@@ -1108,7 +1108,7 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'Responder “como estou hoje?” e “como está este mês?”.',
         print: { id: 'painel', alt: 'Começo do Painel: a situação de hoje, com patrimônio financeiro, saldo em contas, dívida dos cartões e investimentos.' },
         topicos: [
-          '“Situação hoje” → patrimônio financeiro, saldo em contas, dívida dos cartões e vencimentos; não muda com o mês.',
+          '“Situação hoje” → patrimônio financeiro, saldo em contas, investimentos e dívidas; não muda com o mês.',
           '“Mês de …” → receitas, despesas e resultado; troque o mês com ‹ › ou clicando no nome do mês.',
           '“Gastos por categoria” e “Orçamentos” → clique num valor para ver as transações por trás dele.',
           'Sino na barra de cima → orçamentos estourados e avisos, de qualquer tela.'
@@ -1117,6 +1117,7 @@ export const MANUAL: CapituloManual[] = [
         termos: ['patrimonioFinanceiro', 'patrimonioLiquido', 'dividaCartoes', 'patrimonioSemRendaVariavel'],
         detalhes: [
           'Em “Situação hoje”, primeiro vem o que você tem (patrimônio, saldo, investimentos), depois o que deve (cartões, fatura, financiamentos, empréstimos). O destaque, “Patrimônio financeiro”, não desconta financiamentos e empréstimos. Quando você tem algum, o card “Patrimônio líquido” aparece por último, já descontando o saldo devedor.',
+          '“Próximos vencimentos” fica ao lado de Receitas, Despesas e Resultado (no celular, embaixo deles), mas não muda com o mês: são as contas a pagar dos próximos dias, a partir de hoje.',
           'O card “Fatura em aberto” soma a fatura que ainda recebe compras dos cartões em que “Fatura no Painel” está ligado, em Contas e cartões; “ver detalhes” mostra a de cada cartão.',
           'Seletor de mês: o nome do mês abre os 12 meses e o ano, em cima deles, abre uma página de 12 anos (como no calendário dos campos de data). Esc volta um nível.',
           'No sino, “orçamentos estourados” junta as categorias que passaram do limite, as piores primeiro, com quanto passou em reais e em %. Clique no nome da categoria para ver as despesas dela no mês; “Ver todos” mostra as demais. Os avisos trazem o resto (conta vencida, consentimento expirando, falha de sincronização, erros).',

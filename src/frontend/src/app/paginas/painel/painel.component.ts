@@ -130,24 +130,6 @@ import { fatiasRosca } from './rosca-categorias';
           </article>
         }
       </section>
-
-        <section class="painel-bloco">
-          <div class="bloco-titulo"><h2>Próximos vencimentos</h2><a routerLink="/contas-a-pagar">ver todos</a></div>
-          <ul class="lista-simples">
-            @for (c of d.proximasContas; track c.id) {
-              <li>
-                <app-selo-servico [texto]="c.textoCobranca" [nome]="c.descricao" [categoria]="c.categoriaNome" [tamanho]="22" />
-                <span class="cresce">{{ c.descricao }}</span>
-                <span [class.negativo]="c.diasParaVencer < 0" class="texto-suave">
-                  {{ c.diasParaVencer < 0 ? 'vencida' : c.diasParaVencer === 0 ? 'hoje' : 'em ' + c.diasParaVencer + 'd' }}
-                </span>
-                <span class="valor">{{ c.valor | currency }}</span>
-              </li>
-            } @empty {
-              <li class="vazio">Nada vencendo nos próximos {{ d.diasProximosVencimentos }} dias.</li>
-            }
-          </ul>
-        </section>
       </section>
 
       <section class="secao-painel" aria-labelledby="titulo-mes">
@@ -155,6 +137,7 @@ import { fatiasRosca } from './rosca-categorias';
           <h2 id="titulo-mes">Mês de {{ nomeMes() }}</h2>
           <app-seletor-mes [valor]="periodo()" (mudou)="mudarPeriodo($event)" />
         </header>
+      <div class="mes-topo">
       <section class="kpis kpis-mes">
         <article class="kpi">
           <span>Receitas do mês</span>
@@ -201,6 +184,26 @@ import { fatiasRosca } from './rosca-categorias';
           }
         </article>
       </section>
+        <!-- #888: ao lado dos cards do mês, para o resultado do mês caber na primeira tela; não muda com o mês. -->
+        <section class="painel-bloco bloco-vencimentos" aria-labelledby="titulo-vencimentos">
+          <div class="bloco-titulo"><h2 id="titulo-vencimentos">Próximos vencimentos</h2><a routerLink="/contas-a-pagar">ver todos</a></div>
+          <p class="texto-suave pequeno-texto">próximos {{ d.diasProximosVencimentos }} dias, a partir de hoje</p>
+          <ul class="lista-simples">
+            @for (c of d.proximasContas; track c.id) {
+              <li>
+                <app-selo-servico [texto]="c.textoCobranca" [nome]="c.descricao" [categoria]="c.categoriaNome" [tamanho]="22" />
+                <span class="cresce">{{ c.descricao }}</span>
+                <span [class.negativo]="c.diasParaVencer < 0" class="texto-suave">
+                  {{ c.diasParaVencer < 0 ? 'vencida' : c.diasParaVencer === 0 ? 'hoje' : 'em ' + c.diasParaVencer + 'd' }}
+                </span>
+                <span class="valor">{{ c.valor | currency }}</span>
+              </li>
+            } @empty {
+              <li class="vazio">Nada vencendo.</li>
+            }
+          </ul>
+        </section>
+      </div>
 
       <div class="grade-2">
         <section class="painel-bloco">
@@ -371,6 +374,13 @@ import { fatiasRosca } from './rosca-categorias';
       .segmentado-transacoes { order: 3; flex-basis: 100%; margin-left: 0; display: flex; }
       .segmentado-transacoes button { flex: 1; }
     }
+    /* #888: no computador, os cards do mês à esquerda e os vencimentos numa coluna à direita: o resultado do mês cabe na
+       primeira tela. Em tela estreita, empilham. */
+    .mes-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 14px; align-items: start;
+      margin-bottom: 16px; }
+    .mes-topo > .kpis-mes, .mes-topo > .bloco-vencimentos { margin-bottom: 0; }
+    .bloco-vencimentos .bloco-titulo + p { margin: -4px 0 4px; }
+    @media (max-width: 1199px) { .mes-topo { grid-template-columns: minmax(0, 1fr); } }
     .acoes-aviso { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-left: 4px; }
     .secao-painel { margin-bottom: 8px; }
     /* As divisórias do Painel ficam no styles.css (seção "Painel"), onde os testes conseguem conferi-las. */
