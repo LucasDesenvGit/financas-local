@@ -1320,7 +1320,7 @@ export const MANUAL: CapituloManual[] = [
           'Para voltar ao nome automático, abra “renomear” e clique em “Voltar ao nome automático”.',
           '“Rendimento por mês”: quanto o saldo cresceu além do que você guardou ou tirou. “por investimento” abre os outros meses.',
           'A tabela recolhe pelo título “Investimentos do Open Finance”; a escolha fica neste navegador.',
-          'Zerado é o saldo em zero na moeda do investimento. Quem tem saldo mas ainda não tem cotação continua à vista. Os totais não mudam, e “Mostrar zerados” fica neste navegador.',
+          'Zerado é o saldo em zero na moeda do investimento. Quem tem saldo mas ainda não tem cotação continua à vista. Os totais não mudam; o número da aba conta só o que aparece, e “Mostrar zerados” fica neste navegador.',
           'O rendimento da caixinha fica no saldo e não vira lançamento no extrato.',
           'O Open Finance manda só o saldo de hoje. O site guarda um por dia, então os meses antigos não aparecem.'
         ]
