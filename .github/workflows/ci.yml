@@ -171,12 +171,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # A versão vem do go.mod; o cache guarda os módulos e o que já foi compilado (chave: go.sum).
+      # A versão vem do go.mod. O cache é o de baixo, e não o do setup-go: este só salvava quando o go.sum mudava.
       - name: Go
         uses: actions/setup-go@v7
         with:
           go-version-file: src/backend/go.mod
-          cache-dependency-path: src/backend/go.sum
+          cache: false
+
+      # #858: módulos e compilação (com -race e cobertura) do último push do develop que mudou o Go. O PR compila só o
+      # que mudou desde ele; sem isso, eram ~45 s compilando antes do primeiro teste. Salvo só no develop (abaixo).
+      - name: Cache do Go (restaurar)
+        id: cache-go
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-build-${{ runner.os }}-${{ hashFiles('src/backend/go.sum', 'src/backend/**/*.go') }}
+          restore-keys: go-build-${{ runner.os }}-
 
       - name: Formatação (gofmt)
         run: |
@@ -195,10 +207,15 @@ jobs:
 
       # #370 e #371: um go test só dá o resultado, a cobertura e o tempo. Com -json, quem mostra a saída do que
       # falhou é o verificar-tempo-testes-go.py, que também confere o tempo de cada teste e de cada pacote.
+      # #858: -count=1 porque o cache acima também guarda resultados de teste, e o teste tem de rodar de verdade.
+      # GORACE atexit_sleep_ms=0: o -race faz cada executável de teste dormir 1 s antes de sair (padrão da opção);
+      # com 74 pacotes, 4 por vez, eram ~18 s. A corrida achada enquanto o teste roda continua falhando o teste.
       - name: Testes (com detector de corrida e cobertura)
+        env:
+          GORACE: atexit_sleep_ms=0
         run: |
           set +e
-          go test -race -json -coverpkg=./internal/... -coverprofile="$RUNNER_TEMP/cobertura.out" ./... > "$RUNNER_TEMP/testes.json"
+          go test -count=1 -race -json -coverpkg=./internal/... -coverprofile="$RUNNER_TEMP/cobertura.out" ./... > "$RUNNER_TEMP/testes.json"
           resultado=$?
           set -e
           python3 ../../scripts/ci/go/verificar-tempo-testes-go.py "$RUNNER_TEMP/testes.json"
@@ -234,6 +251,17 @@ jobs:
           GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@v1.9.0
           "$RUNNER_TEMP/bin/govulncheck" ./...
           GOOS=windows "$RUNNER_TEMP/bin/govulncheck" ./...
+
+      # Só no push do develop (o PR lê o do develop), e só quando o Go mudou: uma entrada nova por mudança no Go, não
+      # por PR, para não gastar os 10 GB de cache do repositório (ADR 0047).
+      - name: Cache do Go (salvar)
+        if: (github.event_name == 'pull_request' || github.ref == 'refs/heads/develop') && steps.cache-go.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: ${{ steps.cache-go.outputs.cache-primary-key }}
 
   # #459 (ADR 0051): o back-end em Go também no Windows, onde ele vai rodar como serviço. O job "Go" acima só compila
   # para Windows; aqui rodam os testes dos arquivos _windows.go (DPAPI dos segredos, descrição do sistema) e, depois, os

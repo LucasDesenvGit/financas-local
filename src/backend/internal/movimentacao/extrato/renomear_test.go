@@ -53,6 +53,7 @@ func lerResultado(t *testing.T, resp testeapoio.Resposta) resultadoRenomear {
 // Regra: a prévia do renomear: sem texto, a descrição do banco (com "é igual a") ou o sugerido (com os outros tipos);
 // o tipo pelo nome ou pelo número; o lançamento manual não tem o que sugerir; os erros do tipo e do id.
 func TestPreviaRenomear(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	luz := fab.Transacao(conta, doBanco("DEBITO ENERGIA 10/2026"))
@@ -95,6 +96,7 @@ func TestPreviaRenomear(t *testing.T) {
 // Regra: renomear só nesta (escolhido à mão, sem regra) e o Desfazer, que volta tudo e vale uma vez só; voltar ao nome
 // do banco; o mesmo nome conta, porque muda o "escolhido à mão".
 func TestRenomearSoNesta(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	regra := regraDescricao(t, db, "PIX ENVIADO", 1, "Pix")
@@ -133,6 +135,7 @@ func TestRenomearSoNesta(t *testing.T) {
 // Regra: renomear criando a regra: sem texto, "é igual a" com a descrição do banco inteira; vale nas outras de nome
 // automático (e não nas escolhidas à mão); o Desfazer apaga a regra e volta os nomes.
 func TestRenomearCriandoRegra(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	uma := fab.Transacao(conta, doBanco("RENDIMENTO"))
@@ -172,6 +175,7 @@ func TestRenomearCriandoRegra(t *testing.T) {
 // Regra: as recusas do renomear: sem a descrição, o lançamento manual virando regra, o tipo fora do enum, o texto
 // curto, o texto que não bate e a regra mais específica (nos dois últimos, a regra criada não fica).
 func TestRenomearComErro(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	luz := fab.Transacao(conta, doBanco("DEBITO AUTOMATICO ENERGIA"))
@@ -213,6 +217,7 @@ func TestRenomearComErro(t *testing.T) {
 // Regra: renomear em lote: só nelas (à mão) ou com uma regra "é igual a" por descrição do banco; a que já existe passa
 // a usar o nome novo (e o Desfazer volta o nome dela); o lançamento manual fica à mão; a inexistente é 404.
 func TestRenomearEmLote(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	existente := regraDescricao(t, db, "MERCADO", 3, "Mercado")
@@ -262,6 +267,7 @@ func TestRenomearEmLote(t *testing.T) {
 
 // Regra: no máximo 50 regras de uma vez pelo renomear em lote.
 func TestRenomearEmLoteComRegrasDemais(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	ids := ""
@@ -279,6 +285,7 @@ func TestRenomearEmLoteComRegrasDemais(t *testing.T) {
 
 // Regra: a mensagem do 400 que o renomear devolve de dentro da transação do banco é o próprio texto.
 func TestErroDeRenomear(t *testing.T) {
+	t.Parallel()
 	if e := erroDeRenomear("Escreva."); e.Error() != "Escreva." {
 		t.Errorf("%q", e.Error())
 	}

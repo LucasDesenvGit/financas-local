@@ -128,6 +128,7 @@ func (c cenario) sincronizar(t *testing.T) Resultado {
 }
 
 func TestSincronizarNaoComeca(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, mensagem string
 		preparar       func(t *testing.T, c cenario)
@@ -165,6 +166,7 @@ func TestSincronizarNaoComeca(t *testing.T) {
 
 // Regra (#85, ADR 0049): o segredo gravado pelo .NET não se lê no Go: vale como não configurado, sem derrubar nada.
 func TestSegredoDoNetVaiSemCredencial(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.s.cofre = cofreFalso{erro: segredos.ErrInformarDeNovo}
 	c.credenciais(t)
@@ -174,6 +176,7 @@ func TestSegredoDoNetVaiSemCredencial(t *testing.T) {
 }
 
 func TestPluggyRecusaAsCredenciais(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.credenciais(t)
 	c.fab.ConexaoBancaria()
@@ -188,6 +191,7 @@ func TestPluggyRecusaAsCredenciais(t *testing.T) {
 }
 
 func TestPrimeiraSincronizacao(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	conexao := c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/v2/transactions", arquivo(t, "transacoes-falsa-cartao"))
@@ -261,6 +265,7 @@ func TestPrimeiraSincronizacao(t *testing.T) {
 
 // Regra (critério da #83): sincronizar duas vezes com as mesmas respostas não muda nada nas transações.
 func TestSincronizarDuasVezesNaoMudaNada(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/v2/transactions", arquivo(t, "transacoes-falsa-cartao"))
@@ -301,6 +306,7 @@ func TestSincronizarDuasVezesNaoMudaNada(t *testing.T) {
 
 // Regra (critério da #83): uma sincronização por vez, sem fila. A segunda volta na hora, e a importação da carteira também.
 func TestUmaSincronizacaoPorVez(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.credenciais(t)
 	c.fab.ConexaoBancaria()
@@ -324,6 +330,7 @@ func TestUmaSincronizacaoPorVez(t *testing.T) {
 }
 
 func TestChamadasAoMesmoTempo(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	var grupo sync.WaitGroup
@@ -343,6 +350,7 @@ func TestChamadasAoMesmoTempo(t *testing.T) {
 }
 
 func TestSoltaATravaDepoisDeTerminar(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.sincronizar(t)
 	if c.s.EmExecucao() {
@@ -352,6 +360,7 @@ func TestSoltaATravaDepoisDeTerminar(t *testing.T) {
 
 // Regra: a falha fica na conexão e no log, com o que já tinha entrado; a outra conexão roda assim mesmo.
 func TestFalhaDeUmaConexao(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	boa := c.pluggyCompleta(t)
 	ruim := c.fab.ConexaoBancaria(func(k *testeapoio.ConexaoBancaria) { k.PluggyItemId = "item-que-falha" })
@@ -376,6 +385,7 @@ func TestFalhaDeUmaConexao(t *testing.T) {
 }
 
 func TestErroQueNaoEDaPluggyViraErroInterno(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/accounts", testeapoio.JSONQuebrado)
@@ -386,6 +396,7 @@ func TestErroQueNaoEDaPluggyViraErroInterno(t *testing.T) {
 }
 
 func TestErroDaInstituicaoFicaNaConexao(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	conexao := c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/items/"+item, testeapoio.RespostaDeFora{Corpo: `{"id":"x","connector":{"name":"Outro","primaryColor":"nao-e-cor"},"error":{"message":"pediu confirmação"}}`})
@@ -401,6 +412,7 @@ func TestErroDaInstituicaoFicaNaConexao(t *testing.T) {
 }
 
 func TestListaDeCategoriasNaoImpede(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/categories", testeapoio.RespostaDeFora{Status: 400})
@@ -410,6 +422,7 @@ func TestListaDeCategoriasNaoImpede(t *testing.T) {
 }
 
 func TestTrocosNaoDesfazem(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.trocos.erro = errors.New("sem os trocos")
@@ -419,6 +432,7 @@ func TestTrocosNaoDesfazem(t *testing.T) {
 }
 
 func TestProdutosOpcionais(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		resposta testeapoio.RespostaDeFora
@@ -475,6 +489,7 @@ func (c cenario) clienteSemEspera(t *testing.T) *pluggy.Cliente {
 }
 
 func TestRemoveOQueSumiuDaPluggy(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.sincronizar(t)
@@ -544,6 +559,7 @@ func (x rodadaDeTeste) transacao(t *testing.T, id int64) *transacoes.Transacao {
 var inicioDoPeriodo = tipos.NovaData(2026, 10, 1)
 
 func TestNovaTransacao(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, true)
 	novas, atualizadas := x.rodar(t, `{"results":[{"id":"n1","date":"2026-10-05T12:00:00Z","description":"  LOJA  ","amount":25.5,"status":"PENDING","categoryId":"12345678901234567890123",
 		"creditCardMetadata":{"installmentNumber":2,"totalInstallments":6,"billId":"f1"},"merchant":{"name":"Loja"},"operationType":"cartao"}]}`, inicioDoPeriodo, map[string]int64{})
@@ -562,6 +578,7 @@ func TestNovaTransacao(t *testing.T) {
 }
 
 func TestDescricaoVazia(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	x.rodar(t, `{"results":[{"id":"n1","date":"2026-10-05T12:00:00Z","description":"   ","amount":1}]}`, inicioDoPeriodo, nil)
 	if d := x.valor(t, `SELECT "Descricao" FROM "Transacao" WHERE "PluggyTransactionId" = 'n1'`); d != "(sem descrição)" {
@@ -570,6 +587,7 @@ func TestDescricaoVazia(t *testing.T) {
 }
 
 func TestIgnoraSemIdSemDataERepetida(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	novas, _ := x.rodar(t, `{"results":[{"id":"","date":"2026-10-05T12:00:00Z","amount":1},{"id":"sem-data","amount":1},
 		{"id":"n1","date":"2026-10-05T12:00:00Z","amount":1},{"id":"n1","date":"2026-10-06T12:00:00Z","amount":2}]}`, inicioDoPeriodo, nil)
@@ -579,6 +597,7 @@ func TestIgnoraSemIdSemDataERepetida(t *testing.T) {
 }
 
 func TestAtualizaEMantemOQueEDoUsuario(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	minha := x.fab.Categoria(func(k *testeapoio.Categoria) { k.Nome = "Minha" })
 	antigo := tipos.NovaDataHora(testeapoio.InstanteDosTestes.AddDate(0, -1, 0))
@@ -597,6 +616,7 @@ func TestAtualizaEMantemOQueEDoUsuario(t *testing.T) {
 }
 
 func TestSemMudancaNaoContaNemCarimba(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	antigo := tipos.NovaDataHora(testeapoio.InstanteDosTestes.AddDate(0, -1, 0))
 	id := x.lancar(t, func(tr *testeapoio.Transacao) {
@@ -614,6 +634,7 @@ func TestSemMudancaNaoContaNemCarimba(t *testing.T) {
 
 // Regra (#156): com a categoria igual, o tipo já foi decidido: não volta a ser transferência a cada rodada.
 func TestCategoriaIgualNaoRefazOTipo(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	transferencia := x.fab.Categoria(func(k *testeapoio.Categoria) { k.Nome, k.Tipo = "Aplicações", transacoes.Transferencia })
 	if _, err := x.db.Exec(`INSERT INTO "RegraCategorizacao" ("Texto", "TipoCorrespondencia", "CategoriaId", "Prioridade", "Ativa", "CriadoEm") VALUES ('REGRA TESTE', 1, ?, 100, 1, '2026-01-01 00:00:00')`, transferencia.Id); err != nil {
@@ -635,6 +656,7 @@ func TestCategoriaIgualNaoRefazOTipo(t *testing.T) {
 }
 
 func TestSinalMudaOTipoSemMudarACategoria(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	id := x.lancar(t, func(tr *testeapoio.Transacao) {
 		tr.PluggyTransactionId, tr.Descricao, tr.DescricaoOriginal, tr.Data, tr.Tipo = p("t1"), "X", p("X"), tipos.NovaData(2026, 10, 5), transacoes.Despesa
@@ -646,6 +668,7 @@ func TestSinalMudaOTipoSemMudarACategoria(t *testing.T) {
 }
 
 func TestFaturaPeloMapa(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, true)
 	fatura := x.fab.Fatura(testeapoio.Conta{Id: x.conta.id}, tipos.NovaData(2026, 10, 20), testeapoio.Valor("10.0"))
 	outra := x.fab.Fatura(testeapoio.Conta{Id: x.conta.id}, tipos.NovaData(2026, 9, 20), testeapoio.Valor("10.0"))
@@ -666,6 +689,7 @@ func TestFaturaPeloMapa(t *testing.T) {
 }
 
 func TestPendenteQueSumiuSai(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	pend := func(id string, dia int) int64 {
 		return x.lancar(t, func(tr *testeapoio.Transacao) {
@@ -698,6 +722,7 @@ func TestPendenteQueSumiuSai(t *testing.T) {
 
 // Regra (#172): pendente de antes da janela sai quando há efetivada igual entre 2 dias antes e 10 depois.
 func TestPendenteAntigaJaEfetivada(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome   string
 		diaPar int
@@ -752,6 +777,7 @@ func TestPendenteAntigaJaEfetivada(t *testing.T) {
 // Regra (#844): a pendente que o banco ainda manda, dentro da janela relida, não conta em dobro com a efetivada igual
 // (recebida na mesma rodada ou já gravada), e continua fora nas rodadas seguintes.
 func TestPendenteDaJanelaJaEfetivada(t *testing.T) {
+	t.Parallel()
 	const efetivadaEm5 = `{"id":"e1","date":"2026-10-05T12:00:00Z","description":"CREDITO","amount":100,"type":"CREDIT","status":"POSTED"}`
 	const pendenteEm7 = `{"id":"p1","date":"2026-10-07T12:00:00Z","description":"GENERICO","amount":100,"type":"CREDIT","status":"PENDING"}`
 	contar := func(x rodadaDeTeste, t *testing.T, pluggyId string) string {
@@ -869,6 +895,7 @@ func TestPendenteDaJanelaJaEfetivada(t *testing.T) {
 }
 
 func TestTransacaoDeOutraContaFica(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	outra := x.fab.Conta()
 	id := x.fab.Transacao(outra, func(tr *testeapoio.Transacao) {
@@ -881,6 +908,7 @@ func TestTransacaoDeOutraContaFica(t *testing.T) {
 }
 
 func TestDataMudouParaForaDaJanela(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	id := x.lancar(t, func(tr *testeapoio.Transacao) {
 		tr.PluggyTransactionId, tr.Descricao, tr.DescricaoOriginal, tr.Data = p("t1"), "X", p("X"), tipos.NovaData(2026, 1, 1)
@@ -895,6 +923,7 @@ func TestDataMudouParaForaDaJanela(t *testing.T) {
 }
 
 func TestImportarCarteira(t *testing.T) {
+	t.Parallel()
 	investimento := func(c cenario, conexao testeapoio.ConexaoBancaria, ajuste func(*testeapoio.Investimento)) {
 		c.fab.Investimento(conexao, func(i *testeapoio.Investimento) {
 			i.Tipo, i.Saldo = "EQUITY", testeapoio.Valor("1000.0")

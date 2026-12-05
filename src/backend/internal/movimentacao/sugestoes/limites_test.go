@@ -25,6 +25,7 @@ func (c cenario) lancarVarias(t *testing.T, n int, descricao, valor, data string
 // que entrou primeiro; os pontos da mesma categoria somam entre as fontes; o motivo é o da fonte de mais pontos (no
 // empate, a primeira); só a primeira palavra-chave conta.
 func TestAvaliarNosLimites(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	alimentacao := c.fab.Categoria(func(x *testeapoio.Categoria) { x.Nome, x.Cor = "Alimentação", "#666666" })
 	c.lancar("PIX ENVIADO", "-1", &c.lazer.Id) // sem palavras: não entra no índice (nem quebra)
@@ -97,6 +98,7 @@ func TestAvaliarNosLimites(t *testing.T) {
 // Regra: os limites do aviso da regra (#254): 3 conflitos exatos avisam; 20% exatos também; 15% não. As transações
 // que não têm o texto não contam (nem param a contagem). Os exemplos são as duas categorias de mais conflitos.
 func TestAvisoRegraNosLimites(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("OUTRA COISA", "-1", &c.lazer.Id)
 	lancar := func(descricao string, conflitos, iguais int) {
@@ -141,6 +143,7 @@ func TestAvisoRegraNosLimites(t *testing.T) {
 // Regra: os grupos de mais transações vêm antes (e só os 300 primeiros ficam), e no empate os de maior valor; cada
 // sugestão leva até 1000 ids.
 func TestGruposNosLimites(t *testing.T) {
+	t.Parallel()
 	t.Run("os maiores antes do corte", func(t *testing.T) {
 		c := novoCenario(t)
 		c.lancarVarias(t, 300, "LOJA #", "-5.0", "2026-10-02") // mais novas: vêm antes na consulta
@@ -180,6 +183,7 @@ func TestGruposNosLimites(t *testing.T) {
 
 // Regra: a mesma categoria, inclusive "sem categoria" (o int? do C#).
 func TestMesmoId(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		a, b     *int64
 		esperado bool
@@ -196,6 +200,7 @@ func TestMesmoId(t *testing.T) {
 
 // Regra: com todas as transações, o grupo de categorias diferentes entra mesmo que a sugestão seja a de uma delas.
 func TestGrupoDeCategoriasDiferentes(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("POSTO SHELL", "-1", &c.transporte.Id)
 	c.lancar("POSTO SHELL", "-1", &c.lazer.Id)
@@ -211,6 +216,7 @@ func TestGrupoDeCategoriasDiferentes(t *testing.T) {
 
 // Regra: a sugestão para uma transação traz as categorias das parecidas.
 func TestParaTransacaoComHistorico(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("POSTO SHELL", "-1", &c.transporte.Id)
 	c.lancar("POSTO SHELL", "-1", &c.transporte.Id)

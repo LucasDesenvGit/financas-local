@@ -17,6 +17,7 @@ import (
 // Regra: a chave de sessão criada tem 32 bytes aleatórios, e a mesma volta na próxima partida.
 // Pega: rand.Read com a condição invertida (a chave voltava nil, sem erro).
 func TestChaveCriadaTem32Bytes(t *testing.T) {
+	t.Parallel()
 	pasta := filepath.Join(t.TempDir(), "chaves")
 	chave, err := CarregarChave(pasta)
 	if err != nil || len(chave) != tamanhoChaveAssinatura || bytes.Equal(chave, make([]byte, tamanhoChaveAssinatura)) {
@@ -35,6 +36,7 @@ func cookieAssinado(dados []byte) string {
 // Regra: mesmo com a assinatura certa, conteúdo que não é a sessão (JSON quebrado, usuário 0 ou negativo) não abre.
 // Pega: "|| s.Usuario <= 0" virando "&&" e "<= 0" virando "< 0".
 func TestSessaoAssinadaComConteudoInvalido(t *testing.T) {
+	t.Parallel()
 	agora := time.Date(2026, 10, 15, 1, 0, 0, 0, time.UTC)
 	emitido, expira := agora.Unix(), agora.Add(time.Hour).Unix() // com o "e", o teto (#68) não recusa antes do usuário
 	for nome, dados := range map[string]string{
@@ -55,6 +57,7 @@ func TestSessaoAssinadaComConteudoInvalido(t *testing.T) {
 // Regra: CSRF com o segredo do cookie vazio nunca vale, nem com o token que a chave daria para ele.
 // Pega: "segredo == "" || cabecalho == """ virando "&&".
 func TestCsrfComSegredoVazio(t *testing.T) {
+	t.Parallel()
 	if csrfValido(chaveDeTeste, "", tokenCsrf(chaveDeTeste, "", 1), 1) {
 		t.Error("segredo vazio valeu")
 	}
@@ -66,6 +69,7 @@ func TestCsrfComSegredoVazio(t *testing.T) {
 // Regra: com 1024 IPs no mapa, as janelas vencidas saem (o mapa não cresce sem fim).
 // Pega: ">= 1024" virando "> 1024" e "< 1024", e a janela vencida com exatamente a duração (">=" virando ">").
 func TestLimitadorLimpaAsJanelasVencidas(t *testing.T) {
+	t.Parallel()
 	l := novoLimitador(5, time.Minute)
 	agora := time.Date(2026, 10, 15, 1, 0, 0, 0, time.UTC)
 	l.agora = func() time.Time { return agora }
@@ -105,6 +109,7 @@ func hashV3(senha string, subchave int) string {
 // Regra: subchave de 16 bytes (128 bits, o mínimo do .NET) vale; de 15, não.
 // Pega: "len(esperada) < 16" virando "<= 16".
 func TestHashV3ComSubchaveDe16Bytes(t *testing.T) {
+	t.Parallel()
 	if got := VerificarHash(hashV3("Senha-Forte-123", 16), "Senha-Forte-123"); got == SenhaErrada {
 		t.Error("subchave de 16 bytes recusada")
 	}
@@ -116,6 +121,7 @@ func TestHashV3ComSubchaveDe16Bytes(t *testing.T) {
 // Regra: configurar e entrar gravam a auditoria junto (o SaveChanges do .NET).
 // Pega: o "if err != nil" da inserção do usuário e o da atualização no login, invertidos (a auditoria sumia).
 func TestConfigurarEEntrarGravamAuditoria(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	n.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
@@ -128,6 +134,7 @@ func TestConfigurarEEntrarGravamAuditoria(t *testing.T) {
 // Regra: no login, o hash antigo (v2 ou v3 com menos iterações) é refeito no v3 de hoje; o v3 de hoje fica igual.
 // Pega: "resultado == SenhaCertaRefazer" invertido.
 func TestLoginRefazOHashAntigo(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	n.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)

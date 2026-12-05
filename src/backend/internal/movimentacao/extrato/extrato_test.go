@@ -110,6 +110,7 @@ func novoCenario(t *testing.T) cenario {
 // Regra: a lista: da data mais recente para a mais antiga (o Id no empate), os totais pelo tipo fora das ignoradas e
 // das transferências, na escala do banco ("0.0" sem nada) e com a despesa sem o sinal, e a página além do fim vazia.
 func TestListarTotaisEPaginas(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	todas := listar(t, c.mux, "")
 	if todas.ids() != fmt.Sprintf("%d %d %d %d %d %d %d", c.ignorada, c.semCategoria, c.salarioMes, c.pix, c.mercadoMes,
@@ -136,6 +137,7 @@ func TestListarTotaisEPaginas(t *testing.T) {
 // pai, sem natureza, tipo pelo número e pelo nome, emergência, ids, busca (sem caixa em ASCII; % _ e \ como texto; na
 // descrição do banco, no estabelecimento e na observação), lançamento calculado e descrição pouco informativa.
 func TestFiltros(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	casos := []struct {
 		query    string
@@ -181,6 +183,7 @@ func TestFiltros(t *testing.T) {
 // Regra: as ordens (#244): valor sem o sinal, pelo número (#499), categoria sem diferença de maiúsculas com as sem categoria no fim, conta sem
 // diferença de maiúsculas, e data crescente; a data mais recente e o Id desempatam.
 func TestOrdens(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	casos := []struct {
 		query    string
@@ -214,6 +217,7 @@ func TestOrdens(t *testing.T) {
 // Regra (#499): a ordem pelo valor é a do número sem o sinal, com os centavos no lugar certo. A collation EF_DECIMAL do
 // C# lia o texto em pt-BR e dava "12.75" > "18.9" e "100.0" < "12.75".
 func TestCompararSemSinal(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		a, b     string
 		esperado int
@@ -241,6 +245,7 @@ func TestCompararSemSinal(t *testing.T) {
 // Regra: os erros do model binding do filtro: a propriedade que não converte cita o nome dela; o item de lista que
 // não converte, não; o enum fora da lista é "invalid"; e as validações do DTO (faixas, padrões, tamanhos).
 func TestErrosDoFiltro(t *testing.T) {
+	t.Parallel()
 	mux, _, _ := rotasDeTeste(t, minimoFixo{n: 4})
 	casos := []struct{ query, erros string }{
 		{"pagina=um&tamanhoPagina=", `{"Pagina":["O valor 'um' não é válido para Pagina."],"TamanhoPagina":["O valor '' não é válido."]}`},
@@ -274,6 +279,7 @@ func TestErrosDoFiltro(t *testing.T) {
 // Regra: obter devolve o DTO com a conta, a categoria, o tipo de lançamento calculado e o "veio do Open Finance";
 // inexistente é 404 com mensagem; {id:long} que não casa é 404 sem corpo.
 func TestObter(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta(func(x *testeapoio.Conta) { x.Nome = "Corrente" })
 	categoria := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome, x.Cor = "Mercado", "#00ff00" })
@@ -300,6 +306,7 @@ func TestObter(t *testing.T) {
 
 // Regra: erro do banco (ou dos parâmetros) é o 500 genérico.
 func TestErroDoBanco(t *testing.T) {
+	t.Parallel()
 	mux, db, _ := rotasDeTeste(t, minimoFixo{err: errors.New("parâmetros fora")})
 	testeapoio.Chamar(t, mux, "GET", "/api/transacoes?poucoInformativa=true", "").ConferirStatus(t, http.StatusInternalServerError)
 	if err := db.Close(); err != nil {

@@ -13,6 +13,7 @@ import (
 // como o "registrar saída" das Reservas: lançamento do app (sem PluggyTransactionId), despesa, com o nome do cofrinho
 // aparado em ReservaNome, e o DTO devolve o cofrinho.
 func TestCriarPeloCofrinho(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conexao := fab.ConexaoBancaria()
 	mp := fab.Conta(func(x *testeapoio.Conta) { x.Nome, x.Origem, x.ConexaoBancariaId = "Mercado Pago", 2, &conexao.Id })
@@ -43,6 +44,7 @@ func TestCriarPeloCofrinho(t *testing.T) {
 // Regra (#758): editar o lançamento do cofrinho funciona (antes, o PUT recusava a conta do Open Finance), e o
 // cofrinho pode ser trocado.
 func TestAtualizarPeloCofrinho(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conexao := fab.ConexaoBancaria()
 	mp := fab.Conta(func(x *testeapoio.Conta) { x.Origem, x.ConexaoBancariaId = 2, &conexao.Id })
@@ -63,6 +65,7 @@ func TestAtualizarPeloCofrinho(t *testing.T) {
 // Regra (#758): o cofrinho só vale em conta do Open Finance, só para despesa e nunca no Méli Dólar; sem ele, a conta
 // do Open Finance continua recusada.
 func TestCofrinhoComErro(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	manual := fab.Conta()
 	conexao := fab.ConexaoBancaria()

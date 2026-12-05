@@ -11,6 +11,7 @@ import (
 // Regra (#68, item 4): o token da configuração inicial é um HMAC do instante com o segredo do gerenciador, e vale 10
 // minutos (com um pouco de tolerância para o futuro).
 func TestTokenDeConfiguracaoValido(t *testing.T) {
+	t.Parallel()
 	agora := testeapoio.InstanteDosTestes
 	token := TokenDeConfiguracao(segredoDeTeste, agora)
 	instante := token[:strings.Index(token, ".")]
@@ -46,6 +47,7 @@ func TestTokenDeConfiguracaoValido(t *testing.T) {
 // O valor de referência também está no gerenciador (src/gerenciador-go/internal/primeiroacesso), que não pode importar
 // este pacote: se a fórmula mudar aqui, o teste de lá muda junto.
 func TestTokenDeConfiguracaoValorDeReferencia(t *testing.T) {
+	t.Parallel()
 	const esperado = "1760000000.23c730ff718f1b04d3deb18b165ad8b68b6d169f5c9e6986e66c034025f9323f"
 	if got := TokenDeConfiguracao(segredoDeTeste, time.Unix(1760000000, 0)); got != esperado {
 		t.Errorf("token = %q, esperado %q", got, esperado)
@@ -55,6 +57,7 @@ func TestTokenDeConfiguracaoValorDeReferencia(t *testing.T) {
 // Bug do item 4: outro processo do computador criava o usuário antes do dono. Sem o token (ou com um que não vale), o
 // configurar dá 403 e nenhum usuário é criado; com o token do segredo, cria.
 func TestConfigurarExigeOTokenDoGerenciador(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	a.auth.limite = novoLimitador(1000, time.Minute)
 	corpo := credenciais{"ana.teste", "Senha-Forte-123"}
@@ -78,6 +81,7 @@ func TestConfigurarExigeOTokenDoGerenciador(t *testing.T) {
 
 // O 403 vem antes de ler o corpo: sem token e com corpo inválido, é 403 (e não o 400 da validação).
 func TestConfigurarSemTokenComCorpoInvalidoDa403(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	n.semToken = true
@@ -86,6 +90,7 @@ func TestConfigurarSemTokenComCorpoInvalidoDa403(t *testing.T) {
 
 // Sem segredo carregado no site, ninguém configura (falha fechada), nem com um token feito com texto vazio.
 func TestConfigurarSemSegredoCarregadoRecusa(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	a.auth.o.ChaveConfiguracao = ""
 	n := a.navegador()

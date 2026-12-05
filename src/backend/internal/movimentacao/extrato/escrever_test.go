@@ -43,6 +43,7 @@ func doOpenFinance(x *testeapoio.Transacao) {
 // observação em branco nula, a categoria das regras sem ela, emergência só para saída) e a conta nova; só as colunas
 // que mudaram vão ao banco.
 func TestAtualizar(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	carteira := fab.Conta(func(x *testeapoio.Conta) { x.Nome = "Carteira" })
 	poupanca := fab.Conta(func(x *testeapoio.Conta) { x.Nome, x.Tipo = "Poupança", 2 })
@@ -96,6 +97,7 @@ func TestAtualizar(t *testing.T) {
 // Regra: o que não se altera pelo PUT: a do Open Finance, a transferência (com par), a inexistente e o id que não é
 // long; a validação do corpo vem antes de procurar a transação; as mensagens do lançamento manual valem.
 func TestAtualizarComErro(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	carteira := fab.Conta()
 	conexao := fab.ConexaoBancaria()
@@ -147,6 +149,7 @@ func TestAtualizarComErro(t *testing.T) {
 // não muda nada; a categoria escolhida fica manual, e sem ela as regras escolhem de novo; ignorar nos relatórios não
 // vale para transferência; emergência só para saída; a observação aparada.
 func TestAjustar(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conexao := fab.ConexaoBancaria()
 	banco := fab.Conta(func(x *testeapoio.Conta) { x.Origem, x.ConexaoBancariaId = 2, &conexao.Id })
@@ -228,6 +231,7 @@ func TestAjustar(t *testing.T) {
 // Regra: excluir: só lançamento manual; a transferência sai com o par (o mesmo grupo, inclusive o lado do Open
 // Finance); depois, as transferências conferidas de novo.
 func TestExcluir(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	carteira := fab.Conta()
 	conexao := fab.ConexaoBancaria()
@@ -257,6 +261,7 @@ func TestExcluir(t *testing.T) {
 // Regra: emergência em lote: marcar só as saídas, desmarcar todas; a conta é das linhas que casam (inclusive as que já
 // estavam assim), e a repetida conta uma vez.
 func TestEmergenciaEmLote(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	saida := fab.Transacao(conta)
@@ -284,6 +289,7 @@ func TestEmergenciaEmLote(t *testing.T) {
 
 // Regra: revisada em lote (#9): marca e desmarca; a inexistente não conta.
 func TestRevisadaEmLote(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	pix := fab.Transacao(fab.Conta(), func(x *testeapoio.Transacao) { x.Descricao = "PIX ENVIADO" })
 	resp := testeapoio.Chamar(t, mux, "PUT", "/api/transacoes/revisada-em-lote", fmt.Sprintf(`{"ids":[%d,999],"revisada":true}`, pix.Id))
@@ -301,6 +307,7 @@ func TestRevisadaEmLote(t *testing.T) {
 // Regra: categoria em lote: a escolhida fica manual, sem ela as regras escolhem; o tipo acompanha; a conta é das
 // transações achadas; categoria inexistente é 400.
 func TestCategoriaEmLote(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	mercado := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome = "Mercado" })
@@ -329,6 +336,7 @@ func TestCategoriaEmLote(t *testing.T) {
 // Regra: transferência: os dois lados nas contas manuais (o mesmo grupo, a categoria Transferências escolhida, fora
 // dos relatórios), só o lado manual quando a outra é do Open Finance; a descrição padrão; as mensagens.
 func TestTransferir(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	transferencias := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome, x.Tipo = "Transferências", 3 })
 	poupanca := fab.Conta(func(x *testeapoio.Conta) { x.Nome, x.Tipo = "Poupança", 2 })
@@ -417,6 +425,7 @@ func TestTransferir(t *testing.T) {
 // Regra: o model binding da lista de ids: [Required] (sem a lista ou nula), [MinLength(1)], [MaxLength(1000)], número
 // em texto vale, e o item que não é número ou a lista que não é lista são erro do JSON.
 func TestListaDeIds(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	fab.Conta()
 	mil := make([]string, 1001)

@@ -13,6 +13,7 @@ import (
 
 // Regra (#688): o Resultado leva os ids das novas e atualizadas, em ordem, até 200, e o período de todas elas.
 func TestLancamentosDaRodada(t *testing.T) {
+	t.Parallel()
 	dia := func(d int) tipos.Data { return tipos.NovaData(2026, 10, d) }
 	muitos := func(n int) []int64 {
 		ids := make([]int64, n)
@@ -67,6 +68,7 @@ func TestLancamentosDaRodada(t *testing.T) {
 
 // Regra (#688): passou de 200, o JSON leva "ids": [] (não null): o front-end lê ids.length para abrir o período.
 func TestMuitosVaoComListaVazia(t *testing.T) {
+	t.Parallel()
 	var l lancamentosDaRodada
 	for id := range int64(maximoDeIds + 1) {
 		l.somar(id+1, tipos.NovaData(2026, 10, 5))
@@ -82,6 +84,7 @@ func TestMuitosVaoComListaVazia(t *testing.T) {
 
 // Regra (#688): a rodada junta a nova e a que mudou de verdade; a sem mudança e a que ela mesma apagou ficam de fora.
 func TestRodadaJuntaNovasEAtualizadas(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	mudou := x.lancar(t, func(tr *testeapoio.Transacao) {
 		tr.PluggyTransactionId, tr.Descricao, tr.DescricaoOriginal, tr.Data = p("t1"), "ANTES", p("ANTES"), tipos.NovaData(2026, 10, 3)
@@ -125,6 +128,7 @@ func TestRodadaJuntaNovasEAtualizadas(t *testing.T) {
 
 // Regra (#688): a etapa desfeita não deixa id na lista.
 func TestEtapaDesfeitaNaoEntraNaLista(t *testing.T) {
+	t.Parallel()
 	x := novaRodada(t, false)
 	if _, err := x.db.Exec(`CREATE TRIGGER "falha" BEFORE INSERT ON "Transacao" WHEN NEW."PluggyTransactionId" = 'n2' BEGIN SELECT RAISE(ABORT, 'falha de teste'); END`); err != nil {
 		t.Fatal(err)
@@ -141,6 +145,7 @@ func TestEtapaDesfeitaNaoEntraNaLista(t *testing.T) {
 
 // Regra (#688): a sincronização inteira devolve as transações que entraram, e nada quando a segunda rodada não muda nada.
 func TestSincronizarDevolveOsLancamentos(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/v2/transactions", arquivo(t, "transacoes-falsa-cartao"))
@@ -165,6 +170,7 @@ func TestSincronizarDevolveOsLancamentos(t *testing.T) {
 // Regra (#688): a conexão que falha depois de gravar as transações (aqui, nos investimentos) devolve as que já entraram:
 // elas estão no banco, e o aviso conta com elas.
 func TestConexaoQueFalhaDevolveOQueJaEntrou(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.falsa.Em("GET", "/v2/transactions", arquivo(t, "transacoes-falsa-cartao"))

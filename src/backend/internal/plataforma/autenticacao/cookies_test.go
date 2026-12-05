@@ -11,6 +11,7 @@ import (
 var chaveDeTeste = []byte("0123456789abcdef0123456789abcdef")
 
 func TestSessaoAssinada(t *testing.T) {
+	t.Parallel()
 	agora := time.Date(2026, 10, 15, 1, 0, 0, 0, time.UTC)
 	s := conteudoSessao{Usuario: 1, Login: "ana.teste", Carimbo: tipos.NovoGuid(), Emitido: agora.Unix(), Expira: agora.Add(2 * time.Hour).Unix()}
 	valor := valorSessao(chaveDeTeste, s)
@@ -43,6 +44,7 @@ func TestSessaoAssinada(t *testing.T) {
 
 // O teto vale desde o login original (Inicio), mesmo com a janela atual ainda aberta; cookie sem Inicio conta do Emitido.
 func TestTetoDaSessao(t *testing.T) {
+	t.Parallel()
 	login := time.Date(2026, 10, 15, 1, 0, 0, 0, time.UTC)
 	for nome, c := range map[string]struct {
 		s     conteudoSessao
@@ -65,6 +67,7 @@ func TestTetoDaSessao(t *testing.T) {
 
 // A renovação deslizante do .NET: só depois da metade da janela.
 func TestRenovacaoDaSessao(t *testing.T) {
+	t.Parallel()
 	inicio := time.Date(2026, 10, 15, 1, 0, 0, 0, time.UTC)
 	s := conteudoSessao{Emitido: inicio.Unix(), Expira: inicio.Add(120 * time.Minute).Unix()}
 	for _, c := range []struct {
@@ -79,6 +82,7 @@ func TestRenovacaoDaSessao(t *testing.T) {
 
 // O token CSRF é ligado ao segredo do cookie e ao usuário: o de quem ainda não entrou não vale depois do login.
 func TestTokenCsrf(t *testing.T) {
+	t.Parallel()
 	anonimo := tokenCsrf(chaveDeTeste, "segredo", 0)
 	if !csrfValido(chaveDeTeste, "segredo", anonimo, 0) {
 		t.Error("o token do anônimo vale para o anônimo")
@@ -101,6 +105,7 @@ func TestTokenCsrf(t *testing.T) {
 }
 
 func TestLimitadorJanelaFixaPorIP(t *testing.T) {
+	t.Parallel()
 	agora := time.Date(2026, 10, 15, 1, 0, 0, 0, time.UTC)
 	l := novoLimitador(5, time.Minute)
 	l.agora = func() time.Time { return agora }

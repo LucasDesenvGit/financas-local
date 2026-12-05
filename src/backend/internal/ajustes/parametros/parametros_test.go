@@ -98,6 +98,7 @@ func valorNaLista(t *testing.T, corpo []byte, chave string) ParametroDto {
 
 // Regra: a lista tem o catálogo inteiro, na ordem, com mínimo e máximo só nos inteiros.
 func TestListarTemOCatalogoNaOrdem(t *testing.T) {
+	t.Parallel()
 	_, mux := novo(t, testeapoio.RelogioDosTestes())
 	r := testeapoio.Chamar(t, mux, "GET", "/api/parametros", "")
 	r.ConferirStatus(t, http.StatusOK)
@@ -137,6 +138,7 @@ func mustJSON(t *testing.T, v any) []byte {
 // Regra: o valor gravado volta limitado à faixa; o que não se lê, e o segredo, voltam como o padrão; o padrão vem do
 // appsettings só nos parâmetros que existiam lá (DoAppsettings).
 func TestListarNormalizaOsValoresGravados(t *testing.T) {
+	t.Parallel()
 	db, mux := novo(t, testeapoio.RelogioDosTestes())
 	casos := []struct {
 		chave, gravado string
@@ -175,6 +177,7 @@ func TestListarNormalizaOsValoresGravados(t *testing.T) {
 // Regra: salvar grava cada valor (booleano como true/false), regrava AtualizadoEm mesmo sem mudança, registra a
 // auditoria com o login da sessão e devolve a lista nova.
 func TestSalvarGravaValoresEAuditoria(t *testing.T) {
+	t.Parallel()
 	agora := time.Date(2026, 10, 15, 12, 0, 0, 123456700, time.UTC)
 	db, mux := novo(t, relogio.Fixo{Instante: agora})
 	r := testeapoio.Chamar(t, mux, "PUT", "/api/parametros",
@@ -210,6 +213,7 @@ func TestSalvarGravaValoresEAuditoria(t *testing.T) {
 // Regra: com um valor errado, nada é gravado (nem os válidos, nem a auditoria) e as mensagens saem juntas, na ordem
 // enviada.
 func TestSalvarComErroNaoGravaNada(t *testing.T) {
+	t.Parallel()
 	db, mux := novo(t, testeapoio.RelogioDosTestes())
 	antes := configuracoes(t, db)
 	r := testeapoio.Chamar(t, mux, "PUT", "/api/parametros", `{"valores":{"Sincronizacao.IntervaloHoras":12,"Nao.Existe":1,
@@ -227,6 +231,7 @@ func TestSalvarComErroNaoGravaNada(t *testing.T) {
 
 // Regra: os limites da faixa valem (mínimo e máximo inclusive); booleano só 0 ou 1.
 func TestValidarLimites(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		valor Valor
 		erro  string
@@ -251,6 +256,7 @@ func TestValidarLimites(t *testing.T) {
 
 // Regra: o corpo é lido na ordem do texto, e o primeiro erro de tipo sai com o caminho do valor (#710).
 func TestSalvarCorpo(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, corpo string
 		status      int
@@ -303,6 +309,7 @@ func erroJSON(caminho string) string {
 // a senha atual do usuário logado. Sem ela, ou com ela errada, nada é gravado, nem a auditoria; mandar o mesmo valor,
 // ou só parâmetros de outros grupos, não pede. A senha errada não conta como tentativa de login (como no alterar-senha).
 func TestSalvarSegurancaPedeASenha(t *testing.T) {
+	t.Parallel()
 	const semSenha = `{"mensagem":"Informe a senha atual para mudar os parâmetros de segurança."}`
 	const senhaErrada = `{"mensagem":"A senha atual não confere."}`
 	casos := []struct {
@@ -356,6 +363,7 @@ func TestSalvarSegurancaPedeASenha(t *testing.T) {
 
 // Regra: o valor repetido e o com sinal chegam ao banco como o .NET gravaria.
 func TestSalvarRepetidoESinal(t *testing.T) {
+	t.Parallel()
 	db, mux := novo(t, testeapoio.RelogioDosTestes())
 	// A repetida no meio: o que vem depois dela também é lido (o teste de mutação, #373, mostrou que só a repetida no
 	// fim não pegava um "break" no lugar do "continue").
@@ -371,6 +379,7 @@ func TestSalvarRepetidoESinal(t *testing.T) {
 
 // Regra: o diagnóstico conta contas, transações e conexões ativas, e lê a última sincronização.
 func TestSistema(t *testing.T) {
+	t.Parallel()
 	db, mux := novo(t, testeapoio.RelogioDosTestes())
 	if _, err := db.ExecContext(t.Context(), `INSERT OR REPLACE INTO "Configuracao" VALUES ('Sincronizacao.UltimaExecucao', '2026-10-14T09:00:00.0000000Z', 0, '2026-10-01 00:00:00')`); err != nil {
 		t.Fatal(err)
@@ -397,6 +406,7 @@ func TestSistema(t *testing.T) {
 
 // Regra: o valor do dicionário é o Int32Converter com AllowReadingFromString.
 func TestInteiroDoValor(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		token json.Token
 		n     int
