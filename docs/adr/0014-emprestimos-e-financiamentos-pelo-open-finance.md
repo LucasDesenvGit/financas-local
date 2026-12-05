@@ -18,6 +18,8 @@ O patrimônio líquido do Painel ignorava dívidas de crédito (financiamento im
 
 Os contratos de crédito vêm do Open Finance (`GET /loans`) para as tabelas `Emprestimo` e `PagamentoEmprestimo`, recarregadas a cada sincronização sem duplicar. Eles entram como **dívida** (o patrimônio líquido desconta o saldo devedor; a Visão anual soma as parcelas no comprometimento da renda), **não como despesa**: as parcelas continuam só nas transações, para não contar duas vezes.
 
+No Painel, o destaque é o **patrimônio financeiro** (contas + investimentos − cartões), sem o crédito de longo prazo; o patrimônio líquido, que desconta o saldo devedor, fica num card ao lado dos contratos (#883). Motivo: o bem financiado não entra na conta, e uma dívida de décadas esconderia o que muda no mês.
+
 Financiamento e empréstimo ficam **sempre separados** (cartões, cores e blocos próprios), pela modalidade do Open Finance (`ClassificacaoCredito.Natureza`): `FINANCIAMENTO_*` e `AQUISICAO_BENS_*` (ou `kind = FINANCING`) são financiamento; o resto é empréstimo. Motivo (*inferido*): financiamento costuma ter bem como garantia e juros menores — misturar os dois esconderia a dívida mais cara.
 
 ## Consequências

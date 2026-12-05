@@ -9,7 +9,7 @@ import { PainelComponent } from '../../../src/app/paginas/painel/painel.componen
 /** Painel mínimo: tudo zerado; os testes mudam só o que importa. */
 export function painel(campos: Partial<Painel> = {}): Painel {
   return {
-    saldoContas: 0, dividaCartoes: 0, totalInvestido: 0, patrimonioLiquido: 0, rendaVariavel: 0,
+    saldoContas: 0, dividaCartoes: 0, totalInvestido: 0, patrimonioFinanceiro: 0, patrimonioLiquido: 0, rendaVariavel: 0,
     patrimonioSemRendaVariavel: 0, receitasMes: 0, despesasMes: 0, gastosPorCategoria: [], evolucao: [], orcamentos: [],
     proximasContas: [], ultimasTransacoes: [], alertas: [], ultimaSincronizacao: null, despesasEmergenciaMes: 0,
     dividaFinanciamentos: 0, dividaEmprestimos: 0, diasProximosVencimentos: 15, faturasDoMes: [], totalFaturasDoMes: 0,

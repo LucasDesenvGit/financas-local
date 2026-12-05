@@ -47,6 +47,7 @@ type PainelDto struct {
 	SaldoContas                       tipos.Decimal                  `json:"saldoContas"`
 	DividaCartoes                     tipos.Decimal                  `json:"dividaCartoes"`
 	TotalInvestido                    tipos.Decimal                  `json:"totalInvestido"`
+	PatrimonioFinanceiro              tipos.Decimal                  `json:"patrimonioFinanceiro"`
 	PatrimonioLiquido                 tipos.Decimal                  `json:"patrimonioLiquido"`
 	RendaVariavel                     tipos.Decimal                  `json:"rendaVariavel"`
 	PatrimonioSemRendaVariavel        tipos.Decimal                  `json:"patrimonioSemRendaVariavel"`
@@ -157,12 +158,13 @@ func (s *Servico) Painel(ctx context.Context, ano, mes int) (PainelDto, error) {
 	if err != nil {
 		return PainelDto{}, err
 	}
-	patrimonio := tipos.Subtrair(tipos.Subtrair(tipos.Subtrair(tipos.Somar(saldoContas, totalInvestido), dividaCartoes),
-		credito.SaldoFinanciamentos), credito.SaldoEmprestimos)
+	// #883: o financeiro (o destaque do Painel) fica sem o crédito de longo prazo; o líquido desconta tudo (ADR 0014).
+	financeiro := tipos.Subtrair(tipos.Somar(saldoContas, totalInvestido), dividaCartoes)
+	liquido := tipos.Subtrair(tipos.Subtrair(financeiro, credito.SaldoFinanciamentos), credito.SaldoEmprestimos)
 
 	p := PainelDto{SaldoContas: saldoContas, DividaCartoes: dividaCartoes, TotalInvestido: totalInvestido,
-		PatrimonioLiquido: patrimonio, RendaVariavel: composicao.RendaVariavel(),
-		PatrimonioSemRendaVariavel: tipos.Subtrair(patrimonio, composicao.RendaVariavel()),
+		PatrimonioFinanceiro: financeiro, PatrimonioLiquido: liquido, RendaVariavel: composicao.RendaVariavel(),
+		PatrimonioSemRendaVariavel: tipos.Subtrair(financeiro, composicao.RendaVariavel()),
 		DividaFinanciamentos:       credito.SaldoFinanciamentos, DividaEmprestimos: credito.SaldoEmprestimos}
 	if p.ReceitasMes, p.DespesasMes, err = s.relatorios.Totais(ctx, inicio, fim); err != nil {
 		return PainelDto{}, err
