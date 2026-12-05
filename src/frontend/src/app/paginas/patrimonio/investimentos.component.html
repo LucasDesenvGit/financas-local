@@ -26,7 +26,7 @@
     <button type="button" role="tab" [class.ativo]="aba() === 'rv'" (click)="aba.set('rv')">
       Renda variável ({{ abertas().length }})</button>
     <button type="button" role="tab" [class.ativo]="aba() === 'of'" (click)="aba.set('of')">
-      Open Finance ({{ d.openFinance.length }})</button>
+      Open Finance ({{ qtdOfVisiveis() }})</button>
     @if (d.reservas.length) {
       <button type="button" role="tab" [class.ativo]="aba() === 'reservas'" (click)="aba.set('reservas')">
         Reservas ({{ d.reservas.length }})

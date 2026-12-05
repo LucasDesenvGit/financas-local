@@ -37,7 +37,7 @@ import { InvestimentosImportacaoComponent } from './investimentos-importacao.com
 import {
   AbaInvestimentos, FormConferencia, LinhaImportacao, MensagemAviso, PtaxSugerida, abaDaUrl, abreConferirNaUrl, ativoParaEnviar,
   avisoDeLinhasIncompletas, contarReservasAConferir, dadosDaCompraQueFaltou, formularioConferencia, formularioDaOperacao,
-  formularioNovaOperacao, itensDaImportacao, linhasDaImportacao, linhasParaImportar, mensagemCotacoes,
+  formularioNovaOperacao, investimentosParaMostrar, itensDaImportacao, linhasDaImportacao, linhasParaImportar, mensagemCotacoes,
   mensagemImportacaoOpenFinance, nomeTipo, operacaoParaEnviar, perguntaDeConferenciaForaDoEsperado, posicoesAbertas,
   posicoesParaMostrar, ptaxDaOperacao, quantidadeDeFiis, saldoInformadoEmReais, tiposPara, totalOperacao
 } from './investimentos';
@@ -100,6 +100,8 @@ export class InvestimentosComponent implements OnInit {
   /** #877: os investimentos do Open Finance com saldo zero, ocultos até pedir; a escolha fica neste navegador (ADR 0017). */
   static readonly CHAVE_ZERADOS_OF = 'financas.investimentos.zeradosVisiveis';
   readonly zeradosOfVisiveis = signal(InvestimentosComponent.lerZeradosOf());
+  /** O número da aba Open Finance segue o interruptor: com os zerados ocultos, conta só os que aparecem na grade. */
+  readonly qtdOfVisiveis = computed(() => investimentosParaMostrar(this.dados()?.openFinance, this.zeradosOfVisiveis()).length);
 
   alternarZeradosOf(): void {
     this.zeradosOfVisiveis.update((v) => !v);

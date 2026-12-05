@@ -62,6 +62,7 @@ test('Investimentos › Open Finance: os zerados ficam ocultos até pedir, e a e
   const grade = page.locator('#grade-of');
   const resumo = page.locator('.cabecalho-grade-of');
   const interruptor = page.getByRole('switch', { name: 'Mostrar zerados (3)' });
+  const aba = page.getByRole('tab', { name: /^Open Finance/ });
 
   // Padrão: só os com saldo, e o texto diz o que está oculto; o total é o mesmo (zerado soma zero).
   await expect(grade.locator('tbody tr')).toHaveCount(2);
@@ -71,6 +72,7 @@ test('Investimentos › Open Finance: os zerados ficam ocultos até pedir, e a e
   await expect(resumo).toContainText('3 zerados ocultos');
   await expect(resumo).toContainText('R$ 1.750,00');
   await expect(interruptor).not.toBeChecked();
+  await expect(aba).toHaveText('Open Finance (2)');
   expect((await interruptor.boundingBox())!.height).toBeGreaterThanOrEqual(23.5);
 
   await interruptor.check();
@@ -78,6 +80,7 @@ test('Investimentos › Open Finance: os zerados ficam ocultos até pedir, e a e
   await expect(grade).toContainText('CDB Resgatado');
   await expect(resumo).toContainText('5 investimentos');
   await expect(resumo).not.toContainText('ocultos');
+  await expect(aba).toHaveText('Open Finance (5)');
   await expect(resumo).toContainText('R$ 1.750,00');
 
   await page.reload();
