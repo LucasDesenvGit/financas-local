@@ -638,6 +638,15 @@ app-campo-data { display: grid; gap: 4px; min-width: 0; position: relative; }
   .kpis.kpis-equilibrados { display: flex; flex-wrap: wrap; }
   .kpis.kpis-equilibrados .kpi { flex: 1 1 210px; }
 }
+/* #888: no celular, dois cards por linha (o destaque na largura toda), com o valor num tamanho que caiba sem cortar. */
+@media (max-width: 760px) {
+  .kpis.kpis-equilibrados { gap: 10px; }
+  .kpis.kpis-equilibrados .kpi { flex: 1 1 calc(50% - 5px); min-width: 0; padding: 14px; }
+  .kpis.kpis-equilibrados .kpi strong { font-size: clamp(1rem, 4.3vw, 1.3rem); }
+  .kpis.kpis-equilibrados .kpi-destaque { flex-basis: 100%; }
+  .kpis.kpis-equilibrados .kpi-destaque strong { font-size: 1.6rem; }
+}
+@media (max-width: 359px) { .kpis.kpis-equilibrados .kpi { flex-basis: 100%; } }
 .kpis-mes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kpis-mes .kpi { position: relative; overflow: hidden; align-content: start; }
 .kpis-mes .kpi-faturas { grid-column: 1 / -1; }
