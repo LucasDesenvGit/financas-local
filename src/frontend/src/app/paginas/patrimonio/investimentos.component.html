@@ -65,6 +65,7 @@
     @case ('of') {
       <app-investimentos-open-finance [investimentos]="d.openFinance" [total]="d.totalOpenFinance"
         [naoRegistrados]="d.openFinanceNaoRegistrados" [registrando]="importandoOpenFinance()" [recolhida]="gradeOfRecolhida()"
+        [mostrarZerados]="zeradosOfVisiveis()" (alternarZerados)="alternarZeradosOf()"
         (registrarCompras)="importarOpenFinance()" (alternarGrade)="alternarGradeOf()" (renomear)="abrirRenomear($event)" />
       <app-rendimento-investimentos-of />
     }

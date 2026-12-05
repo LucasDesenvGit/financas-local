@@ -1,10 +1,10 @@
 import {
-  Carteira, EvolucaoCarteira, OperacaoAtivo, PosicaoAtivo, Reserva, SugestaoExtrato, TipoAtivo, TipoOperacao
+  Carteira, EvolucaoCarteira, InvestimentoComparado, OperacaoAtivo, PosicaoAtivo, Reserva, SugestaoExtrato, TipoAtivo, TipoOperacao
 } from '../../../src/app/core/modelos';
 import {
   LinhaImportacao, abaDaUrl, abreConferirNaUrl, alturaGraficoAtivos, avisoDeLinhasIncompletas, configAtivos, configDistribuicao,
-  configEvolucao, contarReservasAConferir, corDoTipo, dadosDaCompraQueFaltou, formularioConferencia, formularioDaOperacao,
-  formularioDoAtivo, formularioNovaOperacao, itensDaImportacao, linhasDaImportacao, linhasParaImportar, listaTickers,
+  configEvolucao, contarReservasAConferir, contarZerados, corDoTipo, dadosDaCompraQueFaltou, formularioConferencia, formularioDaOperacao,
+  formularioDoAtivo, formularioNovaOperacao, investimentoZerado, investimentosParaMostrar, itensDaImportacao, linhasDaImportacao, linhasParaImportar, listaTickers,
   mensagemCotacoes, mensagemImportacaoOpenFinance, nomeTipoPluggy, operacaoParaEnviar, percentual, posicoesAbertas,
   posicoesParaMostrar, ptaxDaOperacao, quantidade, quantidadeDeFiis, resumoAtivos, resumoDistribuicao, resumoEvolucao,
   saldoInformadoEmReais, tiposPara, totalOperacao, totalSelecionadas, ativoParaEnviar
@@ -89,6 +89,35 @@ describe('Regressão: Investimentos, textos e números', () => {
   it('a cor do tipo repete a paleta depois da última', () => {
     expect(corDoTipo(0)).toBe('#a7a3f5');
     expect(corDoTipo(8)).toBe(corDoTipo(0));
+  });
+});
+
+/** #877: só o que a decisão de esconder usa (saldo na moeda do investimento e a cotação em reais). */
+const investimentoOf = (id: number, saldo: number, campos: Partial<InvestimentoComparado> = {}): InvestimentoComparado =>
+  ({ id, saldo, moeda: 'BRL', saldoEmReais: saldo, ...campos }) as InvestimentoComparado;
+
+describe('Regressão: Investimentos do Open Finance, zerados (#877)', () => {
+  const lista = [investimentoOf(1, 1500), investimentoOf(2, 0), investimentoOf(3, 0.01), investimentoOf(4, 0),
+    investimentoOf(5, 80, { moeda: 'USD', saldoEmReais: null })];
+
+  it('zerado é o saldo em zero na moeda do investimento; com saldo e sem cotação continua à vista', () => {
+    expect(investimentoZerado(lista[1])).toBe(true);
+    expect(investimentoZerado(lista[2])).toBe(false);
+    expect(investimentoZerado(lista[4])).toBe(false);
+    expect(investimentoZerado(investimentoOf(6, 0, { moeda: 'USD', saldoEmReais: null }))).toBe(true);
+    expect(investimentoZerado(investimentoOf(7, -3))).toBe(false);
+  });
+
+  it('por padrão a grade esconde os zerados e a contagem diz quantos são; pedindo, mostra todos na ordem de origem', () => {
+    expect(investimentosParaMostrar(lista, false).map((i) => i.id)).toEqual([1, 3, 5]);
+    expect(investimentosParaMostrar(lista, true).map((i) => i.id)).toEqual([1, 2, 3, 4, 5]);
+    expect(contarZerados(lista)).toBe(2);
+  });
+
+  it('lista vazia ou sem zerados não muda nada', () => {
+    expect(investimentosParaMostrar(undefined, false)).toEqual([]);
+    expect(contarZerados(undefined)).toBe(0);
+    expect(investimentosParaMostrar([lista[0]], false)).toEqual([lista[0]]);
   });
 });
 

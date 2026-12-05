@@ -8,7 +8,7 @@ import type { ChartConfiguration } from 'chart.js';
 import { CORES_GRAFICO } from '../../compartilhado/graficos/cores-graficos';
 import { pct as pctCurto, reaisOuNada } from '../../compartilhado/utilidades';
 import {
-  AtualizarAtivo, Carteira, EvolucaoCarteira, ImportarExtratoItem, NOMES_ORIGEM_OPERACAO, NOMES_TIPO_ATIVO, OperacaoAtivo,
+  AtualizarAtivo, Carteira, EvolucaoCarteira, ImportarExtratoItem, InvestimentoComparado, NOMES_ORIGEM_OPERACAO, NOMES_TIPO_ATIVO, OperacaoAtivo,
   OrigemOperacao, PosicaoAtivo, Reserva, ResultadoCotacoes, ResultadoImportacaoCarteira, SalvarOperacao, SugestaoExtrato,
   TipoAtivo, TipoOperacao
 } from '../../core/modelos';
@@ -113,6 +113,23 @@ export function posicoesAbertas(posicoes: PosicaoAtivo[] | undefined): PosicaoAt
 
 export function posicoesParaMostrar(posicoes: PosicaoAtivo[] | undefined, mostrarEncerradas: boolean): PosicaoAtivo[] {
   return mostrarEncerradas ? posicoes ?? [] : posicoesAbertas(posicoes);
+}
+
+/**
+ * #877: "zerado" é o saldo em zero na moeda do próprio investimento (resgatado, vencido). Quem tem saldo e ainda não tem
+ * cotação (`saldoEmReais` nulo) não é zerado e continua à vista.
+ */
+export function investimentoZerado(i: Pick<InvestimentoComparado, 'saldo'>): boolean {
+  return i.saldo === 0;
+}
+
+export function contarZerados(investimentos: InvestimentoComparado[] | undefined): number {
+  return (investimentos ?? []).filter(investimentoZerado).length;
+}
+
+/** A grade do Open Finance: sem os zerados, a menos que se peça para mostrá-los. Os totais da tela não passam por aqui. */
+export function investimentosParaMostrar(investimentos: InvestimentoComparado[] | undefined, mostrarZerados: boolean): InvestimentoComparado[] {
+  return mostrarZerados ? investimentos ?? [] : (investimentos ?? []).filter((i) => !investimentoZerado(i));
 }
 
 export function quantidadeDeFiis(posicoes: PosicaoAtivo[] | undefined): number {
