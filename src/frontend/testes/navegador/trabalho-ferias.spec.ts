@@ -226,6 +226,33 @@ test.describe('Trabalho › Férias: melhores datas', () => {
     expect(pedidos.locais).toContain('DELETE');
   });
 
+  /** #857: os três botões do fim do formulário "Agendar" não quebram o texto; no celular, ficam um embaixo do outro, com espaço de toque. */
+  test('os botões do formulário Agendar cabem sem quebrar o texto', async ({ page, isMobile }) => {
+    await abrir(page);
+    const form = page.locator('section', { has: page.getByRole('heading', { name: 'Agendar', exact: true }) });
+    const campo = form.getByLabel('Começa em');
+    for (const preenchido of [false, true]) {
+      await campo.fill(preenchido ? '01/12/2026' : '');
+      await foto(page, preenchido ? 'botoes-agendar' : 'botoes-agendar-vazio', form);
+      const caixas = [];
+      for (const nome of ['Ver a conta', /^Comparar/, 'Agendar']) {
+        const botao = form.getByRole('button', { name: nome, exact: typeof nome === 'string' });
+        // Uma linha de texto só: o Range devolve um retângulo por linha.
+        const linhas = await botao.evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects().length; });
+        expect(linhas, `o texto de "${nome}" quebrou em ${linhas} linhas`).toBe(1);
+        const caixa = (await botao.boundingBox())!;
+        expect(caixa.height, `alvo de "${nome}"`).toBeGreaterThanOrEqual(24);
+        caixas.push(caixa);
+      }
+      // No celular, um embaixo do outro, na largura toda (WCAG 2.5.8: alvo de 24 px e espaço entre eles).
+      if (isMobile) {
+        for (let i = 1; i < caixas.length; i++) expect(caixas[i].y - (caixas[i - 1].y + caixas[i - 1].height)).toBeGreaterThanOrEqual(8);
+        expect(new Set(caixas.map((c) => Math.round(c.width))).size, 'larguras diferentes').toBe(1);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 'a tela rola para o lado').toBeLessThanOrEqual(1);
+    }
+  });
+
   test('sem rolagem para o lado e com alvos que cabem no toque', async ({ page, isMobile }) => {
     await abrir(page);
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
