@@ -22,12 +22,13 @@ import (
 // ~370 ms com o -race, e um pacote com 60 testes passava a maior parte do tempo nisso (#542).
 var modelo struct {
 	sync.Once
-	dados []byte
-	err   error
+	dados, vazio []byte
+	err          error
 }
 
-// bancoModelo monta o banco-modelo numa pasta temporária, apagada logo em seguida, e devolve os bytes do arquivo.
-func bancoModelo() ([]byte, error) {
+// bancoModelo monta o banco-modelo numa pasta temporária, apagada logo em seguida, e devolve os bytes do arquivo
+// (dados) e os do mesmo banco sem as categorias e regras padrão (vazio).
+func bancoModelo() (dados, vazio []byte, err error) {
 	modelo.Do(func() {
 		pasta, err := os.MkdirTemp("", "financas-modelo-*")
 		if err != nil {
@@ -35,28 +36,40 @@ func bancoModelo() ([]byte, error) {
 			return
 		}
 		defer os.RemoveAll(pasta)
-		modelo.dados, modelo.err = montarModelo(pasta)
+		modelo.dados, modelo.vazio, modelo.err = montarModelo(pasta)
 	})
-	return modelo.dados, modelo.err
+	return modelo.dados, modelo.vazio, modelo.err
 }
 
-// montarModelo aplica o esquema num banco na pasta, junta o WAL no arquivo principal (o único copiado) e lê o arquivo.
-func montarModelo(pasta string) ([]byte, error) {
+// montarModelo aplica o esquema num banco na pasta, junta o WAL no arquivo principal (o único copiado) e lê o arquivo;
+// depois esvazia as tabelas dos dados iniciais e lê de novo, para o NovoBancoVazio.
+func montarModelo(pasta string) (dados, vazio []byte, err error) {
 	ctx := context.Background()
 	caminho := filepath.Join(pasta, "FinancasLocal.db")
 	if err := banco.AplicarEsquema(ctx, caminho, RelogioDosTestes(), slog.New(slog.DiscardHandler)); err != nil {
-		return nil, fmt.Errorf("aplicar o esquema no banco-modelo: %w", err)
+		return nil, nil, fmt.Errorf("aplicar o esquema no banco-modelo: %w", err)
 	}
 	db, err := banco.Abrir(ctx, caminho)
 	if err != nil {
-		return nil, fmt.Errorf("abrir o banco-modelo: %w", err)
+		return nil, nil, fmt.Errorf("abrir o banco-modelo: %w", err)
 	}
-	_, err = db.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)")
-	if errFechar := db.Close(); err == nil {
-		err = errFechar
+	defer db.Close()
+	if dados, err = fecharEmUmArquivo(ctx, db, caminho); err != nil {
+		return nil, nil, err
 	}
-	if err != nil {
-		return nil, fmt.Errorf("juntar o WAL e fechar o banco-modelo: %w", err)
+	if err = esvaziarDadosIniciais(ctx, db); err != nil {
+		return nil, nil, err
+	}
+	if vazio, err = fecharEmUmArquivo(ctx, db, caminho); err != nil {
+		return nil, nil, err
+	}
+	return dados, vazio, nil
+}
+
+// fecharEmUmArquivo junta o WAL no arquivo principal e devolve os bytes dele.
+func fecharEmUmArquivo(ctx context.Context, db *sql.DB, caminho string) ([]byte, error) {
+	if _, err := db.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)"); err != nil {
+		return nil, fmt.Errorf("juntar o WAL do banco-modelo: %w", err)
 	}
 	return os.ReadFile(caminho)
 }
@@ -72,10 +85,16 @@ func montarModelo(pasta string) ([]byte, error) {
 // arquivo próprio, então testes com t.Parallel() não dividem banco.
 func NovoBanco(t testing.TB) *sql.DB {
 	t.Helper()
-	dados, err := bancoModelo()
+	dados, _, err := bancoModelo()
 	if err != nil {
 		t.Fatalf("montar o banco-modelo: %v", err)
 	}
+	return abrirCopia(t, dados)
+}
+
+// abrirCopia grava os bytes do banco-modelo num arquivo do t.TempDir() e o abre.
+func abrirCopia(t testing.TB, dados []byte) *sql.DB {
+	t.Helper()
 	caminho := filepath.Join(t.TempDir(), "FinancasLocal.db")
 	if err := os.WriteFile(caminho, dados, 0o600); err != nil {
 		t.Fatalf("copiar o banco-modelo: %v", err)
@@ -98,18 +117,79 @@ func NovoBanco(t testing.TB) *sql.DB {
 var tabelasDosDadosIniciais = []string{"RegraCategorizacao", "Categoria"}
 
 // NovoBancoVazio é o NovoBanco sem as categorias e regras padrão, e com o AUTOINCREMENT delas zerado: o primeiro
-// Id gravado pela fábrica é 1. Use quando o teste confere uma lista inteira ou os Ids no JSON.
+// Id gravado pela fábrica é 1. Use quando o teste confere uma lista inteira ou os Ids no JSON. Vem de uma cópia do
+// banco-modelo já esvaziado, sem apagar as linhas a cada teste.
 func NovoBancoVazio(t testing.TB) *sql.DB {
 	t.Helper()
-	db := NovoBanco(t)
+	_, vazio, err := bancoModelo()
+	if err != nil {
+		t.Fatalf("montar o banco-modelo: %v", err)
+	}
+	return abrirCopia(t, vazio)
+}
+
+// esvaziarDadosIniciais apaga as linhas das tabelas dos dados iniciais e zera o AUTOINCREMENT delas.
+func esvaziarDadosIniciais(ctx context.Context, db *sql.DB) error {
 	for _, tabela := range tabelasDosDadosIniciais {
 		// tabela vem da lista fixa acima, nunca de fora.
-		if _, err := db.ExecContext(t.Context(), "DELETE FROM "+tabela); err != nil {
-			t.Fatalf("esvaziar %s: %v", tabela, err)
+		if _, err := db.ExecContext(ctx, "DELETE FROM "+tabela); err != nil {
+			return fmt.Errorf("esvaziar %s: %w", tabela, err)
 		}
-		if _, err := db.ExecContext(t.Context(), "DELETE FROM sqlite_sequence WHERE name = ?", tabela); err != nil {
-			t.Fatalf("zerar o AUTOINCREMENT de %s: %v", tabela, err)
+		if _, err := db.ExecContext(ctx, "DELETE FROM sqlite_sequence WHERE name = ?", tabela); err != nil {
+			return fmt.Errorf("zerar o AUTOINCREMENT de %s: %w", tabela, err)
 		}
 	}
-	return db
+	return nil
+}
+
+// BancoComScript devolve a função que dá, a cada teste, uma cópia do NovoBancoVazio com o script do arquivo já
+// aplicado. Serve ao cenário que muitos testes do pacote usam: o script (caminho a partir da pasta do pacote) roda
+// uma vez por execução, no primeiro uso, e não a cada teste. A cópia é byte a byte o mesmo banco que aplicar o
+// script no NovoBancoVazio daria.
+func BancoComScript(arquivo string) func(testing.TB) *sql.DB {
+	var (
+		uma   sync.Once
+		dados []byte
+		err   error
+	)
+	return func(t testing.TB) *sql.DB {
+		t.Helper()
+		uma.Do(func() { dados, err = montarComScript(arquivo) })
+		if err != nil {
+			t.Fatalf("montar o banco com %s: %v", arquivo, err)
+		}
+		return abrirCopia(t, dados)
+	}
+}
+
+// montarComScript aplica o script do arquivo sobre o banco-modelo vazio, numa pasta temporária apagada em seguida, e
+// devolve os bytes do arquivo do banco.
+func montarComScript(arquivo string) ([]byte, error) {
+	script, err := os.ReadFile(arquivo)
+	if err != nil {
+		return nil, fmt.Errorf("ler o script: %w", err)
+	}
+	_, vazio, err := bancoModelo()
+	if err != nil {
+		return nil, err
+	}
+	pasta, err := os.MkdirTemp("", "financas-cenario-*")
+	if err != nil {
+		return nil, fmt.Errorf("criar a pasta do cenário: %w", err)
+	}
+	defer os.RemoveAll(pasta)
+	ctx := context.Background()
+	caminho := filepath.Join(pasta, "FinancasLocal.db")
+	if err := os.WriteFile(caminho, vazio, 0o600); err != nil {
+		return nil, fmt.Errorf("copiar o banco-modelo: %w", err)
+	}
+	db, err := banco.Abrir(ctx, caminho)
+	if err != nil {
+		return nil, fmt.Errorf("abrir o banco do cenário: %w", err)
+	}
+	defer db.Close()
+	if _, err := db.ExecContext(ctx, string(script)); err != nil {
+		return nil, fmt.Errorf("aplicar o script: %w", err)
+	}
+	return fecharEmUmArquivo(ctx, db, caminho)
 }

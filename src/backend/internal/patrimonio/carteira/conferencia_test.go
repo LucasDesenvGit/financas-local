@@ -60,6 +60,7 @@ func valor(t *testing.T, texto string) tipos.Decimal {
 // (testdata/conferencia.json): o que ela aponta, a correção, o desfazer, os trocos automáticos e cada erro de corrigir, com
 // o banco depois de cada passo.
 func TestConferenciaIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	dados, err := os.ReadFile("testdata/conferencia.json")
 	if err != nil {
 		t.Fatal(err)
@@ -73,14 +74,7 @@ func TestConferenciaIgualAoCSharp(t *testing.T) {
 	if len(g.Passos) < 40 {
 		t.Fatalf("%d passos: a sonda mudou?", len(g.Passos))
 	}
-	db := testeapoio.NovoBancoVazio(t)
-	cenario, err := os.ReadFile("testdata/conferencia-cenario.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.Exec(string(cenario)); err != nil {
-		t.Fatal(err)
-	}
+	db := bancoDaConferencia(t)
 	r := testeapoio.HojeEmBrasilia(2026, 10, 30)
 	s := NovoServico(db, nil, nil, nil, cotacoesDaConferencia(t, db), r, slog.New(slog.DiscardHandler))
 	pedido := httptest.NewRequest("POST", "/", nil)

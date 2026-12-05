@@ -12,6 +12,7 @@ O detalhe de cada função, com os valores padrão da fábrica, está no coment�
 |---|---|
 | `NovoBanco(t) *sql.DB` | SQLite num arquivo do `t.TempDir()`, com o **esquema real** e os dados iniciais, fechado no fim do teste |
 | `NovoBancoVazio(t) *sql.DB` | o mesmo, sem as categorias e regras padrão: o primeiro Id é 1. Para conferir uma lista inteira ou os Ids no JSON |
+| `BancoComScript("testdata/x.sql") func(t) *sql.DB` | o `NovoBancoVazio` com o script já aplicado: roda uma vez por execução e cada teste recebe a cópia. Para o cenário que muitos testes do pacote repetem (guarde numa `var` do pacote) |
 | `NovaFabrica(t, db, relogio) *Fabrica` | grava dados inventados no formato do EF Core; `db` pode ser `*sql.DB` ou `*sql.Tx` |
 | `fab.Conta`, `Categoria`, `Subcategoria`, `Transacao`, `RegraCategorizacao`, `ConexaoBancaria`, `Emprestimo`, `Orcamento`, `Fatura`, `ContaAgendada`, `CotacaoMoeda`, `CotacaoCripto`, `ReservaConferencia`, `Ativo`, `OperacaoAtivo`, `Investimento`, `Configuracao` | uma linha da tabela com valores padrão; os `ajustes ...func(*T)` mudam o que o teste precisa |
 | `RelogioDosTestes()` | parado em 23/10/2026 02:30 UTC, que em Brasília ainda é dia **22**: pega quem confunde UTC com Brasília |

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 
@@ -21,16 +20,14 @@ const (
 	correcaoInteira = `{"ativosParaFii":[3],"compras":[` + compraDoCenario + `],"trocos":[102],"rendimentos":[151],"taxas":[1]}`
 )
 
+// bancoDaConferencia dá o banco de testdata/conferencia-cenario.sql, o mesmo da sonda: o script roda uma vez e cada
+// teste recebe uma cópia.
+var bancoDaConferencia = testeapoio.BancoComScript("testdata/conferencia-cenario.sql")
+
 // cenaDaConferencia é a cena com o banco de testdata/conferencia-cenario.sql, o mesmo da sonda.
 func cenaDaConferencia(t *testing.T, a cotacoesFalsas) cena {
 	t.Helper()
-	c := cenaComCotacoes(t, cambioFalso{}, reservasFalsas{}, selicFalsa{}, a)
-	cenario, err := os.ReadFile("testdata/conferencia-cenario.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	executar(t, c, string(cenario))
-	return c
+	return cenaNoBanco(t, bancoDaConferencia(t), cambioFalso{}, reservasFalsas{}, selicFalsa{}, a)
 }
 
 type usuarioDeTeste struct {

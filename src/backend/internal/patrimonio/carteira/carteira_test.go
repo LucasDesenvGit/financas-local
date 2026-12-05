@@ -108,7 +108,12 @@ func novaCena(t *testing.T, c cambioFalso, r reservasFalsas, sf selicFalsa) cena
 
 func cenaComCotacoes(t *testing.T, c cambioFalso, r reservasFalsas, sf selicFalsa, a cotacoesFalsas) cena {
 	t.Helper()
-	db := testeapoio.NovoBancoVazio(t)
+	return cenaNoBanco(t, testeapoio.NovoBancoVazio(t), c, r, sf, a)
+}
+
+// cenaNoBanco é a cena sobre o banco dado, para o teste que parte de um banco já preparado.
+func cenaNoBanco(t *testing.T, db *sql.DB, c cambioFalso, r reservasFalsas, sf selicFalsa, a cotacoesFalsas) cena {
+	t.Helper()
 	rel := testeapoio.AgoraEmBrasilia(2026, 10, 30, 15, 0)
 	if c.conversor == nil && c.erro == nil {
 		c.conversor = cambio.NovoConversor(nil, nil)
