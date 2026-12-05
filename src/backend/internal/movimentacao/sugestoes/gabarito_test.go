@@ -49,6 +49,7 @@ func lerGabarito(t *testing.T) gabarito {
 
 // Regra: o "P0" do C# em pt-BR: o valor exato do double vezes 100, com o empate exato indo para o par.
 func TestPercentualIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	for _, c := range lerGabarito(t).Percentuais {
 		razao, err := strconv.ParseFloat(c.Razao, 64)
 		if err != nil {
@@ -62,6 +63,7 @@ func TestPercentualIgualAoCSharp(t *testing.T) {
 
 // Regra: o "das N parecidas" é o Math.Round do C# (bancário), com 1 no mínimo.
 func TestParecidasIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	for _, c := range lerGabarito(t).Arredondados {
 		total, _ := strconv.ParseFloat(c.Total, 64)
 		if obtido := max(1, int(math.RoundToEven(total))); obtido != c.Inteiro {
@@ -72,6 +74,7 @@ func TestParecidasIgualAoCSharp(t *testing.T) {
 
 // Regra: as palavras significativas e a chave dos grupos são as do C#.
 func TestPalavrasEChaveIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	for _, c := range lerGabarito(t).Palavras {
 		if obtido := Palavras(c.Descricao); !slices.Equal(obtido, c.Palavras) {
 			t.Errorf("Palavras(%q) = %q, o C# dá %q", c.Descricao, obtido, c.Palavras)
@@ -85,6 +88,7 @@ func TestPalavrasEChaveIgualAoCSharp(t *testing.T) {
 // Regra: o texto sugerido para a regra é o do C# (a palavra que identifica em 80%, a dupla da palavra curta, o começo
 // comum que tem palavra que identifica).
 func TestTextoRegraIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	for _, c := range lerGabarito(t).TextosRegra {
 		if obtido := TextoRegra(c.Descricoes); obtido != c.Texto {
 			t.Errorf("TextoRegra(%q) = %q, o C# dá %q", c.Descricoes, obtido, c.Texto)

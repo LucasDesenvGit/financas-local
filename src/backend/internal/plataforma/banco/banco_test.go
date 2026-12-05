@@ -37,6 +37,7 @@ func bancoDeTeste(t *testing.T) *sql.DB {
 }
 
 func TestAbrirComOsPragmasDoEfCore(t *testing.T) {
+	t.Parallel()
 	db := bancoDeTeste(t)
 	for pragma, esperado := range map[string]int{"foreign_keys": 1, "busy_timeout": EsperaSeOcupado} {
 		var valor int
@@ -50,6 +51,7 @@ func TestAbrirComOsPragmasDoEfCore(t *testing.T) {
 }
 
 func TestChaveEstrangeiraLigada(t *testing.T) {
+	t.Parallel()
 	db := bancoDeTeste(t)
 	_, err := db.Exec(`INSERT INTO Transacao (ContaId, Data, Descricao, Valor, Tipo, CriadoEm, AtualizadoEm)
 		VALUES (999, '2026-10-15', 'conta que não existe', '-10.0', 2, '2026-10-15 12:00:00', '2026-10-15 12:00:00')`)
@@ -59,6 +61,7 @@ func TestChaveEstrangeiraLigada(t *testing.T) {
 }
 
 func TestEmTransacao(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	db := bancoDeTeste(t)
 	gravar := func(tx *sql.Tx, chave string) error {
@@ -112,6 +115,7 @@ func TestEmTransacao(t *testing.T) {
 }
 
 func TestGoGravaNoFormatoDoEfCore(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	db := bancoDeTeste(t)
 	momento := tipos.NovaDataHora(time.Date(2026, 10, 15, 22, 55, 31, 348147100, time.UTC))

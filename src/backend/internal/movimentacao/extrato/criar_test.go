@@ -13,6 +13,7 @@ import (
 // negativo, a escala que veio), a categoria das regras quando não vem (e a escolhida, manual), o tipo pela categoria,
 // emergência só para saída, ignorar fora das transferências, 201 com o Location e o DTO lido do banco.
 func TestCriar(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta(func(x *testeapoio.Conta) { x.Nome = "Carteira" })
 	mercado := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome = "Mercado" })
@@ -66,6 +67,7 @@ func TestCriar(t *testing.T) {
 // outro lado numa conta sua, volta a ser despesa e entra nos relatórios; com o par (mesmo valor, outra conta, até 5
 // dias), continua transferência fora dos relatórios.
 func TestCriarAcertaAsTransferencias(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	transferencias := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome, x.Tipo = "Transferências", 3 })
 	corrente := fab.Conta()
@@ -95,6 +97,7 @@ func TestCriarAcertaAsTransferencias(t *testing.T) {
 
 // Regra: as mensagens do lançamento manual (o ValidarManualAsync) e as do model binding do SalvarTransacaoDto.
 func TestCriarComErro(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	manual := fab.Conta()
 	conexao := fab.ConexaoBancaria()

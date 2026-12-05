@@ -26,6 +26,7 @@ func textoDe(d *tipos.Decimal) string {
 
 // Regra: o (decimal)double vem antes do arredondamento para longe do zero: o ruído perto do meio centavo sobe, como no .NET.
 func TestArredondar(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		numero   *pluggy.Numero
@@ -63,6 +64,7 @@ func TestArredondar(t *testing.T) {
 }
 
 func TestCalcularValor(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome           string
 		valor, naConta *pluggy.Numero
@@ -106,6 +108,7 @@ func participante(t *testing.T, documento string) *pluggy.Participante {
 }
 
 func TestMesmoTitular(t *testing.T) {
+	t.Parallel()
 	const cpf, cnpj = `"00000000191"`, `"11222333000181"`
 	casos := []struct {
 		nome, pagador, recebedor string
@@ -139,6 +142,7 @@ func TestMesmoTitular(t *testing.T) {
 }
 
 func TestNormalizarCor(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		entrada, esperado *string
 	}{
@@ -161,6 +165,7 @@ func TestNormalizarCor(t *testing.T) {
 }
 
 func TestNormalizarMoeda(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		entrada  *string
 		esperado string
@@ -180,6 +185,7 @@ func TestNormalizarMoeda(t *testing.T) {
 }
 
 func TestLimitar(t *testing.T) {
+	t.Parallel()
 	if limitar(nil, 3) != nil {
 		t.Error("limitar(nil) não é nil")
 	}
@@ -192,6 +198,7 @@ func TestLimitar(t *testing.T) {
 }
 
 func TestParcela(t *testing.T) {
+	t.Parallel()
 	v := func(i pluggy.Inteiro) *pluggy.Inteiro { return &i }
 	casos := []struct {
 		entrada  *pluggy.Inteiro
@@ -214,6 +221,7 @@ func TestParcela(t *testing.T) {
 }
 
 func TestMeioDePagamento(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		pt       pluggy.Transacao
@@ -236,6 +244,7 @@ func TestMeioDePagamento(t *testing.T) {
 }
 
 func TestEstabelecimento(t *testing.T) {
+	t.Parallel()
 	if estabelecimento(nil) != nil {
 		t.Error("sem estabelecimento")
 	}
@@ -248,6 +257,7 @@ func TestEstabelecimento(t *testing.T) {
 }
 
 func TestNaturezaDoCredito(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome                      string
 		kind, modalidade, produto *string
@@ -272,6 +282,7 @@ func TestNaturezaDoCredito(t *testing.T) {
 }
 
 func TestComLimite(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		numero   *pluggy.Numero
@@ -298,6 +309,7 @@ func TestComLimite(t *testing.T) {
 }
 
 func TestValorDaParcela(t *testing.T) {
+	t.Parallel()
 	dia := func(d int) tipos.Data { return tipos.NovaData(2026, 10, d) }
 	v := testeapoio.Valor
 	casos := []struct {
@@ -330,6 +342,7 @@ func TestValorDaParcela(t *testing.T) {
 }
 
 func TestReservasDoOpenFinance(t *testing.T) {
+	t.Parallel()
 	raw := func(s ...string) []json.RawMessage {
 		lista := make([]json.RawMessage, len(s))
 		for i, x := range s {
@@ -397,6 +410,7 @@ func TestReservasDoOpenFinance(t *testing.T) {
 }
 
 func TestEscaparComoONet(t *testing.T) {
+	t.Parallel()
 	casos := []struct{ entrada, esperado string }{
 		{"Viagem", "Viagem"},
 		{"férias", "f\\u00E9rias"},
@@ -419,6 +433,7 @@ func TestEscaparComoONet(t *testing.T) {
 	}
 }
 func TestSugerirCategoriaPadrao(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		descricao, pai *string
 		esperado       string
@@ -440,6 +455,7 @@ func TestSugerirCategoriaPadrao(t *testing.T) {
 }
 
 func TestTipoPorPluggy(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		tipo     string
@@ -470,6 +486,7 @@ func TestTipoPorPluggy(t *testing.T) {
 }
 
 func TestPrecoDoMovimento(t *testing.T) {
+	t.Parallel()
 	v := testeapoio.Valor
 	casos := []struct {
 		nome         string
@@ -498,6 +515,7 @@ func TestPrecoDoMovimento(t *testing.T) {
 }
 
 func TestTaxasDoMovimento(t *testing.T) {
+	t.Parallel()
 	d, err := taxasDoMovimento(&pluggy.MovimentoInvestimento{Expenses: map[string]*pluggy.Numero{
 		"serviceTax": n("1.5"), "brokerageFee": n("0.25"), "incomeTax": n("9.9"), "negativa": n("-1"), "vazia": nil,
 	}})
@@ -513,6 +531,7 @@ func TestTaxasDoMovimento(t *testing.T) {
 }
 
 func TestLancamentoIgual(t *testing.T) {
+	t.Parallel()
 	v := testeapoio.Valor
 	dia := tipos.NovaData(2026, 10, 15)
 	sua := func(ajuste func(*operacao)) *operacao {
@@ -546,6 +565,7 @@ func TestLancamentoIgual(t *testing.T) {
 }
 
 func TestMovimentoDaCorretora(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		o        operacao

@@ -46,6 +46,7 @@ func manual(x *testeapoio.Transacao) { x.CategoriaManual = true }
 // com 70% dos votos e pelo menos 2; a primeira palavra (4 letras ou mais) pesa 1,5; a palavra-chave conhecida, 1, só a
 // primeira que aparece; receita não sugere categoria de despesa; a categoria que a transação já tem fica de fora; até 3.
 func TestAvaliar(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("PADARIA SABOR BOM", "-10", &c.mercado.Id, manual)
 	c.lancar("PADARIA SABOR BOM", "-10", &c.lazer.Id)
@@ -98,6 +99,7 @@ func TestAvaliar(t *testing.T) {
 // Regra: no empate de pontos, vale a categoria que apareceu primeiro no histórico (a ordem de inserção do Dictionary
 // do C#), e a confiança é média (50%).
 func TestEmpateNaOrdemDoHistorico(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("LOJA AZUL CENTRO", "-1", &c.lazer.Id)
 	c.lancar("LOJA AZUL CENTRO", "-1", &c.mercado.Id)
@@ -113,6 +115,7 @@ func TestEmpateNaOrdemDoHistorico(t *testing.T) {
 
 // Regra: o histórico é dos últimos 730 dias e só das transações com categoria.
 func TestHistoricoDe730Dias(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("POSTO VELHO", "-1", &c.transporte.Id, func(x *testeapoio.Transacao) { x.Data = hoje.SomarDias(-731) })
 	c.lancar("POSTO NO LIMITE", "-1", &c.transporte.Id, func(x *testeapoio.Transacao) { x.Data = hoje.SomarDias(-730) })
@@ -136,6 +139,7 @@ func TestHistoricoDe730Dias(t *testing.T) {
 // pelo menos 3 transações de outras categorias e em 20% das que ele acha (com as duas categorias de mais transações);
 // sem texto, nenhum aviso.
 func TestAvisoRegra(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.fab.RegraCategorizacao(c.mercado, func(r *testeapoio.RegraCategorizacao) { r.Texto = "feira livre" })
 	for range 3 {
@@ -177,6 +181,7 @@ func TestAvisoRegra(t *testing.T) {
 // do sistema e as de antes do período. As transações de mesma data vêm na ordem que o SQLite dá à consulta do C#
 // (ORDER BY "Data" DESC, sem desempate): aqui, a de Id maior primeiro.
 func TestGrupos(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.lancar("UBER *TRIP", "-10.005", nil)
 	c.lancar("UBER *TRIP", "-20", nil)
@@ -221,6 +226,7 @@ func TestGrupos(t *testing.T) {
 
 // Regra: a sugestão para uma transação: inexistente é ErrNaoEncontrada; a categoria que ela já tem fica de fora.
 func TestParaTransacao(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	id := c.lancar("POSTO SHELL", "-1", &c.transporte.Id)
 	if _, err := ParaTransacao(t.Context(), c.db, hoje, 999); !errors.Is(err, ErrNaoEncontrada) {
@@ -234,6 +240,7 @@ func TestParaTransacao(t *testing.T) {
 
 // Regra: erro do banco volta como erro, em cada consulta.
 func TestErroDoBanco(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	id := c.lancar("X", "-1", nil)
 	if err := c.db.Close(); err != nil {

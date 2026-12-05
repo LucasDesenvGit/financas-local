@@ -19,6 +19,7 @@ import (
 // CREATE TABLE cria o banco novo. Os dois têm de chegar às mesmas colunas: só a ordem delas pode mudar.
 
 func TestColunasNovasTambemNoCreateTable(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	db, err := Abrir(ctx, filepath.Join(t.TempDir(), "so-a-estrutura.db"))
 	if err != nil {
@@ -46,6 +47,7 @@ func TestColunasNovasTambemNoCreateTable(t *testing.T) {
 }
 
 func TestBancoAntigoAtualizadoFicaIgualAoNovo(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	pasta := t.TempDir()
 	novo := filepath.Join(pasta, "novo", "dados", "sql", "FinancasLocal.db")
@@ -82,6 +84,7 @@ func TestBancoAntigoAtualizadoFicaIgualAoNovo(t *testing.T) {
 // Os nomes vão para o ALTER TABLE sem parâmetro (DDL não aceita), então só podem ter letras, números e "_"; a definição
 // não pode ter aspas duplas nem ";" (um comando só), e a mesma coluna não entra duas vezes.
 func TestColunasNovasBemFormadas(t *testing.T) {
+	t.Parallel()
 	nome := regexp.MustCompile(`^[A-Za-z0-9_]+$`)
 	vistas := map[string]bool{}
 	for _, c := range esquema.ColunasNovas {

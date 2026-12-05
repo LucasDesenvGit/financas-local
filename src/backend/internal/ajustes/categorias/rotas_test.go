@@ -15,6 +15,7 @@ func p[T any](v T) *T { return &v }
 // Regra: o CategoriasController: criar (aparado, natureza só em despesa), listar por tipo e nome, as mensagens do
 // ValidarAsync, editar, e excluir (transações sem categoria e regra em cascata).
 func TestCategoriasPelaRota(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t)
 	lazer := fab.Categoria(func(c *testeapoio.Categoria) { c.Nome = "Lazer" })
 	sub := fab.Subcategoria(lazer, func(c *testeapoio.Categoria) { c.Nome = "Shows" })
@@ -75,6 +76,7 @@ func TestCategoriasPelaRota(t *testing.T) {
 // Regra: o RegrasController: listar por prioridade (com o nome da categoria), criar, editar, excluir e o reaplicar
 // (recategoriza as de categoria automática, conta as que mudaram, e uma segunda vez não muda nada).
 func TestRegrasPelaRota(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t)
 	mercado := fab.Categoria(func(c *testeapoio.Categoria) { c.Nome = "Mercado" })
 	lazer := fab.Categoria(func(c *testeapoio.Categoria) { c.Nome = "Lazer" })
@@ -133,6 +135,7 @@ func TestRegrasPelaRota(t *testing.T) {
 // Regra: o RegrasDescricaoController: criar renomeia e recategoriza, a lista conta as transações, a prévia, o
 // Invalida, editar (404 depois dos atributos) e excluir (as transações voltam ao nome do banco).
 func TestRegrasDescricaoPelaRota(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t)
 	moradia := fab.Categoria(func(c *testeapoio.Categoria) { c.Nome = "Moradia" })
 	fab.RegraCategorizacao(moradia, func(r *testeapoio.RegraCategorizacao) { r.Texto = "ALUGUEL" })

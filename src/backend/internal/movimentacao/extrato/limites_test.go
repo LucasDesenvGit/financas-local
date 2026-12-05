@@ -42,6 +42,7 @@ func lancarEmMassa(t *testing.T, db *sql.DB, conta int64, n int, descricao strin
 
 // Regra: pelo filtro, 5000 exatas ainda vão (o limite é "mais de 5000").
 func TestCategoriasEmLoteCom5000(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	categoria := fab.Categoria()
@@ -57,6 +58,7 @@ func TestCategoriasEmLoteCom5000(t *testing.T) {
 // Regra: a escolha automática não pula as outras na conferência (a sem categoria e a inexistente depois dela); a que
 // não muda não para a conta das seguintes; no Desfazer, a que mudou depois não para as seguintes.
 func TestCategoriasEmLoteNaOrdem(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	lazer := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome = "Lazer" })
@@ -98,6 +100,7 @@ func TestCategoriasEmLoteNaOrdem(t *testing.T) {
 // Regra: na reaplicação, a transação que não muda não para as seguintes; o texto da regra com 2 letras exatas vale, e
 // a letra fora do plano básico não conta (o C# vê duas metades); a auditoria diz o que foi feito.
 func TestRenomearNosLimites(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	fab.Transacao(conta, doBanco("OUTRA COISA")) // de nome automático, antes das outras: a regra nova não a pega
@@ -133,6 +136,7 @@ func TestRenomearNosLimites(t *testing.T) {
 // vão; sem criar regras, nada é reaplicado (a que estava fora do nome da regra fica como está); sem nada mudar, sem
 // chave do Desfazer.
 func TestRenomearEmLoteNosLimites(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	manual := fab.Transacao(conta)

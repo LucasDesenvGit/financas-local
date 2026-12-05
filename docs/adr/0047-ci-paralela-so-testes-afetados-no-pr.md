@@ -21,7 +21,7 @@ O `build` da CI fazia tudo em sequência (API, front-end, Jest, navegador): o te
 - **`ci.yml` em jobs paralelos:** "o que mudou" decide, por filtro de caminho, quais rodam no PR (front-end, Go, gerenciador, contrato); no push do `develop` e da `main`, todos. API e banco, Go, Go (Windows), gerenciador (Windows e Linux), contrato, Jest e navegador em 2 partes (`--shard`) rodam juntos. Quando o front-end muda, Jest e navegador rodam inteiros.
 - **Um job final chamado `build`** junta todos: passa só se cada um passou ou foi pulado de propósito; falhou ou cancelou, falha. É o check que a proteção exige pelo nome, e job novo entra só no `needs` dele.
 - **"API e banco"** liga o site de verdade num banco temporário (`scripts/ci/ligar-api.sh`), para pegar o que só aparece ao iniciar (configuração, esquema).
-- **Cache:** módulos e compilação do Go, `node_modules`, build do Angular (`cli.cache.environment: "all"`), Jest e o Chromium do Playwright. A chave leva só o que muda o conteúdo (`go.sum`, `package-lock.json`), nunca algo que muda em todo PR: o repositório tem 10 GB de cache, e o GitHub apaga os mais antigos sem avisar (#526).
+- **Cache:** módulos e compilação do Go, `node_modules`, build do Angular (`cli.cache.environment: "all"`), Jest e o Chromium do Playwright. A chave leva só o que muda o conteúdo (`go.sum`, `package-lock.json`), nunca algo que muda em todo PR: o repositório tem 10 GB de cache, e o GitHub apaga os mais antigos sem avisar (#526). A compilação do Go é a exceção: salva só no push do `develop`, uma entrada por mudança no código Go, e o PR restaura a mais recente para compilar só o que mudou (#858).
 
 ## Consequências
 
@@ -31,7 +31,7 @@ O `build` da CI fazia tudo em sequência (API, front-end, Jest, navegador): o te
   - mudar os jobs não mexe na proteção das branches.
 - **Negativas:**
   - mais minutos de CI no total: cada job prepara a própria máquina, e PR de uma tela roda o front-end inteiro;
-  - cache estragado pode passar adiante: as chaves mudam com o `package-lock.json` e, no build do Angular e no Jest, por commit;
+  - cache estragado pode passar adiante: as chaves mudam com o `package-lock.json` e, no build do Angular e no Jest, por commit, e no Go, por mudança no código;
   - filtro de caminho errado pula um job que devia rodar; o push do `develop` roda tudo e pega depois.
 - **Na prática:**
   - job novo entra no `needs` do `build`, e caminho novo que um job lê entra no filtro do "o que mudou";

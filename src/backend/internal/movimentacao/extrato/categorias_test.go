@@ -18,6 +18,7 @@ type resultadoCategorias struct {
 // Regra: categorias em lote por transação: cada uma com a sua, à mão ou pelas regras; a que fica com a mesma categoria e
 // o mesmo "à mão" não conta; o Desfazer volta categoria, "à mão", tipo e "fora dos relatórios", uma vez só.
 func TestCategoriasEmLotePorTransacao(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	mercado := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome = "Mercado" })
@@ -57,6 +58,7 @@ func TestCategoriasEmLotePorTransacao(t *testing.T) {
 // Regra: pelo filtro (os mesmos campos da busca, no corpo): todas as que ele acha; sem nenhuma, sem chave. O Desfazer
 // não passa por cima da que mudou de categoria depois, e a categoria apagada volta como nenhuma.
 func TestCategoriasEmLotePeloFiltro(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	lazer := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome = "Lazer" })
@@ -98,6 +100,7 @@ func TestCategoriasEmLotePeloFiltro(t *testing.T) {
 // automática, categoria inexistente, transação repetida, inexistente (404), o filtro inválido (com "Filtro." na
 // frente), o item que não é número (cita o record do item), o item nulo (o 500 do C#).
 func TestCategoriasEmLoteComErro(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	x := fab.Transacao(conta)

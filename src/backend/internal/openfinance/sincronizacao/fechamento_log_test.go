@@ -47,6 +47,7 @@ func (c cenario) linhasAbertas(t *testing.T) string {
 // Regra (#849): toda rodada fecha a linha do log, com o sucesso ou com o motivo. O cancelamento do contexto (o navegador recarregou
 // a página no meio da rodada, o serviço parou) e o pânico saíam sem fechar, e o histórico mostrava uma sincronização sem fim.
 func TestRodadaInterrompidaFechaOLog(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		mensagem string
@@ -91,6 +92,7 @@ func TestRodadaInterrompidaFechaOLog(t *testing.T) {
 
 // A rodada que já fechou com sucesso e é cancelada depois (nas rotinas do fim) continua com o sucesso.
 func TestCancelarDepoisDeConcluirMantemOSucesso(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	conexao := c.pluggyCompleta(t)
 	ctx, cancelar := context.WithCancel(t.Context())
@@ -106,6 +108,7 @@ func TestCancelarDepoisDeConcluirMantemOSucesso(t *testing.T) {
 
 // Regra (#849): o erro ao gravar o UltimoErro da conexão não deixa o log aberto.
 func TestFalhaAoGravarOErroDaConexaoFechaOLog(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.credenciais(t)
 	conexao := c.fab.ConexaoBancaria(func(k *testeapoio.ConexaoBancaria) { k.PluggyItemId = "item-que-falha" })

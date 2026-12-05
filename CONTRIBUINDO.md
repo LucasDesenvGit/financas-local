@@ -176,7 +176,7 @@ Não repita no Jest o que o navegador já confere, e vice-versa.
   - **teste:** aviso a partir de **5 s** e falha a partir de **20 s**;
   - **pacote:** até **60 s**;
   - **suíte:** até **120 s**, do primeiro ao último teste, com os pacotes em paralelo;
-  - **referência** (24/10/2026, CI, com `-race`): ~22 s a suíte; `banco` 20 s e `autenticacao` 17 s.
+  - **referência** (05/12/2026, CI, com `-race` e o cache de compilação do `develop`): 65 a 99 s a suíte, conforme o runner; `carteira` 24 a 37 s, `banco` 16 a 25 s e `autenticacao` 12 a 23 s. Sem o cache, ~40 s a mais, compilando.
   - **Causas comuns de teste lento:**
     - `time.Sleep` para esperar: use um sinal ou o `testing/synctest`;
     - banco recriado em cada subteste: um banco por teste, com os subtestes em cima dele quando não gravam;

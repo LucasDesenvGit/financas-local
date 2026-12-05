@@ -142,6 +142,7 @@ func hashTexto[T string | []byte](conteudo T) string {
 // ------------------------------------------------------------------------------------------- assinatura e leitura
 
 func TestAssinaturaIgualAoDotnet(t *testing.T) {
+	t.Parallel()
 	g, scripts := lerGabaritoEsquema(t)
 	colunas := scripts.Colunas
 	casos := map[string]int32{
@@ -164,6 +165,7 @@ func TestAssinaturaIgualAoDotnet(t *testing.T) {
 }
 
 func TestTextoTiraOBOM(t *testing.T) {
+	t.Parallel()
 	if got := esquema.Texto([]byte("\xEF\xBB\xBFCREATE")); got != "CREATE" {
 		t.Errorf("Texto = %q, o StreamReader do .NET tira o BOM", got)
 	}
@@ -172,6 +174,7 @@ func TestTextoTiraOBOM(t *testing.T) {
 // ------------------------------------------------------------------------------------------- cópias embutidas
 
 func TestCopiasEmDia(t *testing.T) {
+	t.Parallel()
 	embutidos := map[string][]byte{
 		"01-estrutura.sql":        embutido.Estrutura,
 		"02-dados-iniciais.sql":   embutido.DadosIniciais,
@@ -198,6 +201,7 @@ func TestCopiasEmDia(t *testing.T) {
 // ------------------------------------------------------------------------------------------- cenários do .NET
 
 func TestEsquemaIgualAoDotnet(t *testing.T) {
+	t.Parallel()
 	g, scripts := lerGabaritoEsquema(t)
 	ctx := context.Background()
 	pasta := t.TempDir()
@@ -574,6 +578,7 @@ func executar(t *testing.T, caminho, comandos string) {
 // ------------------------------------------------------------------------------------------- com os scripts de agora
 
 func TestAplicarEsquemaComOsScriptsEmbutidos(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	caminho := filepath.Join(t.TempDir(), "dados", "sql", "FinancasLocal.db")
 	if err := AplicarEsquema(ctx, caminho, instanteDosTestes, semLog()); err != nil {
@@ -606,6 +611,7 @@ func TestAplicarEsquemaComOsScriptsEmbutidos(t *testing.T) {
 // #805 (ADR 0065): quem atualiza só pelo serviço (AplicarEsquema, o do site) recebe a vigência nova do INSS e do IRRF
 // em banco existente, com a assinatura em dia ou não, sem recriar categoria apagada e sem cópia de backup a mais.
 func TestAplicarEsquemaRecolocaTabelasOficiaisEmBancoExistente(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	semInss2026 := "DELETE FROM InssFaixa WHERE Inicio = '2026-01-01'; DELETE FROM InssVigencia WHERE Inicio = '2026-01-01';" +
 		"DELETE FROM IrrfFaixa WHERE Inicio = '2026-01-01'; DELETE FROM IrrfVigencia WHERE Inicio = '2026-01-01';"
@@ -659,6 +665,7 @@ func TestAplicarEsquemaRecolocaTabelasOficiaisEmBancoExistente(t *testing.T) {
 
 // #723: o erro do esquema e o dos dados iniciais chegam a quem chamou (o script de instalação para nele).
 func TestAplicarEsquemaEDadosDevolveOErro(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	for _, c := range []struct {
 		nome     string
@@ -699,6 +706,7 @@ func contar(t *testing.T, caminho, consulta string) int {
 }
 
 func TestPastaDasCopias(t *testing.T) {
+	t.Parallel()
 	for caminho, want := range map[string]string{
 		filepath.Join("x", "dados", "sql", "a.db"): filepath.Join("x", "dados", "backups"),
 		filepath.Join("x", "dados", "Sql", "a.db"): filepath.Join("x", "dados", "backups"),
@@ -714,6 +722,7 @@ func TestPastaDasCopias(t *testing.T) {
 // #231: como o EsquemaBanco.PassarParaWal do .NET, o banco fica em WAL, inclusive o que já existe com a mesma
 // assinatura (a troca vem antes da conferência do user_version), e sem fazer cópia por isso.
 func TestAplicarEsquemaPassaParaWal(t *testing.T) {
+	t.Parallel()
 	ctx := context.Background()
 	caminho := filepath.Join(t.TempDir(), "dados", "sql", "FinancasLocal.db")
 	if err := AplicarEsquema(ctx, caminho, instanteDosTestes, semLog()); err != nil {

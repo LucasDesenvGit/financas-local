@@ -16,6 +16,7 @@ import (
 //	cp dados/sql/FinancasLocal.db /tmp/copia.db
 //	FINANCAS_COPIA_BANCO=/tmp/copia.db go test ./internal/plataforma/banco -run CopiaDoBancoReal -v
 func TestLerCopiaDoBancoReal(t *testing.T) {
+	t.Parallel()
 	caminho := os.Getenv("FINANCAS_COPIA_BANCO")
 	if caminho == "" {
 		t.Skip("defina FINANCAS_COPIA_BANCO com o caminho de uma cópia do banco")

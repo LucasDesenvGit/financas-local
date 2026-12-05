@@ -13,6 +13,7 @@ import (
 // de maiúsculas); o período vai de 1 a 3660 dias; o que não converte é o 400 do model binding; a transação que não
 // existe é 404 com mensagem, e o {id:long} que não casa, 404 sem corpo.
 func TestRotasDasSugestoes(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	transporte := fab.Categoria(func(x *testeapoio.Categoria) { x.Nome = "Transporte" })
@@ -54,6 +55,7 @@ func TestRotasDasSugestoes(t *testing.T) {
 
 // Regra: erro do banco nas sugestões é o 500.
 func TestSugestoesComErroDoBanco(t *testing.T) {
+	t.Parallel()
 	mux, db, _ := rotasDeTeste(t, minimoFixo{n: 4})
 	if err := db.Close(); err != nil {
 		t.Fatal(err)

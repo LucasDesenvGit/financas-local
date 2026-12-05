@@ -24,6 +24,7 @@ var (
 
 // Regra: erro do banco em cada passo do renomear, da categoria em lote e dos Desfazer é o 500.
 func TestErroDoBancoNoRenomearENoLote(t *testing.T) {
+	t.Parallel()
 	type cenario struct {
 		mux                                *http.ServeMux
 		pix, outra, mercado, manual, regra int64
@@ -140,6 +141,7 @@ func TestErroDoBancoNoRenomearENoLote(t *testing.T) {
 
 // Regra: o erro dos parâmetros no filtro do lote (a pouco informativa precisa do mínimo de letras) é o 500.
 func TestCategoriasEmLoteComErroNoFiltro(t *testing.T) {
+	t.Parallel()
 	mux, _, _ := rotasDeTeste(t, minimoFixo{err: errors.New("parâmetros fora")})
 	testeapoio.Chamar(t, mux, "PATCH", "/api/transacoes/em-lote", `{"filtro":{"poucoInformativa":true},"automatica":true}`).
 		ConferirStatus(t, http.StatusInternalServerError)
@@ -147,6 +149,7 @@ func TestCategoriasEmLoteComErroNoFiltro(t *testing.T) {
 
 // Regra: pelo filtro, no máximo 5000 transações de uma vez.
 func TestCategoriasEmLoteComFiltroGrandeDemais(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	if _, err := db.Exec(`WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i + 1 < 5001)

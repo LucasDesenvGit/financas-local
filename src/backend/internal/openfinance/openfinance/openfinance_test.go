@@ -150,6 +150,7 @@ func (c cenario) auditoria(t *testing.T, evento string) int {
 }
 
 func TestObterConfiguracao(t *testing.T) {
+	t.Parallel()
 	t.Run("sem nada gravado vale o padrão", func(t *testing.T) {
 		c := novoCenario(t)
 		if _, err := c.db.Exec(`DELETE FROM "Configuracao" WHERE "Chave" LIKE 'Sincronizacao.%'`); err != nil {
@@ -202,6 +203,7 @@ func TestObterConfiguracao(t *testing.T) {
 }
 
 func TestSalvarConfiguracaoRecusa(t *testing.T) {
+	t.Parallel()
 	casos := []struct{ nome, corpo, erro string }{
 		{"sem o Client ID", `{}`, "O campo ClientId é obrigatório."},
 		{"Client ID em branco", `{"clientId":"  "}`, "O campo ClientId é obrigatório."},
@@ -228,6 +230,7 @@ func TestSalvarConfiguracaoRecusa(t *testing.T) {
 }
 
 func TestSalvarConfiguracao(t *testing.T) {
+	t.Parallel()
 	t.Run("só o Client ID: o resto fica", func(t *testing.T) {
 		c := novoCenario(t)
 		c.definir(t, chaveIntervaloHoras, "12")
@@ -276,6 +279,7 @@ func TestSalvarConfiguracao(t *testing.T) {
 }
 
 func TestRemoverSecret(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.definir(t, chaveClientSecret, "guardado")
 	conferirStatus(t, c.chamar(t, "DELETE", "/api/open-finance/configuracao/secret", ""), 204)
@@ -289,6 +293,7 @@ func TestRemoverSecret(t *testing.T) {
 }
 
 func TestSalvarMeuNome(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, corpo string
 		status      int
@@ -333,6 +338,7 @@ func TestSalvarMeuNome(t *testing.T) {
 }
 
 func TestListarConexoes(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	r := c.chamar(t, "GET", "/api/open-finance/conexoes", "")
 	conferirStatus(t, r, 200)
@@ -378,6 +384,7 @@ func TestListarConexoes(t *testing.T) {
 }
 
 func TestCompararOpcional(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		a, b     *string
@@ -399,6 +406,7 @@ func TestCompararOpcional(t *testing.T) {
 }
 
 func TestAlterarAtiva(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, caminho string
 		status        int
@@ -438,6 +446,7 @@ func TestAlterarAtiva(t *testing.T) {
 
 // Regra (#575): tudo o que veio da conexão sai, numa transação; a outra conexão não muda.
 func TestRemoverConexao(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	sai := c.fab.ConexaoBancaria()
 	fica := c.fab.ConexaoBancaria()
@@ -488,6 +497,7 @@ func TestRemoverConexao(t *testing.T) {
 }
 
 func TestRemoverConexaoRecusa(t *testing.T) {
+	t.Parallel()
 	t.Run("não existe", func(t *testing.T) {
 		c := novoCenario(t)
 		r := c.chamar(t, "DELETE", "/api/open-finance/conexoes/999", "")
@@ -515,6 +525,7 @@ func TestRemoverConexaoRecusa(t *testing.T) {
 }
 
 func TestEstado(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	testeapoio.ConferirJSON(t, c.chamar(t, "GET", "/api/open-finance/sincronizacao/estado", "").Corpo, `{"emExecucao":false}`)
 	c.falso.emExecucao = true
@@ -522,6 +533,7 @@ func TestEstado(t *testing.T) {
 }
 
 func TestStatus(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	testeapoio.ConferirJSON(t, c.chamar(t, "GET", "/api/open-finance/status", "").Corpo,
 		`{"ultimaSincronizacao":null,"emExecucao":false,"conexoesAtivas":0,"conexoesComErro":0,"consentimentosVencendo":0}`)
@@ -553,6 +565,7 @@ func TestStatus(t *testing.T) {
 
 // Regra: a mesma do Painel. Uma conexão por caso: na soma, uma condição invertida compensa a outra.
 func TestStatusConexaoComErro(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome   string
 		erro   *string
@@ -584,6 +597,7 @@ func TestStatusConexaoComErro(t *testing.T) {
 }
 
 func TestStatusDataSemFusoViraUTC(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.definir(t, configuracao.UltimaSincronizacaoGeral, "2026-10-14 06:00:00")
 	testeapoio.ConferirJSON(t, c.chamar(t, "GET", "/api/open-finance/status", "").Corpo,
@@ -591,6 +605,7 @@ func TestStatusDataSemFusoViraUTC(t *testing.T) {
 }
 
 func TestLogs(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	testeapoio.ConferirJSON(t, c.chamar(t, "GET", "/api/open-finance/logs", "").Corpo, `[]`)
 
@@ -642,6 +657,7 @@ func (c cenario) categoriaPluggy(t *testing.T, id, descricao string, pai, paiDes
 }
 
 func TestCategorias(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	testeapoio.ConferirJSON(t, c.chamar(t, "GET", "/api/open-finance/categorias", "").Corpo, `[]`)
 
@@ -680,6 +696,7 @@ func TestCategorias(t *testing.T) {
 }
 
 func TestMapearCategoriaRecusa(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, id, corpo string
 		status          int
@@ -709,6 +726,7 @@ func TestMapearCategoriaRecusa(t *testing.T) {
 }
 
 func TestMapearCategoria(t *testing.T) {
+	t.Parallel()
 	antigo := tipos.NovaDataHora(time.Date(2026, 1, 1, 9, 0, 0, 0, time.UTC))
 	type montagem struct {
 		c          cenario
@@ -832,6 +850,7 @@ func TestMapearCategoria(t *testing.T) {
 
 // Regra: erro de banco em qualquer rota é o 500 do .NET, sem detalhe na resposta.
 func TestBancoForaDoAr(t *testing.T) {
+	t.Parallel()
 	casos := []struct{ metodo, caminho, corpo string }{
 		{"GET", "/api/open-finance/configuracao", ""},
 		{"PUT", "/api/open-finance/configuracao", `{"clientId":"c"}`},
@@ -862,6 +881,7 @@ func TestBancoForaDoAr(t *testing.T) {
 
 // Regra: requisição cancelada não responde nem registra, venha o cancelamento pelo erro ou pelo contexto.
 func TestErroInterno(t *testing.T) {
+	t.Parallel()
 	cancelado, cancelar := context.WithCancel(t.Context())
 	cancelar()
 	casos := []struct {
@@ -887,6 +907,7 @@ func TestErroInterno(t *testing.T) {
 }
 
 func TestMesmoId(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome     string
 		a, b     *int64
@@ -906,6 +927,7 @@ func TestMesmoId(t *testing.T) {
 }
 
 func TestTestar(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome   string
 		testar func() (bool, string, error)
@@ -932,6 +954,7 @@ func TestTestar(t *testing.T) {
 const itemValido = "a1b2c3d4-0000-4000-8000-000000000001"
 
 func TestAdicionarConexaoRecusa(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, corpo string
 		status      int
@@ -984,6 +1007,7 @@ func TestAdicionarConexaoRecusa(t *testing.T) {
 }
 
 func TestAdicionarConexao(t *testing.T) {
+	t.Parallel()
 	nome, situacao := "Banco Falso", "UPDATED"
 	longo := strings.Repeat("n", 151)
 	casos := []struct {
@@ -1037,6 +1061,7 @@ func TestAdicionarConexao(t *testing.T) {
 }
 
 func TestSincronizar(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, caminho string
 		status        int
@@ -1080,6 +1105,7 @@ func TestSincronizar(t *testing.T) {
 }
 
 func TestImportarCarteira(t *testing.T) {
+	t.Parallel()
 	const rota = "/api/carteira/importar-open-finance"
 	casos := []struct {
 		nome      string

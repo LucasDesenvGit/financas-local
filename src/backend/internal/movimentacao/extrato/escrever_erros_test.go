@@ -45,6 +45,7 @@ func semGravar(quando string) sabotagem {
 // Regra: erro do banco em cada passo das rotas que gravam (ler, conferir a categoria ou as contas, as regras, gravar e
 // o acerto das transferências) é o 500.
 func TestErroDoBancoNasRotasQueGravam(t *testing.T) {
+	t.Parallel()
 	type cenario struct{ manual, aberta, transferencia, conta, outra, categoria int64 }
 	montar := func(t *testing.T) (*http.ServeMux, *sql.DB, cenario) {
 		mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})

@@ -37,6 +37,7 @@ func lerGabaritoSenhas(t *testing.T) gabaritoSenhas {
 // O Go aceita a senha com o hash que o .NET gravou, recusa a errada, e pede para refazer o hash mais fraco que o de
 // hoje (v2, ou v3 com menos iterações), como o .NET.
 func TestVerificarHashDoDotnet(t *testing.T) {
+	t.Parallel()
 	for _, c := range lerGabaritoSenhas(t).Casos {
 		esperado := SenhaCerta
 		if c.Formato != "v3" { // v2 e v3 com menos iterações: certa, mas o hash é refeito no formato de hoje
@@ -58,6 +59,7 @@ func TestVerificarHashDoDotnet(t *testing.T) {
 
 // O hash do Go sai no formato que o .NET grava hoje (a sonda confere que o .NET o aceita: testdata/sonda-senha).
 func TestGerarHashNoFormatoV3(t *testing.T) {
+	t.Parallel()
 	hash, err := GerarHash("Senha-Forte-123")
 	if err != nil {
 		t.Fatal(err)
@@ -80,6 +82,7 @@ func TestGerarHashNoFormatoV3(t *testing.T) {
 
 // Hash estragado ou de formato desconhecido é senha errada, sem pânico.
 func TestVerificarHashInvalido(t *testing.T) {
+	t.Parallel()
 	bom, _ := GerarHash("Senha-Forte-123")
 	dados, _ := base64.StdEncoding.DecodeString(bom)
 
@@ -111,6 +114,7 @@ func TestVerificarHashInvalido(t *testing.T) {
 }
 
 func TestValidarSenha(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ nome, senha, login, esperado string }{
 		{"curta", "1234567", "ana", "A senha deve ter pelo menos 8 caracteres."},
 		{"8 caracteres", "12345678", "ana", ""},

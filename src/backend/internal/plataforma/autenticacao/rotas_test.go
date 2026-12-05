@@ -146,6 +146,7 @@ func (n *navegador) esperar(t *testing.T, metodo, caminho string, corpo any, sta
 }
 
 func TestLoginBloqueioEDesbloqueio(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	a.auth.limite = novoLimitador(1000, time.Minute) // aqui o assunto é o bloqueio por usuário, não o limite por IP
 	dono := a.navegador()
@@ -169,6 +170,7 @@ func TestLoginBloqueioEDesbloqueio(t *testing.T) {
 }
 
 func TestLimiteDeCincoPorMinutoPorIP(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	for i := 1; i <= 5; i++ {
@@ -183,6 +185,7 @@ func TestLimiteDeCincoPorMinutoPorIP(t *testing.T) {
 }
 
 func TestPostSemTokenCsrf(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	n.pedir("GET", "/api/auth/estado", nil, false)
@@ -206,6 +209,7 @@ func TestPostSemTokenCsrf(t *testing.T) {
 }
 
 func TestTrocaDeSenhaDerrubaAOutraSessao(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	casa := a.navegador()
 	casa.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
@@ -225,6 +229,7 @@ func TestTrocaDeSenhaDerrubaAOutraSessao(t *testing.T) {
 // Regra (#68): ConfereSenha confere a senha do usuário logado na requisição, como o alterar-senha; sem usuário logado,
 // não confere, e usuário que não existe no banco é erro.
 func TestConfereSenhaDoUsuarioLogado(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	a.navegador().esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
 	var id int64
@@ -257,6 +262,7 @@ func TestConfereSenhaDoUsuarioLogado(t *testing.T) {
 }
 
 func TestSessaoExpiraERenova(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	n.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
@@ -275,6 +281,7 @@ func TestSessaoExpiraERenova(t *testing.T) {
 // Regra (#68): "Sair" troca o carimbo, então o cookie copiado antes de sair não vale mais (a sessão é um HMAC sem
 // estado). O efeito colateral aceito: os outros aparelhos do usuário também caem.
 func TestSairInvalidaOCookieCopiadoEOutrosAparelhos(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	casa := a.navegador()
 	casa.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
@@ -301,6 +308,7 @@ func TestSairInvalidaOCookieCopiadoEOutrosAparelhos(t *testing.T) {
 
 // Regra (#68): a renovação deslizante tem teto desde o login (12 h): quem fica usando continua, até o teto.
 func TestSessaoDeslizanteTemTeto(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	n.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
@@ -318,6 +326,7 @@ func TestSessaoDeslizanteTemTeto(t *testing.T) {
 // Regra (#328): a autoridade do acesso pelo celular passa sem login, porque o celular a baixa antes de confiar no site e
 // de entrar (é só o certificado público). Aqui o mux não tem a rota: o 404 mostra que ela passou da autenticação.
 func TestAutoridadeDoCelularSemLogin(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	if status, _ := n.pedir("GET", "/api/celular/autoridade", nil, true); status != 404 {
@@ -330,6 +339,7 @@ func TestAutoridadeDoCelularSemLogin(t *testing.T) {
 }
 
 func TestRotaQueNaoEAnonimaExigeLogin(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	n := a.navegador()
 	for _, c := range []struct{ metodo, caminho string }{
@@ -350,6 +360,7 @@ func TestRotaQueNaoEAnonimaExigeLogin(t *testing.T) {
 // Regra (#684): as rotas do gerenciador passam sem login e sem CSRF (o pacote celular exige o loopback e o segredo
 // dele); outra rota anônima continua pedindo o CSRF nos POST.
 func TestRotasDoGerenciadorSemLoginNemCsrf(t *testing.T) {
+	t.Parallel()
 	a := novoAmbiente(t)
 	mux := http.NewServeMux()
 	feito := func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }

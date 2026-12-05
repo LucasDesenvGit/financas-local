@@ -27,6 +27,7 @@ func rotasDeTeste(t *testing.T) (*http.ServeMux, *sql.DB, *testeapoio.Fabrica) {
 // Regra: o que passa pelo JSON e o banco recusa (enum fora da lista no CHECK, Tipo ausente = 0) é o 500 genérico,
 // como o DbUpdateException do C#; nada fica gravado. (Fora do contrato: o 500 grava em ErroSistema.)
 func TestValorQueOBancoRecusaEhO500(t *testing.T) {
+	t.Parallel()
 	casos := []struct{ nome, corpo string }{
 		{"tipo fora da lista", `{"nome":"X","tipo":9,"cor":"#64748b"}`},
 		{"tipo ausente vale 0", `{"nome":"X","cor":"#64748b"}`},
@@ -48,6 +49,7 @@ func TestValorQueOBancoRecusaEhO500(t *testing.T) {
 // Regra: o enum lido de texto é recusado (sem JsonStringEnumConverter), o int lido de texto passa (AllowReadingFromString),
 // byte fora de 0 a 255 é recusado, e null num int não anulável também.
 func TestModelBindingDosNumeros(t *testing.T) {
+	t.Parallel()
 	casos := []struct {
 		nome, corpo string
 		status      int
@@ -77,6 +79,7 @@ func TestModelBindingDosNumeros(t *testing.T) {
 
 // Regra: o {id:int} do ASP.NET: o que não é int de 32 bits é o 404 sem corpo do fallback.
 func TestIdDaRota(t *testing.T) {
+	t.Parallel()
 	mux, _, _ := rotasDeTeste(t)
 	for _, caminho := range []string{"/api/categorias/abc", "/api/categorias/2147483648", "/api/regras/1.5", "/api/regras-descricao/-"} {
 		for _, metodo := range []string{"PUT", "DELETE"} {
@@ -93,6 +96,7 @@ func TestIdDaRota(t *testing.T) {
 // Regra: a troca de tipo refaz as transações em lotes (mais de 500 ids), pelo sinal e pelo cartão (ADR 0036), sem
 // mexer em AtualizadoEm, e só nas que não são transferência lançada pelo site.
 func TestTrocarOTipoRefazAsTransacoesEmLotes(t *testing.T) {
+	t.Parallel()
 	mux, db, fab := rotasDeTeste(t)
 	cat := fab.Categoria(func(c *testeapoio.Categoria) { c.Nome, c.Tipo = "Entre contas", 3 })
 	corrente, cartao := fab.Conta(), fab.Conta(func(c *testeapoio.Conta) { c.Tipo = 3 })
@@ -141,6 +145,7 @@ func TestTrocarOTipoRefazAsTransacoesEmLotes(t *testing.T) {
 // Regra: a query da prévia como o model binding do ASP.NET: tipo pelo nome (sem diferença de maiúsculas), pelo
 // número ou pela combinação com vírgula; decimal na cultura invariante, com vírgula de milhar.
 func TestLerDaQuery(t *testing.T) {
+	t.Parallel()
 	decimais := []struct {
 		valor, esperado string
 		ok              bool
@@ -159,6 +164,7 @@ func TestLerDaQuery(t *testing.T) {
 // Regra: a prévia responde o 400 automático com o nome do parâmetro (o tipo fora do enum também) e, sem texto, zero e
 // lista vazia.
 func TestPreviaPelaRota(t *testing.T) {
+	t.Parallel()
 	mux, _, _ := rotasDeTeste(t)
 	resp := testeapoio.Chamar(t, mux, "GET", "/api/regras-descricao/previa?texto=x&TIPO=xyz&valorMaximo=1,0,0.x", "")
 	resp.ConferirStatus(t, http.StatusBadRequest)
@@ -178,6 +184,7 @@ func TestPreviaPelaRota(t *testing.T) {
 
 // Regra: erro do banco nas listas é o 500 genérico.
 func TestListasComErroDoBanco(t *testing.T) {
+	t.Parallel()
 	mux, db, _ := rotasDeTeste(t)
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
@@ -202,6 +209,7 @@ func TestListasComErroDoBanco(t *testing.T) {
 
 // Regra: requisição cancelada (o navegador desistiu) não responde o 500 nem registra erro.
 func TestRequisicaoCanceladaNaoResponde(t *testing.T) {
+	t.Parallel()
 	mux, db, _ := rotasDeTeste(t)
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
@@ -219,6 +227,7 @@ func TestRequisicaoCanceladaNaoResponde(t *testing.T) {
 
 // Regra: categoria que tem subcategorias não pode virar subcategoria de outra (só um nível).
 func TestCategoriaComFilhasNaoViraSubcategoria(t *testing.T) {
+	t.Parallel()
 	mux, _, fab := rotasDeTeste(t)
 	lazer := fab.Categoria(func(c *testeapoio.Categoria) { c.Nome = "Lazer" })
 	fab.Subcategoria(lazer, func(c *testeapoio.Categoria) { c.Nome = "Shows" })

@@ -39,6 +39,7 @@ func (c cenario) configurar(t *testing.T, chave, valor string) {
 
 // O relógio do novoCenario marca 15/10/2026, meio-dia em Brasília (15h em UTC).
 func TestCicloDaTarefa(t *testing.T) {
+	t.Parallel()
 	semIntervalo := func(ultima string) func(*testing.T, cenario) {
 		return func(t *testing.T, c cenario) {
 			if _, err := c.db.Exec(`DELETE FROM "Configuracao" WHERE "Chave" = ?`, chaveIntervaloHoras); err != nil {
@@ -99,6 +100,7 @@ func TestCicloDaTarefa(t *testing.T) {
 
 // Regra: a rodada da tarefa é de todas as conexões, conta como automática e deixa no log o que fez.
 func TestTarefaSincronizaComoAutomatica(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	c.fab.ConexaoBancaria(func(k *testeapoio.ConexaoBancaria) { k.PluggyItemId = "outro-item" })
@@ -127,6 +129,7 @@ func TestTarefaSincronizaComoAutomatica(t *testing.T) {
 // Regra: com a sincronização falhando antes de marcar a última execução (credenciais recusadas), a tarefa não tenta a
 // cada 5 minutos: só 1 hora depois da tentativa.
 func TestNovaTentativaSoDepoisDeUmaHora(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.credenciais(t)
 	c.fab.ConexaoBancaria()
@@ -151,6 +154,7 @@ func TestNovaTentativaSoDepoisDeUmaHora(t *testing.T) {
 
 // Regra: o ciclo que não roda não gasta a tentativa: assim que o motivo passa, o ciclo seguinte sincroniza, sem esperar 1 hora.
 func TestCicloSemRodadaNaoGastaATentativa(t *testing.T) {
+	t.Parallel()
 	conexoes := func(t *testing.T, c cenario, ativa int) {
 		t.Helper()
 		if _, err := c.db.Exec(`UPDATE "ConexaoBancaria" SET "Ativa" = ?`, ativa); err != nil {
@@ -203,6 +207,7 @@ func TestCicloSemRodadaNaoGastaATentativa(t *testing.T) {
 
 // Regra: o erro de banco volta para tarefas.Periodica, que o registra. Sem a tabela, a leitura falha.
 func TestCicloComErroDoBanco(t *testing.T) {
+	t.Parallel()
 	casos := []struct{ nome, comando string }{
 		{"sem a Configuracao", `DROP TABLE "Configuracao"`},
 		{"sem a ConexaoBancaria", `DROP TABLE "ConexaoBancaria"`},
@@ -224,6 +229,7 @@ func TestCicloComErroDoBanco(t *testing.T) {
 
 // Regra: o ctx para a tarefa; sem ele, ela nem chega ao primeiro ciclo.
 func TestRodarParaComOContexto(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	c.pluggyCompleta(t)
 	ctx, cancelar := context.WithCancel(t.Context())

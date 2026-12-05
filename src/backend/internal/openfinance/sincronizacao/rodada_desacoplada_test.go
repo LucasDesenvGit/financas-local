@@ -32,6 +32,7 @@ const consultaDoLogFechadoComFalha = `SELECT "Mensagem" FROM "SincronizacaoLog" 
 // Regra (#854): a rodada da rota não depende da requisição. Recarregar a página no meio cancelava o contexto dela e a rodada
 // parava, com a Pluggy levando minutos por conexão. Agora só parar o serviço ou o tempo máximo a cortam.
 func TestRodadaDaRotaSobreviveAoCancelamentoDaRequisicao(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	conexao := c.pluggyCompleta(t)
 	requisicao, cancelarRequisicao := context.WithCancel(t.Context())
@@ -57,6 +58,7 @@ func TestRodadaDaRotaSobreviveAoCancelamentoDaRequisicao(t *testing.T) {
 
 // Regra (#854): parar o serviço corta a rodada da rota, e a linha fecha como interrompida.
 func TestPararOServicoCortaARodadaDaRota(t *testing.T) {
+	t.Parallel()
 	c := novoCenario(t)
 	conexao := c.pluggyCompleta(t)
 	servico, pararServico := context.WithCancel(t.Context())
