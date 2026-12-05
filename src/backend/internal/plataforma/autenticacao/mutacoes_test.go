@@ -135,7 +135,7 @@ func TestConfigurarEEntrarGravamAuditoria(t *testing.T) {
 // Pega: "resultado == SenhaCertaRefazer" invertido.
 func TestLoginRefazOHashAntigo(t *testing.T) {
 	t.Parallel()
-	a := novoAmbiente(t)
+	a := novoAmbienteComHashReal(t)
 	n := a.navegador()
 	n.esperar(t, "POST", "/api/auth/configurar", credenciais{"ana.teste", "Senha-Forte-123"}, 200, `"autenticado":true`)
 	hashDoBanco := func() string {

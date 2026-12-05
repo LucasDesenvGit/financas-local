@@ -129,3 +129,31 @@ func TestValidarSenha(t *testing.T) {
 		})
 	}
 }
+
+// Regra: o custo do hash de produção é o de hoje (100 mil iterações): só o teste, dentro do pacote, o baixa.
+// Pega: o Nova passando a gravar o hash com custo menor.
+func TestNovaUsaOCustoDeProducao(t *testing.T) {
+	t.Parallel()
+	if got := Nova(Opcoes{}).iteracoes(); got != 100_000 {
+		t.Errorf("custo do hash do Nova = %d, esperava 100000", got)
+	}
+}
+
+// Regra: o hash feito com custo menor só vale como "de hoje" onde o custo menor foi pedido; no custo de produção,
+// pede para refazer. Pega: o limite de refazer ignorando o custo dado.
+func TestVerificarHashComCustoMenorSoValeNoCustoMenor(t *testing.T) {
+	t.Parallel()
+	barato, err := gerarHashCom("Senha-Forte-123", 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := verificarHashCom(barato, "Senha-Forte-123", 1000); got != SenhaCerta {
+		t.Errorf("no custo baixo: %v, esperava SenhaCerta", got)
+	}
+	if got := VerificarHash(barato, "Senha-Forte-123"); got != SenhaCertaRefazer {
+		t.Errorf("no custo de produção: %v, esperava SenhaCertaRefazer", got)
+	}
+	if got := verificarHashCom(barato, "Senha-Forte-124", 1000); got != SenhaErrada {
+		t.Errorf("senha errada: %v", got)
+	}
+}

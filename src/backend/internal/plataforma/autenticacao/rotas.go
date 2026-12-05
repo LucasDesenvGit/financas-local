@@ -101,7 +101,7 @@ func (a *Autenticacao) configurar(w http.ResponseWriter, r *http.Request) {
 		respostas.Mensagem(w, http.StatusBadRequest, problema)
 		return
 	}
-	hash, err := GerarHash(*senha.Valor)
+	hash, err := a.gerarHash(*senha.Valor)
 	if err != nil {
 		a.erroInterno(w, r, "gerar o hash", err)
 		return
@@ -139,7 +139,7 @@ func (a *Autenticacao) entrar(w http.ResponseWriter, r *http.Request) {
 	usuario, err := usuarioPorLogin(ctx, a.o.DB, loginLimpo)
 	if errors.Is(err, sql.ErrNoRows) {
 		// Confere a senha mesmo assim, contra um hash qualquer: o tempo da resposta não revela se o usuário existe.
-		VerificarHash(a.hashDeMentira(), *senha.Valor)
+		a.verificarHash(a.hashDeMentira(), *senha.Valor)
 		if err := a.auditar(ctx, a.o.DB, r, "LoginFalha", &loginLimpo); err != nil {
 			a.erroInterno(w, r, "auditar", err)
 			return
@@ -164,7 +164,7 @@ func (a *Autenticacao) entrar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resultado := VerificarHash(usuario.SenhaHash, *senha.Valor)
+	resultado := a.verificarHash(usuario.SenhaHash, *senha.Valor)
 	if resultado == SenhaErrada {
 		usuario.TentativasFalhas++
 		maximo, minutosBloqueio, err := a.parametros(ctx)
@@ -186,7 +186,7 @@ func (a *Autenticacao) entrar(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if resultado == SenhaCertaRefazer {
-		if usuario.SenhaHash, err = GerarHash(*senha.Valor); err != nil {
+		if usuario.SenhaHash, err = a.gerarHash(*senha.Valor); err != nil {
 			a.erroInterno(w, r, "refazer o hash", err)
 			return
 		}
@@ -253,7 +253,7 @@ func (a *Autenticacao) alterarSenha(w http.ResponseWriter, r *http.Request) {
 		respostas.Mensagem(w, http.StatusBadRequest, problema)
 		return
 	}
-	if usuario.SenhaHash, err = GerarHash(*nova.Valor); err != nil {
+	if usuario.SenhaHash, err = a.gerarHash(*nova.Valor); err != nil {
 		a.erroInterno(w, r, "gerar o hash", err)
 		return
 	}
@@ -286,7 +286,7 @@ func ConfereSenha(ctx context.Context, q banco.DBTX, senha string) (bool, error)
 	return confere, err
 }
 
-// usuarioComSenha lê o usuário e diz se a senha é a dele (certa, mesmo que o hash precise ser refeito).
+// usuarioComSenha lê o usuário e diz se a senha é a dele (certa, mesmo que o hash precise ser refeito). Só importa se confere: o custo de refazer não entra.
 func usuarioComSenha(ctx context.Context, q banco.DBTX, id int64, senha string) (Usuario, bool, error) {
 	usuario, err := usuarioPorId(ctx, q, id)
 	if err != nil {
@@ -372,7 +372,7 @@ func (a *Autenticacao) inteiro(ctx context.Context, chave string, padrao, minimo
 // hashDeMentira: o hash de uma senha aleatória, feito uma vez só.
 func (a *Autenticacao) hashDeMentira() string {
 	a.hashFicticioUmaVez.Do(func() {
-		a.hashFicticio, _ = GerarHash(tipos.NovoGuid().String())
+		a.hashFicticio, _ = a.gerarHash(tipos.NovoGuid().String())
 	})
 	return a.hashFicticio
 }

@@ -48,7 +48,22 @@ type ambiente struct {
 	auth    *Autenticacao
 }
 
+// iteracoesDosTestes é o custo do hash nos testes que não testam o hash (o real, 100 mil iterações, leva ~0,3 s cada
+// em -race). O teste que confere o hash gravado e refeito usa o custo real (novoAmbienteComHashReal).
+const iteracoesDosTestes = 1000
+
 func novoAmbiente(t *testing.T) *ambiente {
+	t.Helper()
+	return novoAmbienteCom(t, iteracoesDosTestes)
+}
+
+// novoAmbienteComHashReal é o ambiente com o custo de produção do hash, para o teste que confere o hash gravado.
+func novoAmbienteComHashReal(t *testing.T) *ambiente {
+	t.Helper()
+	return novoAmbienteCom(t, 0)
+}
+
+func novoAmbienteCom(t *testing.T, iteracoes int) *ambiente {
 	t.Helper()
 	rel := &relogioDeTeste{instante: testeapoio.InstanteDosTestes}
 	log := slog.New(slog.DiscardHandler)
@@ -59,6 +74,7 @@ func novoAmbiente(t *testing.T) *ambiente {
 	}
 	auth := Nova(Opcoes{DB: db, Relogio: rel, Log: log, Chave: chave, Versao: "teste", MinutosSessao: 120,
 		MaximoTentativasLogin: 5, MinutosBloqueio: 15, ChaveConfiguracao: segredoDeTeste})
+	auth.iteracoesDaSenha = iteracoes
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { respostas.SemCorpo(w, http.StatusNotFound) })
 	auth.Registrar(mux)
