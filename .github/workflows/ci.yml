@@ -255,7 +255,7 @@ jobs:
       # Só no push do develop (o PR lê o do develop), e só quando o Go mudou: uma entrada nova por mudança no Go, não
       # por PR, para não gastar os 10 GB de cache do repositório (ADR 0047).
       - name: Cache do Go (salvar)
-        if: (github.event_name == 'pull_request' || github.ref == 'refs/heads/develop') && steps.cache-go.outputs.cache-hit != 'true'
+        if: github.ref == 'refs/heads/develop' && steps.cache-go.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: |
