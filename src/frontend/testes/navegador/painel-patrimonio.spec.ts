@@ -4,10 +4,10 @@ import { expect, test } from './base';
 
 /**
  * #883: o destaque do Painel é o "Patrimônio financeiro", sem o crédito de longo prazo; com financiamento, o
- * "Patrimônio líquido" aparece num card comum, logo antes de "Financiamentos". Shneiderman ("overview first"): o número
+ * "Patrimônio líquido" aparece num card comum, o último, depois das dívidas (#885). Shneiderman ("overview first"): o número
  * do dia a dia em destaque, o detalhe ao lado. Sem card sozinho numa linha nem rolagem para o lado.
  */
-test('Painel com financiamento: destaque no patrimônio financeiro e o líquido ao lado dos contratos', async ({ page, problemas }) => {
+test('Painel com financiamento: destaque no patrimônio financeiro e o líquido depois das dívidas', async ({ page, problemas }) => {
   const painel = { ...(respostas['/api/painel'] as Painel), patrimonioLiquido: -218297.48, dividaFinanciamentos: 230727.88 };
   await page.route(/\/api\/painel(\?|$)/, (r) => r.fulfill({ json: painel }));
   await page.goto('/painel');
@@ -18,7 +18,7 @@ test('Painel com financiamento: destaque no patrimônio financeiro e o líquido 
   const cards = hoje.locator('.kpi');
   const titulos = (await cards.locator('> span').allTextContents()).map((t) => t.trim());
   const liquido = titulos.findIndex((t) => t.startsWith('Patrimônio líquido'));
-  expect(titulos[liquido + 1]).toContain('Financiamentos');
+  expect(liquido).toBe(titulos.length - 1);
   await expect(cards.nth(liquido).locator('strong')).toHaveText(/218\.297,48/);
   await expect(hoje.getByRole('button', { name: 'O que é Patrimônio líquido?' })).toBeVisible();
 

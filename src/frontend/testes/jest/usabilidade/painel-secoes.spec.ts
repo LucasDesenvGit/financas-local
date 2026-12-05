@@ -50,15 +50,20 @@ describe('Usabilidade: Painel em "Situação hoje" e "Mês de …"', () => {
     expect(titulos(raiz).some(t => t.startsWith('Patrimônio líquido'))).toBe(false);
   });
 
-  it('#883: com financiamento, o destaque não muda e o líquido aparece antes de "Financiamentos"', async () => {
+  it('#883: com financiamento, o destaque não muda e o líquido aparece no fim, depois das dívidas', async () => {
     const { raiz } = await abrirPainel(painel({ patrimonioFinanceiro: 63566.31, patrimonioLiquido: -218297.48,
       dividaFinanciamentos: 281863.79 }));
     expect(raiz.querySelector('.kpi-destaque strong')!.textContent).toContain('63.566,31');
     const liquido = [...secao(raiz, 'titulo-hoje').querySelectorAll('.kpi')].find(k => k.textContent!.includes('Patrimônio líquido'))!;
     expect(liquido.querySelector('strong')!.textContent).toContain('218.297,48');
     expect(liquido.querySelector('strong')!.classList).toContain('negativo');
-    const posicao = (nome: string) => titulos(raiz).findIndex(t => t.startsWith(nome));
-    expect(posicao('Patrimônio líquido')).toBeGreaterThan(0);
-    expect(posicao('Patrimônio líquido') + 1).toBe(posicao('Financiamentos'));
+    expect(titulos(raiz).at(-1)).toMatch(/^Patrimônio líquido/);
+  });
+
+  it('#885: primeiro o que se tem, depois o que se deve, e o patrimônio líquido por último', async () => {
+    const { raiz } = await abrirPainel(painel({ patrimonioLiquido: -1, dividaFinanciamentos: 10, dividaEmprestimos: 5 }));
+    expect(titulos(raiz).map(t => t.replace('ⓘ', '').trim())).toEqual(['Patrimônio financeiro',
+      'Patrimônio sem renda variável', 'Saldo em contas', 'Investimentos', 'Dívida total nos cartões', 'Financiamentos',
+      'Empréstimos', 'Patrimônio líquido']);
   });
 });

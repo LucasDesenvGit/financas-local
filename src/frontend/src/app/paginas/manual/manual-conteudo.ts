@@ -1116,7 +1116,7 @@ export const MANUAL: CapituloManual[] = [
         abrir: [{ rotulo: 'Abrir o Painel', rota: '/painel' }],
         termos: ['patrimonioFinanceiro', 'patrimonioLiquido', 'dividaCartoes', 'patrimonioSemRendaVariavel'],
         detalhes: [
-          'O destaque, “Patrimônio financeiro”, não desconta financiamentos e empréstimos. Quando você tem algum, o card “Patrimônio líquido” aparece ao lado deles, já descontando o saldo devedor.',
+          'Em “Situação hoje”, primeiro vem o que você tem (patrimônio, saldo, investimentos), depois o que deve (cartões, fatura, financiamentos, empréstimos). O destaque, “Patrimônio financeiro”, não desconta financiamentos e empréstimos. Quando você tem algum, o card “Patrimônio líquido” aparece por último, já descontando o saldo devedor.',
           'O card “Fatura em aberto” soma a fatura que ainda recebe compras dos cartões em que “Fatura no Painel” está ligado, em Contas e cartões; “ver detalhes” mostra a de cada cartão.',
           'Seletor de mês: o nome do mês abre os 12 meses e o ano, em cima deles, abre uma página de 12 anos (como no calendário dos campos de data). Esc volta um nível.',
           'No sino, “orçamentos estourados” junta as categorias que passaram do limite, as piores primeiro, com quanto passou em reais e em %. Clique no nome da categoria para ver as despesas dela no mês; “Ver todos” mostra as demais. Os avisos trazem o resto (conta vencida, consentimento expirando, falha de sincronização, erros).',
