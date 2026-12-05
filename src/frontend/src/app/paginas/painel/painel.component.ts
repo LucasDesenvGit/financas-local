@@ -349,6 +349,14 @@ import { fatiasRosca } from './rosca-categorias';
     .nome-e-barra .trilho { display: block; height: 5px; margin: 0; }
     .nome-e-barra .progresso { display: block; }
     .lista-categorias .valor { min-width: 7.5em; text-align: right; font-variant-numeric: tabular-nums; }
+    /* #890: no celular o nome fica com a largura toda ao lado do ícone (28px + 12px de espaço) e o valor e o % descem
+       para a linha de baixo, em vez de o nome virar "Aliment…". */
+    @media (max-width: 760px) {
+      .lista-categorias li { flex-wrap: wrap; row-gap: 2px; }
+      .lista-categorias .nome-e-barra { flex: 1 1 calc(100% - 40px); }
+      .nome-e-barra .link-categoria { white-space: normal; overflow: visible; overflow-wrap: break-word; }
+      .lista-categorias .valor { min-width: 0; margin: 0 auto 0 40px; text-align: left; }
+    }
     .mais-categorias { margin-top: 6px; padding-left: 6px; }
     /* Sem animação com prefers-reduced-motion (regra global do styles.css). */
     .lista-categorias li.categoria-entra { overflow: hidden; animation: categoria-cresce 0.32s ease-out var(--atraso, 0ms) both; }
