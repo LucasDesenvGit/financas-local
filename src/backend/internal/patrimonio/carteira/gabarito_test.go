@@ -83,6 +83,7 @@ func cenarioDoGabarito(t *testing.T, g gabarito) (*Servico, *sql.DB, relogio.Rel
 // Regra: a visão completa é a do CarteiraService do C# sobre o mesmo cenário: posições, totais, evolução, Open Finance,
 // distribuição, reservas e cotas diferentes, número a número e com as mesmas casas.
 func TestMontarIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	g := lerGabarito(t)
 	s, _, r := cenarioDoGabarito(t, g)
 	meta := testeapoio.Valor("15.00")
@@ -99,6 +100,7 @@ func TestMontarIgualAoCSharp(t *testing.T) {
 
 // Regra: as operações de cada ativo são as do OperacoesAsync do C#, e o ativo que não existe é nil.
 func TestOperacoesIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	g := lerGabarito(t)
 	s, _, r := cenarioDoGabarito(t, g)
 	serie := serieDoGabarito(relogio.Hoje(r))
@@ -121,6 +123,7 @@ func TestOperacoesIgualAoCSharp(t *testing.T) {
 
 // Regra: a Selic começa na aplicação mais antiga da conexão ativa, como no C#.
 func TestInicioDaSerieIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	g := lerGabarito(t)
 	s, _, _ := cenarioDoGabarito(t, g)
 	inicio, err := s.InicioDaSerieSelic(t.Context())
@@ -289,6 +292,7 @@ func cotacoesDoGabarito(t *testing.T, db *sql.DB, r relogio.Relogio) *cotacoes.S
 // o preço pelo texto e pela cotação do dia, as datas e os números no texto, o que já foi importado, a duplicata, os
 // proventos recebidos e a importação.
 func TestExtratoIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	dados, err := os.ReadFile("testdata/extrato.json")
 	if err != nil {
 		t.Fatal(err)

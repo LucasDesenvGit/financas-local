@@ -19,6 +19,7 @@ import (
 // compras comparadas com hoje, os proventos por mês, a evolução contra Selic e IFIX, o crédito ligado ao fundo, os 180 meses,
 // a base do IFIX, o piso do retorno e a carteira sem fundos.
 func TestFiisIgualAoCSharp(t *testing.T) {
+	t.Parallel()
 	dados, err := os.ReadFile("testdata/fiis.json")
 	if err != nil {
 		t.Fatal(err)
