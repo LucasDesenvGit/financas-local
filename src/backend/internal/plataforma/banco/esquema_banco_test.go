@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -563,6 +564,40 @@ func copiarBanco(t *testing.T, origem, destino string) {
 	}
 }
 
+// modeloAplicado é o banco novo com os scripts embutidos aplicados, montado uma vez por execução do pacote: o
+// AplicarEsquema custa centenas de ms com o -race, e os testes que só precisam de um banco pronto para mexer
+// (não conferem a aplicação) o copiam, em vez de aplicar de novo (#900). O pacote testeapoio faz o mesmo para os
+// outros pacotes, mas importa o banco e não pode ser usado aqui.
+var modeloAplicado = sync.OnceValues(func() ([]byte, error) {
+	pasta, err := os.MkdirTemp("", "financas-banco-modelo-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(pasta)
+	caminho := filepath.Join(pasta, "dados", "sql", "FinancasLocal.db")
+	if err := AplicarEsquema(context.Background(), caminho, instanteDosTestes, semLog()); err != nil {
+		return nil, err
+	}
+	// O AplicarEsquema fecha a única conexão, e o SQLite junta o WAL no arquivo ao fechar a última: só o .db é copiado.
+	return os.ReadFile(caminho)
+})
+
+// bancoAplicado grava uma cópia do banco-modelo em caminho (com as pastas), igual ao que o AplicarEsquema deixaria
+// num banco novo. Quem confere a própria aplicação do esquema chama o AplicarEsquema de verdade.
+func bancoAplicado(t *testing.T, caminho string) {
+	t.Helper()
+	dados, err := modeloAplicado()
+	if err != nil {
+		t.Fatalf("montar o banco-modelo: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(caminho), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(caminho, dados, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func executar(t *testing.T, caminho, comandos string) {
 	t.Helper()
 	db, err := Abrir(context.Background(), caminho)
@@ -625,9 +660,7 @@ func TestAplicarEsquemaRecolocaTabelasOficiaisEmBancoExistente(t *testing.T) {
 	} {
 		t.Run(c.nome, func(t *testing.T) {
 			caminho := filepath.Join(t.TempDir(), "dados", "sql", "FinancasLocal.db")
-			if err := AplicarEsquema(ctx, caminho, instanteDosTestes, semLog()); err != nil {
-				t.Fatal(err)
-			}
+			bancoAplicado(t, caminho)
 			executar(t, caminho, semInss2026+c.preparar)
 			if n := contar(t, caminho, "SELECT COUNT(*) FROM InssVigencia WHERE Inicio = '2026-01-01'"); n != 0 {
 				t.Fatal("o teste devia partir de um banco sem a vigência de 2026")
@@ -675,9 +708,7 @@ func TestAplicarEsquemaEDadosDevolveOErro(t *testing.T) {
 		{"o caminho é uma pasta", func(t *testing.T) string { return t.TempDir() }, ""},
 		{"o banco em dia sem a tabela Categoria", func(t *testing.T) string {
 			caminho := filepath.Join(t.TempDir(), "dados", "sql", "FinancasLocal.db")
-			if err := AplicarEsquema(ctx, caminho, instanteDosTestes, semLog()); err != nil {
-				t.Fatal(err)
-			}
+			bancoAplicado(t, caminho)
 			executar(t, caminho, "PRAGMA foreign_keys = OFF; DROP TABLE Categoria;")
 			return caminho
 		}, "02-dados-iniciais.sql"},
