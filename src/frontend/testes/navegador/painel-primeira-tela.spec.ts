@@ -25,9 +25,12 @@ test('computador: Receitas, Despesas e Resultado na primeira tela, com os vencim
   await abrirCheio(page);
   const resultado = (await page.locator('.kpis-mes > .kpi').nth(2).boundingBox())!;
   expect(resultado.y + resultado.height).toBeLessThanOrEqual(860);
-  const [mes, venc] = [(await page.locator('.kpis-mes').boundingBox())!, (await page.locator('.bloco-vencimentos').boundingBox())!];
+  const caixas = async () => [(await page.locator('.kpis-mes').boundingBox())!, (await page.locator('.bloco-vencimentos').boundingBox())!];
+  const [mes, venc] = await caixas();
   expect(venc.x).toBeGreaterThan(mes.x + mes.width);
-  expect(Math.abs(venc.y - mes.y)).toBeLessThan(2);
+  // #894: o boundingBox conta o translateY da animação de entrada ("surgir", até 4 px por 0,18 s): mede de novo até ela
+  // terminar, em vez de comparar no meio dela.
+  await expect.poll(async () => { const [m, v] = await caixas(); return Math.abs(v.y - m.y); }).toBeLessThan(2);
   await expect(page.locator('.bloco-vencimentos li')).toHaveCount(3);
   expect(problemas.lista).toEqual([]);
 });
