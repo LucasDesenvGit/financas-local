@@ -75,7 +75,8 @@ import { fatiasRosca } from './rosca-categorias';
           <h2 id="titulo-hoje">Situação hoje</h2>
           <p class="texto-suave">posição em {{ hoje | date: 'dd/MM/yyyy' }} · não muda com o mês escolhido</p>
         </header>
-      <!-- #322: colunas pelo número de cards, para nenhum ficar sozinho embaixo. -->
+      <!-- #322: colunas pelo número de cards, para nenhum ficar sozinho embaixo. #885: primeiro o que se tem (patrimônio,
+           saldo, investimentos), depois o que se deve (cartões, fatura, contratos) e, por fim, o patrimônio líquido. -->
       <section class="kpis kpis-equilibrados" [style.--colunas]="colunasHoje(d)">
         <article class="kpi kpi-destaque">
           <span class="kpi-rotulo"><app-icone [icone]="Icones.patrimonio" [tamanho]="16" />
@@ -94,6 +95,11 @@ import { fatiasRosca } from './rosca-categorias';
           <small><a routerLink="/contas">ver contas</a></small>
         </article>
         <article class="kpi">
+          <span class="kpi-rotulo"><app-icone [icone]="Icones.investimentos" [tamanho]="16" /> Investimentos</span>
+          <strong>{{ d.totalInvestido | currency }}</strong>
+          <small><a routerLink="/investimentos">ver carteira x Selic</a></small>
+        </article>
+        <article class="kpi">
           <span class="kpi-rotulo"><app-icone [icone]="Icones.contas" [tamanho]="16" />
             <app-termo chave="dividaCartoes">Dívida total nos cartões</app-termo></span>
           <strong class="negativo">{{ d.dividaCartoes | currency }}</strong>
@@ -101,14 +107,6 @@ import { fatiasRosca } from './rosca-categorias';
         </article>
         <!-- #322: o total das faturas em aberto dos cartões escolhidos em Contas e cartões (posição de hoje). -->
         @if (faturasAbertas().length) { <app-kpi-faturas-abertas [itens]="faturasAbertas()" /> }
-        <!-- #883: o líquido (com o crédito de longo prazo) fica fora do destaque, ao lado dos contratos. -->
-        @if (temCredito(d)) {
-          <article class="kpi">
-            <span><app-termo chave="patrimonioLiquido">Patrimônio líquido</app-termo></span>
-            <strong [class.negativo]="d.patrimonioLiquido < 0">{{ d.patrimonioLiquido | currency }}</strong>
-            <small>financeiro − financiamentos − empréstimos</small>
-          </article>
-        }
         @if (d.dividaFinanciamentos > 0) {
           <article class="kpi">
             <span class="kpi-rotulo"><app-icone [icone]="Icones.financiamento" [tamanho]="16" /> Financiamentos</span>
@@ -123,11 +121,14 @@ import { fatiasRosca } from './rosca-categorias';
             <small>saldo devedor · <a routerLink="/emprestimos">ver contratos</a></small>
           </article>
         }
-        <article class="kpi">
-          <span class="kpi-rotulo"><app-icone [icone]="Icones.investimentos" [tamanho]="16" /> Investimentos</span>
-          <strong>{{ d.totalInvestido | currency }}</strong>
-          <small><a routerLink="/investimentos">ver carteira x Selic</a></small>
-        </article>
+        <!-- #883: o líquido (com o crédito de longo prazo) fica fora do destaque, no fim das dívidas, como o resultado da conta. -->
+        @if (temCredito(d)) {
+          <article class="kpi">
+            <span><app-termo chave="patrimonioLiquido">Patrimônio líquido</app-termo></span>
+            <strong [class.negativo]="d.patrimonioLiquido < 0">{{ d.patrimonioLiquido | currency }}</strong>
+            <small>financeiro − financiamentos − empréstimos</small>
+          </article>
+        }
       </section>
 
         <section class="painel-bloco">
