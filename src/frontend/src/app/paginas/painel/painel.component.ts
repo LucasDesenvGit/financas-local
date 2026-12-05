@@ -37,7 +37,11 @@ import { fatiasRosca } from './rosca-categorias';
       </div>
     </header>
 
-    @if (erro()) { <p class="erro">{{ erro() }}</p> }
+    <!-- #885: a falha tem saída na própria tela, sem recarregar a página (Nielsen 9). -->
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}
+        <button type="button" class="link" (click)="carregar()">Tentar de novo</button></p>
+    }
 
     @if (dados(); as d) {
       <!-- #327: os avisos e os orçamentos estourados ficam nas notificações da barra do topo (o sino). -->
@@ -56,10 +60,13 @@ import { fatiasRosca } from './rosca-categorias';
           {{ t.quantidade === 1 ? '1 crédito' : t.quantidade + ' créditos' }} de
           <app-termo chave="trocoDeCompra">troco</app-termo> das compras de FIIs e ações ({{ t.total | currency }})
           foram para “Investimentos” na sincronização: a conta do dia fechou só com a taxa da B3.
-          <a class="link-alvo" routerLink="/transacoes" [queryParams]="paramsTrocos(t)">Ver em Transações</a>
-          <button type="button" class="link" [disabled]="mexendoTrocos()" (click)="desfazerTrocos()">Desfazer</button>
-          <button type="button" class="link" [disabled]="mexendoTrocos()" (click)="dispensarTrocos()"
-            aria-label="Ok, os trocos ficam em Investimentos">Ok</button>
+          <!-- #885: as três ações separadas, para não tocar em "Desfazer" sem querer (Nielsen 5). -->
+          <span class="acoes-aviso">
+            <a class="link-alvo" routerLink="/transacoes" [queryParams]="paramsTrocos(t)">Ver em Transações</a>
+            <button type="button" class="link" [disabled]="mexendoTrocos()" (click)="desfazerTrocos()">Desfazer</button>
+            <button type="button" class="link" [disabled]="mexendoTrocos()" (click)="dispensarTrocos()"
+              aria-label="Ok, os trocos ficam em Investimentos">Ok</button>
+          </span>
         </p>
       }
 
@@ -84,12 +91,13 @@ import { fatiasRosca } from './rosca-categorias';
         <article class="kpi">
           <span class="kpi-rotulo"><app-icone [icone]="Icones.banco" [tamanho]="16" /> Saldo em contas</span>
           <strong [class.negativo]="d.saldoContas < 0">{{ d.saldoContas | currency }}</strong>
+          <small><a routerLink="/contas">ver contas</a></small>
         </article>
         <article class="kpi">
           <span class="kpi-rotulo"><app-icone [icone]="Icones.contas" [tamanho]="16" />
             <app-termo chave="dividaCartoes">Dívida total nos cartões</app-termo></span>
           <strong class="negativo">{{ d.dividaCartoes | currency }}</strong>
-          <small>todos os cartões, com parcelas futuras</small>
+          <small>todos os cartões, com parcelas futuras · <a routerLink="/contas">ver cartões</a></small>
         </article>
         <!-- #322: o total das faturas em aberto dos cartões escolhidos em Contas e cartões (posição de hoje). -->
         @if (faturasAbertas().length) { <app-kpi-faturas-abertas [itens]="faturasAbertas()" /> }
@@ -102,14 +110,14 @@ import { fatiasRosca } from './rosca-categorias';
           </article>
         }
         @if (d.dividaFinanciamentos > 0) {
-          <article class="kpi kpi-credito kpi-financiamento">
+          <article class="kpi">
             <span class="kpi-rotulo"><app-icone [icone]="Icones.financiamento" [tamanho]="16" /> Financiamentos</span>
             <strong class="negativo">{{ d.dividaFinanciamentos | currency }}</strong>
             <small>saldo devedor · <a routerLink="/emprestimos">ver contratos</a></small>
           </article>
         }
         @if (d.dividaEmprestimos > 0) {
-          <article class="kpi kpi-credito kpi-emprestimo">
+          <article class="kpi">
             <span class="kpi-rotulo"><app-icone [icone]="Icones.emprestimos" [tamanho]="16" /> Empréstimos</span>
             <strong class="negativo">{{ d.dividaEmprestimos | currency }}</strong>
             <small>saldo devedor · <a routerLink="/emprestimos">ver contratos</a></small>
@@ -246,7 +254,12 @@ import { fatiasRosca } from './rosca-categorias';
             <div class="barra-orcamento">
               <div class="linha-flex">
                 <span class="categoria-com-icone"><app-icone-categoria [nome]="o.categoriaNome" [cor]="o.categoriaCor" [tamanho]="24" />{{ o.categoriaNome }}</span>
-                <span class="texto-suave">{{ o.gasto | currency }} de {{ o.valor | currency }}</span>
+                <span class="texto-suave">{{ o.gasto | currency }} de {{ o.valor | currency }}
+                  <!-- #885: quanto passou, em texto, e não só pela cor da barra (WCAG 1.4.1). -->
+                  @if (o.gasto > o.valor) {
+                    · <span class="negativo">passou {{ o.gasto - o.valor | currency }}{{ o.situacao === 'emergencia' ? ', com emergências' : '' }}</span>
+                  }
+                </span>
               </div>
               <div class="trilho"><div class="progresso" [class.estourado]="o.situacao === 'estourado'"
                 [class.emergencia]="o.situacao === 'emergencia'"
@@ -357,10 +370,7 @@ import { fatiasRosca } from './rosca-categorias';
       .segmentado-transacoes { order: 3; flex-basis: 100%; margin-left: 0; display: flex; }
       .segmentado-transacoes button { flex: 1; }
     }
-    .kpi-credito { position: relative; overflow: hidden; }
-    .kpi-credito::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; }
-    .kpi-financiamento::before { background: #8fa8f0; }
-    .kpi-emprestimo::before { background: #d9b45a; }
+    .acoes-aviso { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-left: 4px; }
     .secao-painel { margin-bottom: 8px; }
     /* As divisórias do Painel ficam no styles.css (seção "Painel"), onde os testes conseguem conferi-las. */
     .secao-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; margin: 6px 0 12px; }
@@ -559,7 +569,7 @@ export class PainelComponent implements OnInit {
     this.carregar();
   }
 
-  private carregar(): void {
+  carregar(): void {
     const { ano, mes } = this.periodo();
     this.erro.set(null);
     this.api.painel(ano, mes).subscribe({

@@ -632,6 +632,8 @@ app-campo-data { display: grid; gap: 4px; min-width: 0; position: relative; }
 /* #322: grade de KPIs com o número de colunas pelo número de cards (--colunas, de colunasEquilibradas), para não sobrar
    um card sozinho na última linha. Em tela menor, os cards dividem cada linha e crescem até a borda (flex). */
 .kpis.kpis-equilibrados { grid-template-columns: repeat(var(--colunas, 4), minmax(0, 1fr)); }
+/* #885: o conteúdo de cada card fica no topo, com os valores da linha alinhados, e não espalhado pela altura do maior. */
+.kpis.kpis-equilibrados .kpi { align-content: start; }
 @media (max-width: 1199px) {
   .kpis.kpis-equilibrados { display: flex; flex-wrap: wrap; }
   .kpis.kpis-equilibrados .kpi { flex: 1 1 210px; }
