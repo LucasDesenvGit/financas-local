@@ -1123,7 +1123,8 @@ export const MANUAL: CapituloManual[] = [
           'O menu “Ocultar” de cada card tem “Minimizar” (o card fica recolhido neste navegador até você clicar em “Mostrar”) e “Ocultar até o mês que vem” ou “até aparecer um novo”. O card volta sozinho se outra categoria estourar ou se uma já estourada piorar de faixa (120%, 150%, 200% ou 300%). O que você oculta sai da conta do sino.',
           '“Mais análises” abre a evolução de 12 meses e as últimas transações. As que têm data depois de hoje (parcelas que o banco já lançou) ficam em “Futuras (N)”. “ver todas” abre Transações no mesmo recorte.',
           '“Gastos por categoria” mostra o total do mês no centro da rosca; as categorias menores que 3% ficam juntas em “Outras”. A lista mostra as 8 maiores; “Mostrar todas” abre o resto. Na fatia “Outras”, o clique abre todas as despesas do mês.',
-          '“Orçamentos” mostra cada orçamento do mês com o ícone da categoria e, no rodapé, o total gasto, o total orçado e quantos passaram do limite.'
+          '“Orçamentos” mostra cada orçamento do mês com o ícone da categoria (o que passou do limite diz quanto passou) e, no rodapé, o total gasto, o total orçado e quantos passaram do limite.',
+          '“ver contas” (no saldo) e “ver cartões” (na dívida dos cartões) abrem Contas e cartões. Se o Painel não carregar, “Tentar de novo” busca outra vez, sem recarregar a página.'
         ]
       },
       {
