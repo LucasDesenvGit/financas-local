@@ -39,19 +39,39 @@ const (
 )
 
 // GerarHash faz o hash da senha no formato v3 (HMAC-SHA512, 100 mil iterações, sal aleatório).
-func GerarHash(senha string) (string, error) {
+func GerarHash(senha string) (string, error) { return gerarHashCom(senha, iteracoesV3) }
+
+// iteracoes é o custo do hash desta autenticação: sempre iteracoesV3, menos num teste do pacote.
+func (a *Autenticacao) iteracoes() int {
+	if a.iteracoesDaSenha > 0 {
+		return a.iteracoesDaSenha
+	}
+	return iteracoesV3
+}
+
+func (a *Autenticacao) gerarHash(senha string) (string, error) {
+	return gerarHashCom(senha, a.iteracoes())
+}
+
+func (a *Autenticacao) verificarHash(hashBase64, senha string) ResultadoSenha {
+	return verificarHashCom(hashBase64, senha, a.iteracoes())
+}
+
+// gerarHashCom é o GerarHash com as iterações dadas. O código de produção só passa iteracoesV3 (ver
+// Autenticacao.iteracoes); outro valor só entra por teste do mesmo pacote.
+func gerarHashCom(senha string, iteracoes int) (string, error) {
 	sal := make([]byte, tamanhoSalV3)
 	if _, err := rand.Read(sal); err != nil {
 		return "", err
 	}
-	chave, err := pbkdf2.Key(sha512.New, senha, sal, iteracoesV3, tamanhoChave)
+	chave, err := pbkdf2.Key(sha512.New, senha, sal, iteracoes, tamanhoChave)
 	if err != nil {
 		return "", err
 	}
 	saida := make([]byte, cabecalhoV3+len(sal)+len(chave))
 	saida[0] = 0x01
 	binary.BigEndian.PutUint32(saida[1:], prfSHA512)
-	binary.BigEndian.PutUint32(saida[5:], iteracoesV3)
+	binary.BigEndian.PutUint32(saida[5:], uint32(iteracoes))
 	binary.BigEndian.PutUint32(saida[9:], tamanhoSalV3)
 	copy(saida[cabecalhoV3:], sal)
 	copy(saida[cabecalhoV3+len(sal):], chave)
@@ -61,6 +81,11 @@ func GerarHash(senha string) (string, error) {
 // VerificarHash confere a senha com o hash do banco, em tempo constante na comparação da chave. Hash inválido ou de
 // formato desconhecido é senha errada.
 func VerificarHash(hashBase64, senha string) ResultadoSenha {
+	return verificarHashCom(hashBase64, senha, iteracoesV3)
+}
+
+// verificarHashCom é o VerificarHash pedindo o v3 refeito se tiver menos que minimoIteracoes (o de hoje é iteracoesV3).
+func verificarHashCom(hashBase64, senha string, minimoIteracoes int) ResultadoSenha {
 	dados, err := base64.StdEncoding.DecodeString(hashBase64)
 	if err != nil || len(dados) == 0 {
 		return SenhaErrada
@@ -76,7 +101,7 @@ func VerificarHash(hashBase64, senha string) ResultadoSenha {
 			return SenhaErrada
 		}
 		// Menos iterações que as de hoje, ou PRF mais fraca que SHA-512, pede para refazer o hash.
-		if iteracoes < iteracoesV3 || prf != prfSHA512 {
+		if int(iteracoes) < minimoIteracoes || prf != prfSHA512 {
 			return SenhaCertaRefazer
 		}
 		return SenhaCerta

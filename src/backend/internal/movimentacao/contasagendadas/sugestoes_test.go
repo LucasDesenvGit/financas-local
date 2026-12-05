@@ -1,6 +1,7 @@
 package contasagendadas
 
 import (
+	"database/sql"
 	"fmt"
 	"strings"
 	"testing"
@@ -178,38 +179,59 @@ func TestSugerirLeNoMaximo20000Lancamentos(t *testing.T) {
 	t.Parallel()
 	db, fab, mux := ambiente(t)
 	corrente := fab.Conta()
+	anual := func(d tipos.Data, descricao string) {
+		fab.Transacao(corrente, func(tr *testeapoio.Transacao) {
+			tr.Data, tr.Valor, tr.Descricao, tr.Tipo = d, testeapoio.Valor("-900.0"), descricao, 1
+		})
+	}
+	// Na ordem da leitura (data mais recente primeiro): o IPVA deste ano é o 1º lançamento; as avulsas, do 2º ao
+	// 19.998º; o seguro deste ano, o 19.999º, e o do ano passado, o 20.000º; o IPVA do ano passado, o 20.001º. Só o
+	// limite certo dá a sugestão do seguro e nenhuma do IPVA: com um a menos, o seguro some; com um a mais, o IPVA entra.
+	anual(dia(14), "IPVA CARRO")
 	modelo := fab.Transacao(corrente, func(tr *testeapoio.Transacao) {
-		tr.Data, tr.Valor, tr.Descricao, tr.Tipo = dia(14), testeapoio.Valor("-1.0"), "AVULSA", 1
+		tr.Data, tr.Valor, tr.Descricao, tr.Tipo = dia(13), testeapoio.Valor("-1.0"), "AVULSA", 1
 	})
-	// Mais 19.998 avulsas iguais a ela, no mesmo dia: o mesmo grupo, que não é recorrente.
-	var colunas []string
-	linhas, err := db.Query(`SELECT name FROM pragma_table_info('Transacao') WHERE name <> 'Id'`)
+	// Mais 19.996 avulsas iguais a ela, no mesmo dia: o mesmo grupo, que não é recorrente. No -race cada linha custa
+	// ~100 µs, a maior parte em manter os índices: sem eles (e só com as colunas sem padrão) o INSERT cai pela metade
+	// (#900). A regra lê tudo por Data, não depende deles.
+	semIndices(t, db, "Transacao")
+	if _, err := db.Exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 19996)
+		INSERT INTO "Transacao" ("ContaId", "Data", "Descricao", "Valor", "Tipo", "CriadoEm", "AtualizadoEm")
+		SELECT ?, ?, ?, ?, ?, ?, ? FROM n`, corrente.Id, modelo.Data, modelo.Descricao, modelo.Valor, modelo.Tipo,
+		modelo.CriadoEm, modelo.AtualizadoEm); err != nil {
+		t.Fatal(err)
+	}
+	anual(dia(1), "SEGURO ANUAL CASA")
+	anual(testeapoio.Dia(2025, 10, 20), "SEGURO ANUAL CASA")
+	anual(testeapoio.Dia(2025, 10, 19), "IPVA CARRO")
+	sugestoes := lerJSON[[]SugestaoDto](t, testeapoio.Chamar(t, mux, "GET", "/api/contas-agendadas/sugestoes", "").Corpo)
+	if len(sugestoes) != 1 || sugestoes[0].Descricao != "SEGURO ANUAL CASA" {
+		t.Errorf("quer só a sugestão do seguro (o 20.000º entra, o 20.001º não): %+v", sugestoes)
+	}
+}
+
+// semIndices apaga os índices da tabela, só neste banco temporário, para o teste de volume gravar rápido.
+func semIndices(t *testing.T, db *sql.DB, tabela string) {
+	t.Helper()
+	linhas, err := db.Query(`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL`, tabela)
 	if err != nil {
 		t.Fatal(err)
 	}
+	var nomes []string
 	for linhas.Next() {
-		var c string
-		if err := linhas.Scan(&c); err != nil {
+		var n string
+		if err := linhas.Scan(&n); err != nil {
 			t.Fatal(err)
 		}
-		colunas = append(colunas, `"`+c+`"`)
+		nomes = append(nomes, n)
 	}
 	if err := linhas.Close(); err != nil {
 		t.Fatal(err)
 	}
-	lista := strings.Join(colunas, ", ")
-	if _, err := db.Exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 19998)
-		INSERT INTO "Transacao" (`+lista+`) SELECT `+lista+` FROM n, "Transacao" WHERE "Id" = ?`, modelo.Id); err != nil {
-		t.Fatal(err)
-	}
-	// O seguro anual: a cobrança deste ano é o 20.000º lançamento; a do ano passado, o 20.001º.
-	for _, d := range []tipos.Data{dia(1), testeapoio.Dia(2025, 10, 20)} {
-		fab.Transacao(corrente, func(tr *testeapoio.Transacao) {
-			tr.Data, tr.Valor, tr.Descricao, tr.Tipo = d, testeapoio.Valor("-900.0"), "SEGURO ANUAL CASA", 1
-		})
-	}
-	sugestoes := lerJSON[[]SugestaoDto](t, testeapoio.Chamar(t, mux, "GET", "/api/contas-agendadas/sugestoes", "").Corpo)
-	if len(sugestoes) != 0 {
-		t.Errorf("o 20.001º lançamento entrou: %+v", sugestoes)
+	for _, n := range nomes {
+		// n vem do sqlite_master do banco temporário, nunca de fora.
+		if _, err := db.Exec(`DROP INDEX "` + n + `"`); err != nil {
+			t.Fatal(err)
+		}
 	}
 }

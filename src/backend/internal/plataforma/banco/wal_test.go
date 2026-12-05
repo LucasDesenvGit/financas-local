@@ -97,6 +97,7 @@ func TestGravarJuntoComOutroProcesso(t *testing.T) {
 // Dois processos gravando no mesmo arquivo ao mesmo tempo, em WAL, com o busy_timeout e o BEGIN IMMEDIATE do
 // Abrir (#231): nenhuma transação falha, e nenhuma se perde.
 func TestDoisProcessosGravandoEmWAL(t *testing.T) {
+	t.Parallel() // o banco é próprio (t.TempDir) e o outro processo só lê o ambiente: não precisa rodar sozinho (#900)
 	if os.Getenv(varBancoCompartilhado) != "" {
 		t.Skip("dentro do ajudante")
 	}
