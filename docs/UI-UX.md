@@ -42,6 +42,7 @@ A partir das referências acima (seguir, salvo motivo registrado):
 - **Interruptor** (`label.interruptor` + `role="switch"` no checkbox nativo) para o que muda a tela na hora; caixa de marcar para o que depende de "Salvar" ([ADR 0032](adr/0032-controles-padrao-interruptor-e-campo-de-valor.md)).
 - **Menu lateral em grupos** que abrem e fecham, vários abertos ao mesmo tempo, todos abertos no começo; tela nova entra no grupo do assunto dela em `MENU` ([ADR 0046](adr/0046-menu-lateral-em-grupos-que-abrem-e-fecham.md)).
 - **Seleção em tabela:** a célula inteira é o alvo (`label.celula-marcar`), a linha marcada fica destacada (`tr.selecionada`), e o nome da caixa diz qual linha é ([ADR 0032](adr/0032-controles-padrao-interruptor-e-campo-de-valor.md)).
+- **Tabela vazia:** a frase vai numa linha só, `<tr><td colspan="N" class="vazio">`, dentro do `<tbody>`. No celular, o cabeçalho some e a frase cabe na tela, sem rolar para o lado (`styles.css`, #898).
 - O porquê e o custo aceito de cada padrão acima estão nas ADRs [0017](adr/0017-preferencias-de-exibicao-no-navegador.md) a [0021](adr/0021-componentes-padrao-para-graficos-e-telas-densas.md).
 
 ## Controles padrão: como usar (ADR 0032)
