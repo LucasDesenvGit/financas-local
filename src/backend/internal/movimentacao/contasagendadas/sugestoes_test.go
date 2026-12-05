@@ -1,6 +1,7 @@
 package contasagendadas
 
 import (
+	"database/sql"
 	"fmt"
 	"strings"
 	"testing"
@@ -181,25 +182,14 @@ func TestSugerirLeNoMaximo20000Lancamentos(t *testing.T) {
 	modelo := fab.Transacao(corrente, func(tr *testeapoio.Transacao) {
 		tr.Data, tr.Valor, tr.Descricao, tr.Tipo = dia(14), testeapoio.Valor("-1.0"), "AVULSA", 1
 	})
-	// Mais 19.998 avulsas iguais a ela, no mesmo dia: o mesmo grupo, que não é recorrente.
-	var colunas []string
-	linhas, err := db.Query(`SELECT name FROM pragma_table_info('Transacao') WHERE name <> 'Id'`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for linhas.Next() {
-		var c string
-		if err := linhas.Scan(&c); err != nil {
-			t.Fatal(err)
-		}
-		colunas = append(colunas, `"`+c+`"`)
-	}
-	if err := linhas.Close(); err != nil {
-		t.Fatal(err)
-	}
-	lista := strings.Join(colunas, ", ")
+	// Mais 19.998 avulsas iguais a ela, no mesmo dia: o mesmo grupo, que não é recorrente. No -race cada linha custa
+	// ~100 µs, a maior parte em manter os índices: sem eles (e só com as colunas sem padrão) o INSERT cai pela metade
+	// (#900). A regra lê tudo por Data, não depende deles.
+	semIndices(t, db, "Transacao")
 	if _, err := db.Exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 19998)
-		INSERT INTO "Transacao" (`+lista+`) SELECT `+lista+` FROM n, "Transacao" WHERE "Id" = ?`, modelo.Id); err != nil {
+		INSERT INTO "Transacao" ("ContaId", "Data", "Descricao", "Valor", "Tipo", "CriadoEm", "AtualizadoEm")
+		SELECT ?, ?, ?, ?, ?, ?, ? FROM n`, corrente.Id, modelo.Data, modelo.Descricao, modelo.Valor, modelo.Tipo,
+		modelo.CriadoEm, modelo.AtualizadoEm); err != nil {
 		t.Fatal(err)
 	}
 	// O seguro anual: a cobrança deste ano é o 20.000º lançamento; a do ano passado, o 20.001º.
@@ -211,5 +201,31 @@ func TestSugerirLeNoMaximo20000Lancamentos(t *testing.T) {
 	sugestoes := lerJSON[[]SugestaoDto](t, testeapoio.Chamar(t, mux, "GET", "/api/contas-agendadas/sugestoes", "").Corpo)
 	if len(sugestoes) != 0 {
 		t.Errorf("o 20.001º lançamento entrou: %+v", sugestoes)
+	}
+}
+
+// semIndices apaga os índices da tabela, só neste banco temporário, para o teste de volume gravar rápido.
+func semIndices(t *testing.T, db *sql.DB, tabela string) {
+	t.Helper()
+	linhas, err := db.Query(`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL`, tabela)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var nomes []string
+	for linhas.Next() {
+		var n string
+		if err := linhas.Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		nomes = append(nomes, n)
+	}
+	if err := linhas.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range nomes {
+		// n vem do sqlite_master do banco temporário, nunca de fora.
+		if _, err := db.Exec(`DROP INDEX "` + n + `"`); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
