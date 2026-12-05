@@ -46,6 +46,10 @@ type Autenticacao struct {
 
 	hashFicticioUmaVez sync.Once
 	hashFicticio       string
+
+	// iteracoesDaSenha é o custo do hash de senha; zero, o único valor que o Nova dá, é o de hoje (iteracoesV3).
+	// Nada fora de arquivo _test.go do pacote o muda: o executável nunca tem caminho para um hash mais barato.
+	iteracoesDaSenha int
 }
 
 // Nova cria a autenticação.

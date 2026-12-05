@@ -30,28 +30,42 @@ func eventos(t *testing.T, db *sql.DB) []string {
 	return lista
 }
 
-// lancarEmMassa grava n transações da conta num INSERT só, com a descrição dada.
-func lancarEmMassa(t *testing.T, db *sql.DB, conta int64, n int, descricao string) {
+// lancarEmMassa grava n transações da conta num INSERT só, com a descrição dada, já na categoria (manual) dada.
+func lancarEmMassa(t *testing.T, db *sql.DB, conta int64, n int, descricao string, categoria int64) {
 	t.Helper()
 	if _, err := db.Exec(`WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i + 1 < ?)
-		INSERT INTO "Transacao" ("ContaId", "Data", "Descricao", "Valor", "Tipo", "CriadoEm", "AtualizadoEm")
-		SELECT ?, '2026-10-01', ?, '-1.0', 1, '2026-10-01 00:00:00', '2026-10-01 00:00:00' FROM n`, n, conta, descricao); err != nil {
+		INSERT INTO "Transacao" ("ContaId", "Data", "Descricao", "Valor", "Tipo", "CategoriaId", "CategoriaManual", "CriadoEm", "AtualizadoEm")
+		SELECT ?, '2026-10-01', ?, '-1.0', 1, ?, 1, '2026-10-01 00:00:00', '2026-10-01 00:00:00' FROM n`, n, conta, descricao, categoria); err != nil {
 		t.Fatal(err)
 	}
 }
 
-// Regra: pelo filtro, 5000 exatas ainda vão (o limite é "mais de 5000").
+// Regra: pelo filtro, 5000 exatas ainda vão (o limite é "mais de 5000"). No -race a gravação linha a linha custa ~300 µs:
+// as 4998 do meio já estão na categoria e não gravam nada (o lote só grava o que muda); a primeira e a última, as
+// pontas da lista, mudam, e mostram que o lote leu a lista inteira (#900).
 func TestCategoriasEmLoteCom5000(t *testing.T) {
 	t.Parallel()
 	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
 	conta := fab.Conta()
 	categoria := fab.Categoria()
-	lancarEmMassa(t, db, conta.Id, 5000, "LOJA")
+	lancarEmMassa(t, db, conta.Id, 5000, "LOJA", categoria.Id)
+	var primeira, ultima int64
+	if err := db.QueryRow(`SELECT MIN("Id"), MAX("Id") FROM "Transacao"`).Scan(&primeira, &ultima); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`UPDATE "Transacao" SET "CategoriaId" = NULL, "CategoriaManual" = 0 WHERE "Id" IN (?, ?)`, primeira, ultima); err != nil {
+		t.Fatal(err)
+	}
 	resp := testeapoio.Chamar(t, mux, "PATCH", "/api/transacoes/em-lote", fmt.Sprintf(`{"filtro":{"busca":"loja"},"categoriaId":%d}`, categoria.Id))
 	resp.ConferirStatus(t, http.StatusOK)
 	var r resultadoCategorias
-	if err := json.Unmarshal(resp.Corpo, &r); err != nil || r.Alteradas != 5000 {
+	if err := json.Unmarshal(resp.Corpo, &r); err != nil || r.Alteradas != 2 {
 		t.Errorf("%s %v", resp.Corpo, err)
+	}
+	for _, id := range []int64{primeira, ultima} {
+		if c := coluna(t, db, id, "CategoriaId"); c != categoria.Id {
+			t.Errorf("transação %d: categoria %v", id, c)
+		}
 	}
 }
 

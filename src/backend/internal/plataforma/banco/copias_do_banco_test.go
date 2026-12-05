@@ -201,15 +201,13 @@ func TestApagarCopiaQueJaSumiu(t *testing.T) {
 	}
 }
 
-// bancoParaAtualizar cria um banco com os scripts embutidos em dados/sql e devolve o caminho dele e o de
+// bancoParaAtualizar põe um banco com os scripts embutidos (cópia do modelo) em dados/sql e devolve o caminho dele e o de
 // dados/backups.
 func bancoParaAtualizar(t *testing.T) (caminho, pastaCopias string) {
 	t.Helper()
 	dados := filepath.Join(t.TempDir(), "dados")
 	caminho = filepath.Join(dados, "sql", "FinancasLocal.db")
-	if err := AplicarEsquema(t.Context(), caminho, instanteDosTestes, semLog()); err != nil {
-		t.Fatal(err)
-	}
+	bancoAplicado(t, caminho)
 	return caminho, filepath.Join(dados, "backups")
 }
 
