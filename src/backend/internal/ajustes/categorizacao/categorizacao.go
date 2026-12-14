@@ -167,12 +167,11 @@ func (rs *Regras) Resolver(t *transacoes.Transacao) *int64 {
 	return nova
 }
 
-// ehPagamentoDeFaturaNaConta: saída numa conta que não é cartão que o tipolancamento classifica como pagamento de
-// fatura, o mesmo filtro do transferencias.Reclassificar.
+// ehPagamentoDeFaturaNaConta: lançamento numa conta que não é cartão que o tipolancamento classifica como pagamento
+// de fatura (só saída), como o transferencias.Reclassificar.
 func (rs *Regras) ehPagamentoDeFaturaNaConta(t *transacoes.Transacao) bool {
-	return !rs.NoCartao(t.ContaId) && t.TransferenciaGrupo == nil && t.Valor.Decimal().IsNegative() &&
-		tipolancamento.Classificar(t.Valor, t.Descricao, t.DescricaoOriginal, t.MeioPagamento, t.MesmaTitularidade, false,
-			tipolancamento.ContaCorrente) == tipolancamento.PagamentoFatura
+	return !rs.NoCartao(t.ContaId) && tipolancamento.Classificar(t.Valor, t.Descricao, t.DescricaoOriginal, t.MeioPagamento,
+		t.MesmaTitularidade, false, tipolancamento.ContaCorrente) == tipolancamento.PagamentoFatura
 }
 
 func (rs *Regras) resolver(descricao string, outraDescricao, pluggyCategoriaId *string) *int64 {
