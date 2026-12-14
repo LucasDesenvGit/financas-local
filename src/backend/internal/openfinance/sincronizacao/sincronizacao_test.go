@@ -667,6 +667,34 @@ func TestSinalMudaOTipoSemMudarACategoria(t *testing.T) {
 	}
 }
 
+// O pagamento de fatura pela conta que o par no cartão pôs em "Pagamento de fatura" (#172) não volta para a categoria
+// da Pluggy: ela o tirava dali a cada rodada, o fim da sincronização o devolvia, e ele aparecia sempre como atualizado.
+func TestPagamentoDeFaturaPareadoNaoVoltaParaACategoriaDaPluggy(t *testing.T) {
+	t.Parallel()
+	x := novaRodada(t, false)
+	fatura := x.fab.Categoria(func(k *testeapoio.Categoria) { k.Nome, k.Tipo = "Pagamento de fatura", transacoes.Transferencia })
+	servicos := x.fab.Categoria(func(k *testeapoio.Categoria) { k.Nome = "Serviços" })
+	if _, err := x.db.Exec(`INSERT INTO "CategoriaPluggy" ("PluggyCategoriaId", "Descricao", "CategoriaId") VALUES ('07000000', 'Serviços', ?)`, servicos.Id); err != nil {
+		t.Fatal(err)
+	}
+	regras, err := categorizacao.Carregar(t.Context(), x.db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	x.r.regras = regras
+	descricao := "Pagamento de fatura Cartão de crédito"
+	id := x.lancar(t, func(tr *testeapoio.Transacao) {
+		tr.PluggyTransactionId, tr.Descricao, tr.DescricaoOriginal, tr.Data = p("t1"), descricao, &descricao, tipos.NovaData(2026, 10, 5)
+		tr.Valor, tr.PluggyCategoriaId, tr.MeioPagamento = testeapoio.Valor("-317.33"), p("07000000"), p("OPERACAO_CREDITO")
+		tr.CategoriaId, tr.Tipo, tr.IgnorarRelatorios = &fatura.Id, transacoes.Transferencia, true
+	})
+	_, atualizadas := x.rodar(t, `{"results":[{"id":"t1","date":"2026-10-05T12:00:00Z","description":"`+descricao+`","amount":317.33,"type":"DEBIT",
+		"categoryId":"07000000","operationType":"OPERACAO_CREDITO"}]}`, inicioDoPeriodo, nil)
+	if tr := x.transacao(t, id); atualizadas != 0 || *tr.CategoriaId != fatura.Id || tr.Tipo != transacoes.Transferencia || !tr.IgnorarRelatorios {
+		t.Errorf("atualizadas %d, categoria %d, tipo %d, ignorar %v", atualizadas, *tr.CategoriaId, tr.Tipo, tr.IgnorarRelatorios)
+	}
+}
+
 func TestFaturaPeloMapa(t *testing.T) {
 	t.Parallel()
 	x := novaRodada(t, true)
