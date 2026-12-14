@@ -16,12 +16,12 @@
     "test:arquitetura": "jest --roots \"<rootDir>/testes/arquitetura\""
   },
   "dependencies": {
-    "@angular/common": "^22.3.0",
-    "@angular/compiler": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@angular/forms": "^22.3.0",
-    "@angular/platform-browser": "^22.3.0",
-    "@angular/router": "^22.3.0",
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@angular/router": "^22.3.3",
     "@lucide/angular": "1.89.0",
     "chart.js": "^4.6.2",
     "qrcode-generator": "2.0.4",
@@ -30,9 +30,9 @@
     "zone.js": "~0.16.4"
   },
   "devDependencies": {
-    "@angular/build": "^22.3.0",
-    "@angular/cli": "^22.3.0",
-    "@angular/compiler-cli": "^22.3.0",
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.3",
     "@playwright/test": "^1.66.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
