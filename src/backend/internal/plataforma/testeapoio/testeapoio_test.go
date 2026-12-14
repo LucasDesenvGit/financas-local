@@ -402,3 +402,32 @@ func TestBancoComScript(t *testing.T) {
 		t.Errorf("script que não existe: %v", err)
 	}
 }
+
+// Regra: falha ao montar ou copiar o banco dos testes para com o passo em que parou no texto, em vez de seguir com um
+// banco pela metade: cópia que não é SQLite, passo que falha e banco já fechado.
+func TestBancoDosTestesFalhaComOMotivo(t *testing.T) {
+	t.Parallel()
+	lixo := []byte("não é um banco SQLite, só texto comprido o bastante para o cabeçalho")
+	falso := &tbFalso{TB: t}
+	func() {
+		defer func() { _ = recover() }() // o Fatalf do falso para o abrirCopia com um pânico
+		abrirCopia(falso, lixo)
+	}()
+	if !strings.Contains(falso.mensagens, "abrir o banco temporário") {
+		t.Errorf("abrirCopia de um arquivo que não é banco: %q", falso.mensagens)
+	}
+	if _, err := derivar(lixo, esvaziarDadosIniciais); err == nil || !strings.Contains(err.Error(), "abrir o banco derivado") {
+		t.Errorf("derivar de um arquivo que não é banco: %v", err)
+	}
+
+	db := NovoBanco(t)
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := esvaziarDadosIniciais(t.Context(), db); err == nil || !strings.Contains(err.Error(), "esvaziar") {
+		t.Errorf("esvaziar um banco fechado: %v", err)
+	}
+	if _, err := fecharEmUmArquivo(t.Context(), db, ""); err == nil || !strings.Contains(err.Error(), "juntar o WAL") {
+		t.Errorf("juntar o WAL de um banco fechado: %v", err)
+	}
+}

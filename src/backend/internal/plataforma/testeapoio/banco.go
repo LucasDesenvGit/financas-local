@@ -42,7 +42,7 @@ func bancoModelo() (dados, vazio []byte, err error) {
 }
 
 // montarModelo aplica o esquema num banco na pasta, junta o WAL no arquivo principal (o único copiado) e lê o arquivo;
-// depois esvazia as tabelas dos dados iniciais e lê de novo, para o NovoBancoVazio.
+// depois deriva dele o banco sem os dados iniciais, para o NovoBancoVazio.
 func montarModelo(pasta string) (dados, vazio []byte, err error) {
 	ctx := context.Background()
 	caminho := filepath.Join(pasta, "FinancasLocal.db")
@@ -57,13 +57,32 @@ func montarModelo(pasta string) (dados, vazio []byte, err error) {
 	if dados, err = fecharEmUmArquivo(ctx, db, caminho); err != nil {
 		return nil, nil, err
 	}
-	if err = esvaziarDadosIniciais(ctx, db); err != nil {
-		return nil, nil, err
+	vazio, err = derivar(dados, esvaziarDadosIniciais)
+	return dados, vazio, err
+}
+
+// derivar grava a base num banco de uma pasta temporária, apagada em seguida, roda o passo nele e devolve os bytes do
+// resultado, com o WAL já junto no arquivo.
+func derivar(base []byte, passo func(context.Context, *sql.DB) error) ([]byte, error) {
+	pasta, err := os.MkdirTemp("", "financas-modelo-*")
+	if err != nil {
+		return nil, fmt.Errorf("criar a pasta do banco derivado: %w", err)
 	}
-	if vazio, err = fecharEmUmArquivo(ctx, db, caminho); err != nil {
-		return nil, nil, err
+	defer os.RemoveAll(pasta)
+	ctx := context.Background()
+	caminho := filepath.Join(pasta, "FinancasLocal.db")
+	if err := os.WriteFile(caminho, base, 0o600); err != nil {
+		return nil, fmt.Errorf("copiar o banco-modelo: %w", err)
 	}
-	return dados, vazio, nil
+	db, err := banco.Abrir(ctx, caminho)
+	if err != nil {
+		return nil, fmt.Errorf("abrir o banco derivado: %w", err)
+	}
+	defer db.Close()
+	if err := passo(ctx, db); err != nil {
+		return nil, err
+	}
+	return fecharEmUmArquivo(ctx, db, caminho)
 }
 
 // fecharEmUmArquivo junta o WAL no arquivo principal e devolve os bytes dele.
@@ -162,8 +181,7 @@ func BancoComScript(arquivo string) func(testing.TB) *sql.DB {
 	}
 }
 
-// montarComScript aplica o script do arquivo sobre o banco-modelo vazio, numa pasta temporária apagada em seguida, e
-// devolve os bytes do arquivo do banco.
+// montarComScript aplica o script do arquivo sobre o banco-modelo vazio e devolve os bytes do banco.
 func montarComScript(arquivo string) ([]byte, error) {
 	script, err := os.ReadFile(arquivo)
 	if err != nil {
@@ -173,23 +191,10 @@ func montarComScript(arquivo string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	pasta, err := os.MkdirTemp("", "financas-cenario-*")
-	if err != nil {
-		return nil, fmt.Errorf("criar a pasta do cenário: %w", err)
-	}
-	defer os.RemoveAll(pasta)
-	ctx := context.Background()
-	caminho := filepath.Join(pasta, "FinancasLocal.db")
-	if err := os.WriteFile(caminho, vazio, 0o600); err != nil {
-		return nil, fmt.Errorf("copiar o banco-modelo: %w", err)
-	}
-	db, err := banco.Abrir(ctx, caminho)
-	if err != nil {
-		return nil, fmt.Errorf("abrir o banco do cenário: %w", err)
-	}
-	defer db.Close()
-	if _, err := db.ExecContext(ctx, string(script)); err != nil {
-		return nil, fmt.Errorf("aplicar o script: %w", err)
-	}
-	return fecharEmUmArquivo(ctx, db, caminho)
+	return derivar(vazio, func(ctx context.Context, db *sql.DB) error {
+		if _, err := db.ExecContext(ctx, string(script)); err != nil {
+			return fmt.Errorf("aplicar o script: %w", err)
+		}
+		return nil
+	})
 }
