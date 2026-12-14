@@ -119,14 +119,16 @@ func TestResolverMantemOPagamentoDeFatura(t *testing.T) {
 		descricao string
 		categoria int64
 		esperado  int64
+		doSite    bool // lançamento entre contas do site (TransferenciaGrupo): o Reclassificar não o pareia
 	}{
-		{"fica na de pagamento de fatura", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.pagamentoFatura},
-		{"fica em outra de transferência", c.contaCorrente, "-10", "Pagamento de fatura", c.transferencias, c.transferencias},
-		{"regra de transferência vale", c.contaCorrente, "-10", "Pagamento de fatura XP INVEST", c.pagamentoFatura, c.transferencias},
-		{"fora de transferência, vale a regra", c.contaCorrente, "-10", "Pagamento de fatura", c.lazer, c.mercado},
-		{"entrada não é pagamento", c.contaCorrente, "10", "Pagamento de fatura", c.pagamentoFatura, c.mercado},
-		{"no cartão, vale a regra", c.cartao, "-10", "Pagamento de fatura", c.pagamentoFatura, c.mercado},
-		{"texto que não é pagamento de fatura", c.contaCorrente, "-10", "Padaria", c.pagamentoFatura, c.mercado},
+		{"fica na de pagamento de fatura", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.pagamentoFatura, false},
+		{"fica em outra de transferência", c.contaCorrente, "-10", "Pagamento de fatura", c.transferencias, c.transferencias, false},
+		{"regra de transferência vale", c.contaCorrente, "-10", "Pagamento de fatura XP INVEST", c.pagamentoFatura, c.transferencias, false},
+		{"fora de transferência, vale a regra", c.contaCorrente, "-10", "Pagamento de fatura", c.lazer, c.mercado, false},
+		{"entrada não é pagamento", c.contaCorrente, "10", "Pagamento de fatura", c.pagamentoFatura, c.mercado, false},
+		{"no cartão, vale a regra", c.cartao, "-10", "Pagamento de fatura", c.pagamentoFatura, c.mercado, false},
+		{"texto que não é pagamento de fatura", c.contaCorrente, "-10", "Padaria", c.pagamentoFatura, c.mercado, false},
+		{"lançado pelo site, vale a regra", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.mercado, true},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nome, func(t *testing.T) {
@@ -136,6 +138,9 @@ func TestResolverMantemOPagamentoDeFatura(t *testing.T) {
 			}
 			tr := &transacoes.Transacao{ContaId: caso.conta, Valor: v, Descricao: caso.descricao, DescricaoOriginal: &caso.descricao,
 				PluggyCategoriaId: p("05000000"), CategoriaId: &caso.categoria}
+			if caso.doSite {
+				tr.TransferenciaGrupo = p(tipos.NovoGuid())
+			}
 			if got := c.rs.Resolver(tr); !mesmo(got, &caso.esperado) {
 				t.Errorf("Resolver = %v, esperado %v", valor(got), caso.esperado)
 			}
