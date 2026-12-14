@@ -108,6 +108,41 @@ func TestResolver(t *testing.T) {
 	}
 }
 
+// Regra (#172): o pagamento de fatura pela conta que está numa categoria de transferência fica nela, a não ser que as
+// regras deem outra de transferência; no cartão, na entrada e no que não é mais pagamento de fatura, valem as regras.
+func TestResolverMantemOPagamentoDeFatura(t *testing.T) {
+	c := novoCenario(t)
+	casos := []struct {
+		nome      string
+		conta     int64
+		valor     string
+		descricao string
+		categoria int64
+		esperado  int64
+	}{
+		{"fica na de pagamento de fatura", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.pagamentoFatura},
+		{"fica em outra de transferência", c.contaCorrente, "-10", "Pagamento de fatura", c.transferencias, c.transferencias},
+		{"regra de transferência vale", c.contaCorrente, "-10", "Pagamento de fatura XP INVEST", c.pagamentoFatura, c.transferencias},
+		{"fora de transferência, vale a regra", c.contaCorrente, "-10", "Pagamento de fatura", c.lazer, c.mercado},
+		{"entrada não é pagamento", c.contaCorrente, "10", "Pagamento de fatura", c.pagamentoFatura, c.mercado},
+		{"no cartão, vale a regra", c.cartao, "-10", "Pagamento de fatura", c.pagamentoFatura, c.mercado},
+		{"texto que não é pagamento de fatura", c.contaCorrente, "-10", "Padaria", c.pagamentoFatura, c.mercado},
+	}
+	for _, caso := range casos {
+		t.Run(caso.nome, func(t *testing.T) {
+			v, err := tipos.NovoDecimal(caso.valor)
+			if err != nil {
+				t.Fatal(err)
+			}
+			tr := &transacoes.Transacao{ContaId: caso.conta, Valor: v, Descricao: caso.descricao, DescricaoOriginal: &caso.descricao,
+				PluggyCategoriaId: p("05000000"), CategoriaId: &caso.categoria}
+			if got := c.rs.Resolver(tr); !mesmo(got, &caso.esperado) {
+				t.Errorf("Resolver = %v, esperado %v", valor(got), caso.esperado)
+			}
+		})
+	}
+}
+
 // Regra: AplicarTipo (ADR 0036): tipo pelo sinal; transferência fora dos relatórios; no cartão, entrada é pagamento
 // de fatura ou estorno; estorno na categoria genérica ganha a categoria do texto sem "Estorno de" e sem "NuPay".
 func TestAplicarTipo(t *testing.T) {
