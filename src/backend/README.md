@@ -6,7 +6,7 @@ O site do Finanças Local: serve o Angular e a `/api` num executável só (`fina
 
 ## Rodar
 
-Go 1.27.4 ou mais novo (os anteriores têm falhas de segurança na biblioteca padrão). Em desenvolvimento, com uma **cópia** do banco, ao lado do site instalado (que fica na 5443):
+Go 1.27.5 ou mais novo (os anteriores têm falhas de segurança na biblioteca padrão). Em desenvolvimento, com uma **cópia** do banco, ao lado do site instalado (que fica na 5443):
 
 ```bash
 cd src/backend
