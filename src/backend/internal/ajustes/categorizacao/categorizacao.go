@@ -151,13 +151,27 @@ func (rs *Regras) ResolverTexto(descricao string, pluggyCategoriaId *string) *in
 }
 
 // Resolver é o Resolver(Transacao) (#250): olha a descrição do banco e o nome que a transação tem agora (dado por uma
-// regra de descrição ou escolhido à mão).
+// regra de descrição ou escolhido à mão). O pagamento de fatura pela conta que já está numa categoria de transferência
+// (a que o par no cartão dá, #172) fica nela quando as regras dariam uma que não é: senão, a sincronização o tirava
+// dali a cada rodada, o transferencias.Reclassificar o devolvia, e ele contava sempre como atualizado.
 func (rs *Regras) Resolver(t *transacoes.Transacao) *int64 {
 	descricao := t.Descricao
 	if t.DescricaoOriginal != nil {
 		descricao = *t.DescricaoOriginal
 	}
-	return rs.resolver(descricao, &t.Descricao, t.PluggyCategoriaId)
+	nova := rs.resolver(descricao, &t.Descricao, t.PluggyCategoriaId)
+	if !rs.ehTransferencia(nova) && rs.ehTransferencia(t.CategoriaId) && rs.ehPagamentoDeFaturaNaConta(t) {
+		id := *t.CategoriaId
+		return &id
+	}
+	return nova
+}
+
+// ehPagamentoDeFaturaNaConta: lançamento numa conta que não é cartão que o tipolancamento classifica como pagamento
+// de fatura (só saída), como o transferencias.Reclassificar.
+func (rs *Regras) ehPagamentoDeFaturaNaConta(t *transacoes.Transacao) bool {
+	return !rs.NoCartao(t.ContaId) && t.TransferenciaGrupo == nil && tipolancamento.Classificar(t.Valor, t.Descricao,
+		t.DescricaoOriginal, t.MeioPagamento, t.MesmaTitularidade, false, tipolancamento.ContaCorrente) == tipolancamento.PagamentoFatura
 }
 
 func (rs *Regras) resolver(descricao string, outraDescricao, pluggyCategoriaId *string) *int64 {
