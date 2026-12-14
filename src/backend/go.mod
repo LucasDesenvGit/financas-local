@@ -5,10 +5,10 @@ go 1.27.5
 require (
 	github.com/ledongthuc/pdf v0.0.0-20261020125853-5e46805f718e
 	github.com/shopspring/decimal v1.6.0
-	golang.org/x/sys v0.50.0
-	golang.org/x/text v0.44.0
-	modernc.org/sqlite v1.63.0
-	software.sslmate.com/src/go-pkcs12 v0.7.4
+	golang.org/x/sys v0.51.0
+	golang.org/x/text v0.45.0
+	modernc.org/sqlite v1.64.0
+	software.sslmate.com/src/go-pkcs12 v0.8.0
 )
 
 require (
