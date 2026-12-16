@@ -238,7 +238,7 @@ export function roteiroDaTela(rota: string): string {
             <!-- #113: a seção do manual que explica a tela aberta (Nielsen 10: ajuda no contexto). -->
             @if (ajuda(); as a) {
               <a class="botao-barra botao-ajuda" [routerLink]="['/manual', a.capitulo]" [fragment]="a.secao"
-                aria-label="Ajuda: como usar esta tela">
+                aria-label="Ajuda: como usar esta tela" appDica="Ajuda: como usar esta tela" dicaLado="abaixo">
                 <app-icone [icone]="Icones.ajuda" [tamanho]="18" /><span class="rotulo-ajuda">Ajuda</span>
               </a>
             }
@@ -274,9 +274,8 @@ export function roteiroDaTela(rota: string): string {
     .menu-aviso { margin: 0 12px 8px; font-size: 0.85rem; color: var(--texto-suave); }
     .menu-aviso .link { padding-left: 0; }
     .item-manual { border-top: 1px solid var(--linha); padding-top: 12px; }
-    @media (max-width: 760px) { .rotulo-ajuda { display: none; } }
-    /* Com o menu aberto, até 940 px a barra não comporta o texto "Roteiro" sem quebrar o "Atualizado …": fica o ícone, com a dica. */
-    @media (max-width: 940px) { .botao-roteiro .rotulo-ajuda { display: none; } }
+    /* Só o ícone, com a dica, no celular e de 901 a 1020 px: ali o menu fica aberto e o "Atualizado …" quebraria em duas linhas (#194). */
+    @media (max-width: 760px), (min-width: 901px) and (max-width: 1020px) { .rotulo-ajuda { display: none; } }
     /* A barra não comporta mais um botão em 320 px: o roteiro fica no menu do usuário (#194). */
     @media (max-width: 359px) { .botao-roteiro { display: none; } }
   `]

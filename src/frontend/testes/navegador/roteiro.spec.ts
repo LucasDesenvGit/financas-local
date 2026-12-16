@@ -212,9 +212,14 @@ for (const largura of [901, 960, 1024, 1180]) {
     await page.goto('/painel');
     const botao = page.getByRole('button', { name: 'Rever o roteiro desta tela' });
     await expect(botao).toBeVisible();
-    // Sem o texto (até 940 px), a dica diz o que o ícone faz.
-    await expect(botao.locator('.rotulo-ajuda')).toBeVisible({ visible: largura > 940 });
-    await expect(botao).toHaveAttribute('data-dica', 'Rever o roteiro desta tela');
+    // Sem o texto (até 1020 px), a dica diz o que cada ícone faz.
+    for (const b of [botao, page.getByRole('link', { name: 'Ajuda: como usar esta tela' })]) {
+      await expect(b.locator('.rotulo-ajuda')).toBeVisible({ visible: largura > 1020 });
+      await expect(b).toHaveAttribute('data-dica', /esta tela$/);
+    }
+    // A medida só vale com o texto já carregado (antes é "Sincronizar", curto) e com a fonte mais larga, a da CI.
+    await page.addStyleTag({ content: ':root { --fonte: "DejaVu Sans", sans-serif !important; }' });
+    await expect(page.locator('.botao-sincronizar .rotulo-barra')).toHaveText('Atualizado agora há pouco');
     const barra = await page.evaluate(() => {
       const caixas = [...document.querySelectorAll('.barra-acoes > *')].map((e) => e.getBoundingClientRect()).filter((c) => c.width > 0);
       return {
