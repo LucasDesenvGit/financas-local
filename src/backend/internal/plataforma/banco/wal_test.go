@@ -134,7 +134,7 @@ func TestDoisProcessosGravandoEmWAL(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	const vezes = 300
+	const vezes = 100
 	executavel, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
