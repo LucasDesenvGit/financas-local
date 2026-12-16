@@ -222,6 +222,23 @@ func TestFuturas(t *testing.T) {
 	}
 }
 
+// falhaNaSegunda lê o parâmetro uma vez e falha na seguinte.
+type falhaNaSegunda struct{ chamadas int }
+
+func (f *falhaNaSegunda) ObterInteiro(context.Context, string) (int, error) {
+	if f.chamadas++; f.chamadas > 1 {
+		return 0, errors.New("parâmetros fora")
+	}
+	return 4, nil
+}
+
+// Regra (#881): se a conta das escondidas falha, a resposta é o 500, e não a lista dizendo que não há nenhuma.
+func TestErroAoContarFuturas(t *testing.T) {
+	t.Parallel()
+	mux, _, _ := rotasDeTeste(t, &falhaNaSegunda{})
+	testeapoio.Chamar(t, mux, "GET", "/api/transacoes?poucoInformativa=true", "").ConferirStatus(t, http.StatusInternalServerError)
+}
+
 // Regra: as ordens (#244): valor sem o sinal, pelo número (#499), categoria sem diferença de maiúsculas com as sem categoria no fim, conta sem
 // diferença de maiúsculas, e data crescente; a data mais recente e o Id desempatam.
 func TestOrdens(t *testing.T) {
