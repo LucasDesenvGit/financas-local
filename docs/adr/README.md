@@ -97,6 +97,7 @@ As ADRs mais antigas foram escritas depois das decisões, a partir do código e 
 - [0057](0057-confirmacao-pelo-modal-do-site-e-nao-pelo-confirm.md) Confirmação pelo modal do site
 - [0046](0046-menu-lateral-em-grupos-que-abrem-e-fecham.md) Menu lateral em grupos (sanfona)
 - [0071](0071-manual-do-site.md) Manual do site
+- [0076](0076-roteiro-de-primeiro-uso-componente-proprio-e-ja-visto-no-navegador.md) Roteiro de primeiro uso das telas
 
 ### Testes e CI
 
@@ -127,7 +128,6 @@ As ADRs mais antigas foram escritas depois das decisões, a partir do código e 
 
 - [0060](0060-cdbs-e-caixinhas-com-rendimento-e-a-regra-caixinha-x-reserva.md) CDBs e caixinhas numa aba própria (#338, proposta)
 - [0069](0069-ocr-do-holerite-escaneado-ou-foto.md) OCR do holerite escaneado (#229, proposta)
-- [0076](0076-roteiro-de-primeiro-uso-componente-proprio-e-ja-visto-no-navegador.md) Roteiro de primeiro uso das telas (#194, proposta)
 
 ## Números que saíram
 
