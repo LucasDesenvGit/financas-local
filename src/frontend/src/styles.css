@@ -150,11 +150,11 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.88em; bac
   /* O título "Finanças" da barra entra com fade logo depois que o menu sai (a marca "passa" do menu para a barra) e
      sai rápido quando o menu volta. Invisível, não recebe clique nem foco. */
   .barra-titulo.so-celular {
-    display: inline-flex; opacity: 0; visibility: hidden; transform: translateX(-8px);
+    display: inline-flex; position: absolute; opacity: 0; visibility: hidden; transform: translateX(-8px);
     transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
   }
   .menu-recolhido .barra-titulo.so-celular {
-    opacity: 1; visibility: visible; transform: none;
+    position: static; opacity: 1; visibility: visible; transform: none;
     transition: opacity 0.2s ease 0.14s, transform 0.2s ease 0.14s, visibility 0s linear 0.14s;
   }
   /* O conteúdo ganha a largura do menu (1380 + 252 px) e fica centralizado: em tela larga, não encosta à esquerda
@@ -1292,7 +1292,7 @@ a.chip-link:focus-visible, a.link-categoria:focus-visible { outline: 2px solid v
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px;
   height: 56px; padding: 0 24px; background: var(--fundo); border-bottom: 1px solid var(--linha);
 }
-.barra-inicio { display: flex; align-items: center; gap: 6px; }
+.barra-inicio { position: relative; display: flex; align-items: center; gap: 6px; }
 .barra-titulo {
   align-items: center; min-height: 36px; padding: 0 8px; border-radius: 10px;
   font-family: var(--fonte-titulo); font-weight: 650; color: var(--texto-forte); text-decoration: none;
@@ -1400,6 +1400,26 @@ a.alerta-sincronizacao:hover { background: var(--alerta-suave); color: var(--ale
 }
 .termo-balao strong { color: var(--texto-forte); font-size: 0.9rem; }
 .termo-balao em { color: var(--texto-suave); font-style: normal; }
+
+/* #194 (ADR 0076): roteiro de primeiro uso. O alvo ganha um contorno (3 px, --primaria: 3:1 com o fundo nos dois temas,
+   WCAG 1.4.11), sem escurecer a página; o balão fica na top layer, como o do glossário. Sem animação (reduzir movimento).
+   A margem de rolagem deixa o alvo fora da barra de cima, que é fixa. */
+[data-roteiro] { scroll-margin: 72px 0 24px; }
+[data-roteiro-ativo] { outline: 3px solid var(--primaria); outline-offset: 6px; }
+/* Sem especificidade: só dá canto arredondado ao alvo que não tem o seu (o contorno segue o raio), igual ao dos cartões. */
+:where([data-roteiro-ativo]) { border-radius: var(--raio); }
+.roteiro-balao {
+  position: fixed; inset: auto; margin: 0; overflow: auto; z-index: 70; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 16px);
+  display: grid; gap: 12px; padding: 14px 16px; border-radius: 12px; text-align: left;
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--primaria); box-shadow: var(--sombra-forte);
+  font-size: 0.9rem; line-height: 1.45;
+}
+.roteiro-texto { display: grid; gap: 4px; }
+.roteiro-texto p { margin: 0; }
+.roteiro-contagem { color: var(--texto-suave); font-size: 0.8rem; }
+.roteiro-texto h2 { margin: 0; font-size: 1rem; color: var(--texto-forte); }
+.roteiro-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.roteiro-pular { margin-right: auto; }
 
 /* UX-11: blocos empilhados numa célula da grade e "Mais análises" (divulgação progressiva) */
 .coluna-blocos { display: flex; flex-direction: column; gap: 16px; min-width: 0; }

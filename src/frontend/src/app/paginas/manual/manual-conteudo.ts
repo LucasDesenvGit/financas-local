@@ -1,4 +1,5 @@
 import { ChaveGlossario } from '../../compartilhado/glossario/glossario';
+import { topicosDoRoteiro } from '../../compartilhado/roteiro/roteiros';
 
 /**
  * Manual do site (#113, ADR 0071). Conteúdo em dados, num lugar só: a página de Manual desenha, a busca procura e
@@ -91,7 +92,7 @@ export const MANUAL: CapituloManual[] = [
         print: { id: 'conhecendo-a-tela', alt: 'Menu lateral com os grupos de telas, a barra de cima com Ajuda, avisos e status da sincronização, e o começo do Painel.' },
         topicos: [
           'Menu à esquerda → as telas, em grupos por assunto; clique no nome do grupo para abrir ou fechar.',
-          'Barra de cima → status da sincronização (clique para sincronizar), sino de avisos e “Ajuda”.',
+          'Barra de cima → status da sincronização (clique para sincronizar), sino de avisos, “Ajuda” e “Roteiro”.',
           'Olho → esconde os valores; calculadora → Alt+C; menu do usuário → tema, cores e “Sair”.',
           'Palavras com ⓘ → clique para ver a explicação.'
         ],
@@ -1108,15 +1109,12 @@ export const MANUAL: CapituloManual[] = [
         titulo: 'Painel',
         paraQueServe: 'Responder “como estou hoje?” e “como está este mês?”.',
         print: { id: 'painel', alt: 'Começo do Painel: a situação de hoje, com patrimônio financeiro, saldo em contas, dívida dos cartões e investimentos.' },
-        topicos: [
-          '“Situação hoje” → patrimônio financeiro, saldo em contas, investimentos e dívidas; não muda com o mês.',
-          '“Mês de …” → receitas, despesas e resultado; troque o mês com ‹ › ou clicando no nome do mês.',
-          '“Gastos por categoria” e “Orçamentos” → clique num valor para ver as transações por trás dele.',
-          'Sino na barra de cima → orçamentos estourados e avisos, de qualquer tela.'
-        ],
+        // Os mesmos passos do roteiro da tela (compartilhado/roteiro/roteiros.ts, ADR 0076): o texto é um só.
+        topicos: topicosDoRoteiro('painel'),
         abrir: [{ rotulo: 'Abrir o Painel', rota: '/painel' }],
         termos: ['patrimonioFinanceiro', 'patrimonioLiquido', 'dividaCartoes', 'patrimonioSemRendaVariavel'],
         detalhes: [
+          'O roteiro da tela abre sozinho na primeira vez que você entra no Painel, com os quatro passos acima. “Pular o roteiro” ou Esc fecha, e ele não volta. Para ver de novo, use “Roteiro”, na barra de cima (em tela estreita, “Rever o roteiro desta tela”, no menu do usuário). A escolha fica neste navegador: em outro navegador ou no celular, ele abre de novo.',
           'Em “Situação hoje”, primeiro vem o que você tem (patrimônio, saldo, investimentos), depois o que deve (cartões, fatura, financiamentos, empréstimos). O destaque, “Patrimônio financeiro”, não desconta financiamentos e empréstimos. Quando você tem algum, o card “Patrimônio líquido” aparece por último, já descontando o saldo devedor.',
           '“Próximos vencimentos” fica ao lado de Receitas, Despesas e Resultado (no celular, embaixo deles), mas não muda com o mês: são as contas a pagar dos próximos dias, a partir de hoje.',
           'O card “Fatura em aberto” soma a fatura que ainda recebe compras dos cartões em que “Fatura no Painel” está ligado, em Contas e cartões; “ver detalhes” mostra a de cada cartão.',

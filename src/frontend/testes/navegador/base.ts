@@ -10,7 +10,18 @@ export interface Problemas {
 
 // "auto": todo teste liga a API falsa e confere os erros, mesmo sem pedir (um teste que esquecesse ficaria falando
 // com o servidor de arquivos, que responde 599 a qualquer /api/).
-export const test = testeBase.extend<{ api: ApiFalsa; problemas: Problemas }>({
+export const test = testeBase.extend<{ api: ApiFalsa; problemas: Problemas; roteiroVisto: boolean; roteirosVistos: void }>({
+  // #194 (ADR 0076): o roteiro do Painel abre sozinho na primeira vez e cobriria elementos, tomaria o foco e sairia nos
+  // prints. Aqui, num lugar só, todo teste já começa com ele visto; o do roteiro desliga com `test.use({ roteiroVisto: false })`.
+  roteiroVisto: [true, { option: true }],
+  roteirosVistos: [async ({ context, roteiroVisto }, usar) => {
+    if (roteiroVisto) {
+      await context.addInitScript(() => {
+        if (localStorage.getItem('financas.roteiros') === null) localStorage.setItem('financas.roteiros', JSON.stringify(['painel']));
+      });
+    }
+    await usar();
+  }, { auto: true }],
   api: [async ({ page }, usar) => {
     await usar(await ligarApiFalsa(page));
   }, { auto: true }],
