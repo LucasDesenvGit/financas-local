@@ -119,7 +119,7 @@ func TestResolverMantemOPagamentoDeFatura(t *testing.T) {
 		descricao string
 		categoria int64
 		esperado  int64
-		doSite    bool // lançamento entre contas do site (TransferenciaGrupo): o Reclassificar não o pareia
+		doSite    bool // lançamento entre contas do site (TransferenciaGrupo)
 	}{
 		{"fica na de pagamento de fatura", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.pagamentoFatura, false},
 		{"fica em outra de transferência", c.contaCorrente, "-10", "Pagamento de fatura", c.transferencias, c.transferencias, false},
@@ -128,7 +128,8 @@ func TestResolverMantemOPagamentoDeFatura(t *testing.T) {
 		{"entrada não é pagamento", c.contaCorrente, "10", "Pagamento de fatura", c.pagamentoFatura, c.mercado, false},
 		{"no cartão, vale a regra", c.cartao, "-10", "Pagamento de fatura", c.pagamentoFatura, c.mercado, false},
 		{"texto que não é pagamento de fatura", c.contaCorrente, "-10", "Padaria", c.pagamentoFatura, c.mercado, false},
-		{"lançado pelo site, vale a regra", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.mercado, true},
+		{"lançado pelo site, fica na de pagamento de fatura (#923)", c.contaCorrente, "-10", "Pagamento de fatura", c.pagamentoFatura, c.pagamentoFatura, true},
+		{"lançado pelo site, mas não é pagamento de fatura, vale a regra", c.contaCorrente, "-10", "Transferência para a poupança", c.transferencias, c.mercado, true},
 	}
 	for _, caso := range casos {
 		t.Run(caso.nome, func(t *testing.T) {

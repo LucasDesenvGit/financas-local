@@ -472,7 +472,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
-      "transacoesAtualizadas": 122
+      "transacoesAtualizadas": 111
     },
     "banco": {
       "Transacao": {
@@ -659,21 +659,6 @@
           },
           {
             "chave": {
-              "Id": 18
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2025-12-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
               "Id": 19
             },
             "colunas": {
@@ -803,21 +788,6 @@
               },
               "CategoriaId": {
                 "antes": 3,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
-              "Id": 32
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-01-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
                 "depois": null
               }
             }
@@ -959,21 +929,6 @@
           },
           {
             "chave": {
-              "Id": 46
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-02-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
               "Id": 47
             },
             "colunas": {
@@ -1103,21 +1058,6 @@
               },
               "CategoriaId": {
                 "antes": 3,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
-              "Id": 60
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-03-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
                 "depois": null
               }
             }
@@ -1259,21 +1199,6 @@
           },
           {
             "chave": {
-              "Id": 74
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-04-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
               "Id": 75
             },
             "colunas": {
@@ -1409,21 +1334,6 @@
           },
           {
             "chave": {
-              "Id": 88
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-05-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
               "Id": 89
             },
             "colunas": {
@@ -1553,21 +1463,6 @@
               },
               "CategoriaId": {
                 "antes": 3,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
-              "Id": 102
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-06-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
                 "depois": null
               }
             }
@@ -1719,21 +1614,6 @@
               "CategoriaId": {
                 "antes": 8,
                 "depois": 16
-              }
-            }
-          },
-          {
-            "chave": {
-              "Id": 117
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-07-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
-                "depois": null
               }
             }
           },
@@ -1904,21 +1784,6 @@
           },
           {
             "chave": {
-              "Id": 133
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-08-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
               "Id": 134
             },
             "colunas": {
@@ -2048,21 +1913,6 @@
               },
               "CategoriaId": {
                 "antes": 3,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
-              "Id": 147
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-09-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
                 "depois": null
               }
             }
@@ -2228,21 +2078,6 @@
               },
               "CategoriaId": {
                 "antes": 3,
-                "depois": null
-              }
-            }
-          },
-          {
-            "chave": {
-              "Id": 164
-            },
-            "colunas": {
-              "AtualizadoEm": {
-                "antes": "2026-10-10 09:00:00",
-                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
-              },
-              "CategoriaId": {
-                "antes": 23,
                 "depois": null
               }
             }

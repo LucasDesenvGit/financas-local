@@ -168,9 +168,10 @@ func (rs *Regras) Resolver(t *transacoes.Transacao) *int64 {
 }
 
 // ehPagamentoDeFaturaNaConta: lançamento numa conta que não é cartão que o tipolancamento classifica como pagamento
-// de fatura (só saída), como o transferencias.Reclassificar.
+// de fatura (só saída), como o transferencias.Reclassificar. Vale também para o lançado pelo site (TransferenciaGrupo):
+// o Reclassificar não o pareia, e sem isso "Reaplicar regras" o deixava sem categoria (#923).
 func (rs *Regras) ehPagamentoDeFaturaNaConta(t *transacoes.Transacao) bool {
-	return !rs.NoCartao(t.ContaId) && t.TransferenciaGrupo == nil && tipolancamento.Classificar(t.Valor, t.Descricao,
+	return !rs.NoCartao(t.ContaId) && tipolancamento.Classificar(t.Valor, t.Descricao,
 		t.DescricaoOriginal, t.MeioPagamento, t.MesmaTitularidade, false, tipolancamento.ContaCorrente) == tipolancamento.PagamentoFatura
 }
 
