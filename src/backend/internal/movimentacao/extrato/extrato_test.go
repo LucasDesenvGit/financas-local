@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/testeapoio"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
@@ -40,9 +41,10 @@ type pagina struct {
 		Id    int64
 		Valor json.RawMessage
 	}
-	Total         int
-	TotalReceitas json.RawMessage
-	TotalDespesas json.RawMessage
+	Total             int
+	TotalReceitas     json.RawMessage
+	TotalDespesas     json.RawMessage
+	FuturasEscondidas int
 }
 
 func listar(t *testing.T, mux http.Handler, query string) pagina {
@@ -178,6 +180,63 @@ func TestFiltros(t *testing.T) {
 			t.Errorf("%s: %q, esperado %q", caso.query, obtido, strings.Join(esperado, " "))
 		}
 	}
+}
+
+// Regra (#881): sem "futuras", a lista, o total e as somas vão até hoje (15/10/2026 em Brasília, inclusive), e a resposta
+// conta quantas do mesmo filtro ficaram de fora; com "futuras=true" entram todas e a conta é zero.
+func TestFuturas(t *testing.T) {
+	t.Parallel()
+	mux, _, fab := rotasDeTeste(t, minimoFixo{n: 4})
+	conta, cartao := fab.Conta(), fab.Conta(func(x *testeapoio.Conta) { x.Tipo = 3 })
+	lancar := func(c testeapoio.Conta, mes time.Month, dia int, descricao string) int64 {
+		return fab.Transacao(c, func(x *testeapoio.Transacao) {
+			x.Data, x.Descricao = tipos.NovaData(2026, mes, dia), descricao
+		}).Id // -10.0 cada
+	}
+	hoje := lancar(conta, 10, 15, "PADARIA")
+	amanha := lancar(cartao, 10, 16, "LOJA 2/3")
+	novembro := lancar(cartao, 11, 16, "LOJA 3/3")
+	casos := []struct {
+		query, ids, despesas string
+		escondidas           int
+	}{
+		{"", fmt.Sprint(hoje), "10.0", 2},
+		{"futuras=false", fmt.Sprint(hoje), "10.0", 2},
+		{"futuras=true", fmt.Sprintf("%d %d %d", novembro, amanha, hoje), "30.0", 0},
+		{"inicio=2026-10-01&fim=2026-10-31", fmt.Sprint(hoje), "10.0", 1},
+		{"inicio=2026-10-01&fim=2026-10-15", fmt.Sprint(hoje), "10.0", 0},
+		{"inicio=2026-10-16", "", "0.0", 2},
+		{"inicio=2026-11-01", "", "0.0", 1},
+		{"inicio=2026-11-01&futuras=true", fmt.Sprint(novembro), "10.0", 0},
+		// A conta das escondidas segue os outros filtros, inclusive o calculado em memória.
+		{fmt.Sprintf("contaId=%d", conta.Id), fmt.Sprint(hoje), "10.0", 0},
+		{"busca=3/3", "", "0.0", 1},
+		{"lancamento=cartao", "", "0.0", 2},
+	}
+	for _, c := range casos {
+		pg := listar(t, mux, c.query)
+		if pg.ids() != c.ids || pg.Total != len(pg.Itens) || string(pg.TotalDespesas) != c.despesas || pg.FuturasEscondidas != c.escondidas {
+			t.Errorf("%q: ids %q (%d), despesas %s, escondidas %d; esperado %q, %s, %d", c.query, pg.ids(), pg.Total,
+				pg.TotalDespesas, pg.FuturasEscondidas, c.ids, c.despesas, c.escondidas)
+		}
+	}
+}
+
+// falhaNaSegunda lê o parâmetro uma vez e falha na seguinte.
+type falhaNaSegunda struct{ chamadas int }
+
+func (f *falhaNaSegunda) ObterInteiro(context.Context, string) (int, error) {
+	if f.chamadas++; f.chamadas > 1 {
+		return 0, errors.New("parâmetros fora")
+	}
+	return 4, nil
+}
+
+// Regra (#881): se a conta das escondidas falha, a resposta é o 500, e não a lista dizendo que não há nenhuma.
+func TestErroAoContarFuturas(t *testing.T) {
+	t.Parallel()
+	mux, _, _ := rotasDeTeste(t, &falhaNaSegunda{})
+	testeapoio.Chamar(t, mux, "GET", "/api/transacoes?poucoInformativa=true", "").ConferirStatus(t, http.StatusInternalServerError)
 }
 
 // Regra: as ordens (#244): valor sem o sinal, pelo número (#499), categoria sem diferença de maiúsculas com as sem categoria no fim, conta sem

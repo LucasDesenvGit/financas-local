@@ -11,7 +11,9 @@ import (
 
 // filtro é o filtro de transações, lido da query.
 type filtro struct {
-	Inicio, Fim        *tipos.Data
+	Inicio, Fim *tipos.Data
+	// Futuras (#881): também as com data depois de hoje. Sem ela, a lista, os totais e o lote vão até hoje.
+	Futuras            bool
 	ContaId            *int64
 	CategoriaId        *int64
 	CategoriaIds       []int64
@@ -103,6 +105,7 @@ func lerFiltro(r *http.Request) (filtro, map[string][]string) {
 			}
 		}
 	}
+	booleano("Futuras", &f.Futuras)
 	booleano("SemCategoria", &f.SemCategoria)
 	booleano("SemNatureza", &f.SemNatureza)
 	booleano("SomenteEmergencias", &f.SomenteEmergencias)

@@ -144,6 +144,11 @@ func (s *Servico) MesAMes(ctx context.Context) (HistoricoInvestimentosDto, error
 		if !temNoMes {
 			continue
 		}
+		m := MesInvestimentosOfDto{Ano: mes.Ano(), Mes: int(mes.Mes()), Saldo: tipos.Zero}
+		if primeiro.NumeroDoDia() > mes.NumeroDoDia() {
+			d := primeiro
+			m.Desde = &d
+		}
 		itens := []RendimentoInvestimentoMesDto{}
 		for _, id := range ordem {
 			serie := series[id]
@@ -160,28 +165,23 @@ func (s *Servico) MesAMes(ctx context.Context) (HistoricoInvestimentosDto, error
 				v := tipos.Arredondar(tipos.Subtrair(tipos.Subtrair(fim.saldo, *fim.aplicado),
 					tipos.Subtrair(inicio.saldo, *inicio.aplicado)), 2)
 				rendimento = &v
+				soma := v
+				if m.Rendimento != nil {
+					soma = tipos.Somar(*m.Rendimento, v)
+				}
+				m.Rendimento = &soma
 			}
 			saldo := tipos.Zero
 			if fim.data.NumeroDoDia() == ultimoDia {
 				saldo = fim.saldo
 			}
-			itens = append(itens, RendimentoInvestimentoMesDto{Nome: nome(*fim), Rendimento: rendimento, Saldo: saldo})
-		}
-		m := MesInvestimentosOfDto{Ano: mes.Ano(), Mes: int(mes.Mes()), Saldo: tipos.Zero}
-		if primeiro.NumeroDoDia() > mes.NumeroDoDia() {
-			d := primeiro
-			m.Desde = &d
-		}
-		for _, i := range itens {
-			if i.Rendimento != nil {
-				soma := tipos.Zero
-				if m.Rendimento != nil {
-					soma = *m.Rendimento
-				}
-				soma = tipos.Somar(soma, *i.Rendimento)
-				m.Rendimento = &soma
+			m.Saldo = tipos.Somar(m.Saldo, saldo)
+			// Zerado o mês inteiro (resgatado ou vencido antes): soma zero no total e não tem o que mostrar na lista (#930).
+			if inicio.saldo.Decimal().IsZero() && fim.saldo.Decimal().IsZero() &&
+				(rendimento == nil || rendimento.Decimal().IsZero()) {
+				continue
 			}
-			m.Saldo = tipos.Somar(m.Saldo, i.Saldo)
+			itens = append(itens, RendimentoInvestimentoMesDto{Nome: nome(*fim), Rendimento: rendimento, Saldo: saldo})
 		}
 		// Pelo saldo, do maior para o menor; o nome, pela comparação padrão (a da cultura).
 		slices.SortStableFunc(itens, func(a, b RendimentoInvestimentoMesDto) int {

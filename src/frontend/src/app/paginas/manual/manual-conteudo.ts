@@ -456,7 +456,7 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'Encontrar rápido as transações que importam.',
         print: { id: 'filtros', alt: 'Transações com os botões do topo, os filtros de período, conta, categoria, tipo e lançamento, e a caixa de busca.' },
         topicos: [
-          'Período → “De” e “Até” (o padrão é o mês atual).',
+          'Período → “De” e “Até” (o padrão é o mês atual, só até hoje; “Mostrar futuras” traz as de data futura).',
           'Conta, categorias, tipo e “Lançamento” (Pix, compras no cartão…) → filtros acima da lista.',
           'Buscar → digite e aperte Enter (descrição, estabelecimento e observação).',
           'Filtros ativos → ficam em “Filtrando:”; o ✕ tira um, “Limpar filtros” tira todos.'
@@ -464,6 +464,7 @@ export const MANUAL: CapituloManual[] = [
         abrir: [{ rotulo: 'Abrir Transações', rota: '/transacoes' }],
         termos: ['tipoLancamento'],
         detalhes: [
+          'As futuras são quase sempre parcelas do cartão que o banco já mandou. Quando há alguma no período, a tela diz quantas ficaram escondidas, com o atalho “Mostrar”. Os totais e “Todas as N transações do filtro” (na edição de categorias) também as deixam de fora. Vindo de um número de outra tela que conta as parcelas do mês inteiro (Painel, Orçamentos, Visão anual), a lista já abre com elas.',
           'Marque “Só emergências” ou “Descrição pouco informativa” quando precisar.',
           'Vindo de outra tela com uma lista de lançamentos (o “Ver em Transações” do aviso da sincronização, os trocos do Painel, os FIIs), a origem aparece em “Filtrando:”, por exemplo “Novas e atualizadas na sincronização: 5 lançamentos”. O ✕ tira esse filtro e mostra o período inteiro.',
           'Para ordenar, clique no nome da coluna (Data, Categoria, Conta ou Valor); clique de novo para inverter. Em Valor, o maior lançamento vem primeiro, seja gasto ou receita; as sem categoria ficam no fim. A ordem vale para todas as páginas.',
@@ -1318,7 +1319,7 @@ export const MANUAL: CapituloManual[] = [
         detalhes: [
           'O nome mostra produto e banco, como “CDB · Nubank”. Embaixo fica o nome do banco (“no banco: …”), para achar no app.',
           'Para voltar ao nome automático, abra “renomear” e clique em “Voltar ao nome automático”.',
-          '“Rendimento por mês”: quanto o saldo cresceu além do que você guardou ou tirou. “por investimento” abre os outros meses.',
+          '“Rendimento por mês”: quanto o saldo cresceu além do que você guardou ou tirou. “por investimento” abre os outros meses e não lista quem passou o mês inteiro zerado.',
           'A tabela recolhe pelo título “Investimentos do Open Finance”; a escolha fica neste navegador.',
           'Zerado é o saldo em zero na moeda do investimento. Quem tem saldo mas ainda não tem cotação continua à vista. Os totais não mudam; o número da aba conta só o que aparece, e “Mostrar zerados” fica neste navegador.',
           'O rendimento da caixinha fica no saldo e não vira lançamento no extrato.',

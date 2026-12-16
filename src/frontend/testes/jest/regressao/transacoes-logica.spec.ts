@@ -37,7 +37,7 @@ describe('Regressão: lógica da tela de Transações em funções puras (#475)'
     it('o que vai para a URL volta igual ao abrir o link (F5 e link salvo, UX-5)', () => {
       const f = {
         ...OUTUBRO, inicio: '2026-01-01', fim: '2026-03-31', tipo: TipoTransacao.Despesa, contaId: 3, somenteEmergencias: true,
-        poucoInformativa: true, busca: 'uber', naturezas: [NaturezaGasto.Essencial], semNatureza: true, ordem: 'valor' as const,
+        poucoInformativa: true, futuras: true, busca: 'uber', naturezas: [NaturezaGasto.Essencial], semNatureza: true, ordem: 'valor' as const,
         direcao: 'asc' as const, pagina: 3, ids: [7, 8]
       };
       const extras = { categorias: ['21', 'sem'], transacaoDestacada: 9, origemIds: 'fii-aportes' as const, modoEdicao: true };

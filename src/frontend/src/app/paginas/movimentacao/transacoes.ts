@@ -52,7 +52,7 @@ export interface LinhaSugestao extends SugestaoCategoria { escolhida: number | n
 export interface ChipFiltro {
   /** Categoria e natureza têm um chip por valor marcado: `categoria:12`, `categoria:sem`, `natureza:essencial`. */
   id: 'periodo' | `categoria:${string}` | `natureza:${NaturezaUrl}` | 'conta' | 'tipo' | 'lancamento' | 'emergencias' | 'generica' | 'busca'
-    | 'ids';
+    | 'ids' | 'futuras';
   rotulo: string;
   cor?: string;
 }
@@ -101,7 +101,7 @@ export function filtroInicial(hoje: Date, tamanhoPagina: number): FiltroTransaco
     inicio: primeiroDiaMes(hoje.getFullYear(), hoje.getMonth() + 1),
     fim: ultimoDiaMes(hoje.getFullYear(), hoje.getMonth() + 1),
     contaId: null, categoriaId: null, categoriaIds: [], semCategoria: false, somenteEmergencias: false, poucoInformativa: false,
-    lancamento: null, naturezas: [], semNatureza: false, tipo: null, busca: '', ids: [], pagina: 1, tamanhoPagina
+    futuras: false, lancamento: null, naturezas: [], semNatureza: false, tipo: null, busca: '', ids: [], pagina: 1, tamanhoPagina
   };
 }
 
@@ -187,6 +187,7 @@ export function lerFiltroDaUrl(params: ParametrosUrl, base: FiltroTransacoes, ca
   filtro.semNatureza = naturezas.includes('sem');
   filtro.naturezas = [...new Set(naturezas.map((v) => NATUREZAS_URL[v].natureza).filter((n) => n !== null))];
 
+  if (params.get('futuras') === '1') filtro.futuras = true;
   if (params.get('emergencias') === '1') filtro.somenteEmergencias = true;
   if (params.get('generica') === '1') filtro.poucoInformativa = true;
   const lancamento = params.get('lancamento');
@@ -244,7 +245,8 @@ export function parametrosDoFiltro(f: FiltroTransacoes, padrao: FiltroTransacoes
     transacaoId: extras.transacaoDestacada ?? undefined,
     naturezas: naturezasNaUrl(f),
     ids: f.ids ?? undefined,
-    origemIds: extras.origemIds ?? undefined
+    origemIds: extras.origemIds ?? undefined,
+    futuras: !!f.futuras
   });
   if (extras.categorias.length) params['categoria'] = extras.categorias.join(',');
   if (f.somenteEmergencias) params['emergencias'] = '1';
@@ -334,6 +336,7 @@ export function chipsDoFiltro(
 ): ChipFiltro[] {
   const chips: ChipFiltro[] = [];
   if (f.inicio !== padrao.inicio || f.fim !== padrao.fim) chips.push({ id: 'periodo', rotulo: rotuloPeriodo(f.inicio, f.fim) });
+  if (f.futuras) chips.push({ id: 'futuras', rotulo: 'Com futuras' });
   if (f.semCategoria) chips.push({ id: 'categoria:sem', rotulo: 'Sem categoria' });
   for (const id of f.categoriaIds ?? []) {
     const c = categorias.find((x) => x.id === id);
@@ -353,6 +356,11 @@ export function chipsDoFiltro(
     chips.push({ id: 'ids', rotulo: origemIds ? `${ORIGENS_IDS[origemIds]}: ${quantos}` : escolhidos });
   }
   return chips;
+}
+
+/** #881: "3 futuras escondidas": o que o filtro achou com data depois de hoje e a lista não mostra. */
+export function textoFuturasEscondidas(n: number): string {
+  return n === 1 ? '1 futura escondida' : `${n} futuras escondidas`;
 }
 
 /**
@@ -375,6 +383,7 @@ export function semOChip(
   }
   switch (id) {
     case 'periodo': filtro.inicio = padrao.inicio; filtro.fim = padrao.fim; break;
+    case 'futuras': filtro.futuras = false; break;
     case 'conta': filtro.contaId = null; break;
     case 'tipo': filtro.tipo = null; break;
     case 'emergencias': filtro.somenteEmergencias = false; break;

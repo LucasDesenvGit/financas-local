@@ -7,12 +7,13 @@ import { expect, test } from './base';
  * no voltar do navegador.
  */
 const hoje = new Date();
+// Só o dia 1, para o período nunca passar de hoje: passando, o link leva também ?futuras=1 (#881).
 const dia = (d: number) => `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 async function sincronizarPelaBarra(page: Page): Promise<void> {
   await page.route('**/api/open-finance/sincronizar', (r) => r.fulfill({ json: {
     sucesso: true, transacoesNovas: 1, transacoesAtualizadas: 1, mensagem: 'Sincronização concluída.',
-    lancamentos: { ids: [1, 2], inicio: dia(1), fim: dia(2) }
+    lancamentos: { ids: [1, 2], inicio: dia(1), fim: dia(1) }
   } }));
   await page.getByRole('button', { name: /^Sincronizar bancos/ }).click();
 }
@@ -26,7 +27,7 @@ for (const origem of ['/painel', '/transacoes']) {
     // WCAG 2.5.8: alvo de 24 px (folga de 0,5).
     expect((await ver.boundingBox())!.height).toBeGreaterThanOrEqual(23.5);
     await ver.click();
-    await expect(page).toHaveURL(`/transacoes?inicio=${dia(1)}&fim=${dia(2)}&ids=1,2&de=sincronizacao`);
+    await expect(page).toHaveURL(`/transacoes?inicio=${dia(1)}&fim=${dia(1)}&ids=1,2&de=sincronizacao`);
     const filtros = page.getByRole('region', { name: 'Filtros ativos' });
     await expect(filtros).toContainText('Novas e atualizadas na sincronização: 2 lançamentos');
     // A lista pedida à API é a desses lançamentos, não só a URL.

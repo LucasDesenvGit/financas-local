@@ -121,6 +121,8 @@ type PaginaDto struct {
 	TamanhoPagina int64          `json:"tamanhoPagina"`
 	TotalReceitas tipos.Decimal  `json:"totalReceitas"`
 	TotalDespesas tipos.Decimal  `json:"totalDespesas"`
+	// FuturasEscondidas (#881): quantas do filtro têm data depois de hoje e ficaram de fora (0 quando ele as mostra).
+	FuturasEscondidas int `json:"futurasEscondidas"`
 }
 
 // de é o FROM das consultas: a transação com a conta, a categoria e a categoria pai (a natureza vem dela quando a
@@ -210,6 +212,9 @@ func (s *Servico) filtrar(ctx context.Context, f filtro) (onde, error) {
 	}
 	if f.Fim != nil {
 		o.e(`t."Data" <= ?`, *f.Fim)
+	}
+	if !f.Futuras {
+		o.e(`t."Data" <= ?`, relogio.Hoje(s.relogio))
 	}
 	if f.ContaId != nil {
 		o.e(`t."ContaId" = ?`, *f.ContaId)
@@ -345,8 +350,13 @@ func (s *Servico) pagina(ctx context.Context, f filtro) (PaginaDto, error) {
 		return PaginaDto{}, err
 	}
 	p := PaginaDto{Pagina: f.Pagina, TamanhoPagina: f.TamanhoPagina}
-	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) `+de+` `+o.sql(), o.argumentos...).Scan(&p.Total); err != nil {
-		return PaginaDto{}, fmt.Errorf("contar as transações: %w", err)
+	if p.Total, err = s.contar(ctx, o); err != nil {
+		return PaginaDto{}, err
+	}
+	if !f.Futuras {
+		if p.FuturasEscondidas, err = s.contarFuturas(ctx, f); err != nil {
+			return PaginaDto{}, err
+		}
 	}
 	if p.TotalReceitas, p.TotalDespesas, err = s.totais(ctx, o); err != nil {
 		return PaginaDto{}, err
@@ -355,6 +365,27 @@ func (s *Servico) pagina(ctx context.Context, f filtro) (PaginaDto, error) {
 		return PaginaDto{}, err
 	}
 	return p, nil
+}
+
+func (s *Servico) contar(ctx context.Context, o onde) (n int, err error) {
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) `+de+` `+o.sql(), o.argumentos...).Scan(&n); err != nil {
+		return 0, fmt.Errorf("contar as transações: %w", err)
+	}
+	return n, nil
+}
+
+// contarFuturas: quantas do mesmo filtro têm data depois de hoje.
+func (s *Servico) contarFuturas(ctx context.Context, f filtro) (int, error) {
+	amanha := relogio.Hoje(s.relogio).SomarDias(1)
+	if f.Inicio == nil || f.Inicio.Antes(amanha) {
+		f.Inicio = &amanha
+	}
+	f.Futuras = true
+	o, err := s.filtrar(ctx, f)
+	if err != nil {
+		return 0, err
+	}
+	return s.contar(ctx, o)
 }
 
 // totais: receitas e despesas fora das transferências e das ignoradas, pelo tipo e não pelo sinal (estorno no cartão
