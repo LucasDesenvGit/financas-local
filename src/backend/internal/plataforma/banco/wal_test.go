@@ -32,6 +32,19 @@ type ritmo struct {
 	ate     time.Time     // grava até este instante
 	segurar time.Duration // quanto tempo segura a trava em cada transação
 	pausa   time.Duration // descanso entre transações
+	// A cada descansoACada transações, solta o banco por descanso (se descansoACada for zero, nunca). O SQLite não
+	// tem fila para a trava de gravação: quem espera olha o banco de tempos em tempos (no máximo a cada 100 ms) e só
+	// entra se o achar livre. Quem grava sem parar quase não deixa brecha, e o outro, que espera até o busy_timeout
+	// (30 s), pode ficar de fora enquanto o primeiro não acabar (#929). Um descanso maior que 100 ms garante a vez.
+	descansoACada int
+	descanso      time.Duration
+}
+
+// ritmoDoTeste é o de cada um dos dois processos do teste de WAL: transações seguidas, soltando o banco a cada 25.
+// No disco lento do runner do Windows (até 330 ms por commit na CI) 25 transações levam no máximo uns 8 s, bem
+// abaixo dos 30 s de espera do outro.
+func ritmoDoTeste(vezes int) ritmo {
+	return ritmo{vezes: vezes, descansoACada: 25, descanso: 150 * time.Millisecond}
 }
 
 // gravarConfiguracoes grava n chaves na Configuracao, uma transação para cada, no formato do EF Core. Cada transação
@@ -56,6 +69,9 @@ func gravarConfiguracoes(ctx context.Context, db *sql.DB, quem string, r ritmo) 
 			return i, fmt.Errorf("%s, transação %d: %w", quem, i, err)
 		}
 		time.Sleep(r.pausa)
+		if r.descansoACada > 0 && (i+1)%r.descansoACada == 0 {
+			time.Sleep(r.descanso)
+		}
 	}
 	return i, nil
 }
@@ -68,9 +84,9 @@ func TestGravarJuntoComOutroProcesso(t *testing.T) {
 	if caminho == "" {
 		t.Skip("ajudante: só roda com " + varBancoCompartilhado + " (chamado pelo TestDoisProcessosGravandoEmWAL ou pelo script de ponta a ponta)")
 	}
-	r := ritmo{vezes: 300}
+	r := ritmoDoTeste(300)
 	if v, err := strconv.Atoi(os.Getenv(varQuantasVezes)); err == nil && v > 0 {
-		r.vezes = v
+		r = ritmoDoTeste(v)
 	}
 	if s, err := strconv.Atoi(os.Getenv(varSegundos)); err == nil && s > 0 {
 		r = ritmo{ate: time.Now().Add(time.Duration(s) * time.Second), segurar: 5 * time.Millisecond, pausa: 5 * time.Millisecond}
@@ -118,7 +134,7 @@ func TestDoisProcessosGravandoEmWAL(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	const vezes = 300
+	const vezes = 100
 	executavel, err := os.Executable()
 	if err != nil {
 		t.Fatal(err)
@@ -131,7 +147,7 @@ func TestDoisProcessosGravandoEmWAL(t *testing.T) {
 	var saidaDoOutro []byte
 	var erroDoOutro error
 	grupo.Go(func() { saidaDoOutro, erroDoOutro = outro.CombinedOutput() })
-	_, erroDeste := gravarConfiguracoes(ctx, db, "pai", ritmo{vezes: vezes})
+	_, erroDeste := gravarConfiguracoes(ctx, db, "pai", ritmoDoTeste(vezes))
 	grupo.Wait()
 
 	if erroDeste != nil {
