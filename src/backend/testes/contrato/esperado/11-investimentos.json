@@ -436,6 +436,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -659,6 +660,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,

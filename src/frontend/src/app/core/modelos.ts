@@ -150,6 +150,8 @@ export interface FiltroTransacoes {
   semCategoria?: boolean; somenteEmergencias?: boolean; tipo?: TipoTransacao | null; busca?: string | null; pagina?: number; tamanhoPagina?: number;
   /** #9: só as de descrição pouco informativa ainda não revisadas. */
   poucoInformativa?: boolean;
+  /** #881: também as com data depois de hoje (parcelas que o banco já mandou); sem ela, a lista vai até hoje. */
+  futuras?: boolean;
   /** #111: grupo do filtro "Lançamento" (pix, cartao, fatura, entre-contas…). */
   lancamento?: string | null;
   /** Natureza do gasto (50/30/20), da categoria ou da categoria pai; com semNatureza, soma as sem classificação. */
@@ -164,6 +166,8 @@ export interface FiltroTransacoes {
 
 export interface PaginaTransacoes {
   itens: Transacao[]; total: number; pagina: number; tamanhoPagina: number; totalReceitas: number; totalDespesas: number;
+  /** #881: quantas do filtro têm data depois de hoje e ficaram de fora. */
+  futurasEscondidas: number;
 }
 
 export interface SalvarTransacao {

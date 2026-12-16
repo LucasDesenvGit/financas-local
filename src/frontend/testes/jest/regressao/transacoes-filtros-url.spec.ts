@@ -1,6 +1,6 @@
-import { TipoTransacao } from '../../../src/app/core/modelos';
+import { FiltroTransacoes, TipoTransacao } from '../../../src/app/core/modelos';
 import { primeiroDiaMes, ultimoDiaMes } from '../../../src/app/compartilhado/utilidades';
-import { abrirTransacoes, paginaVazia, parametrosDaUrl } from '../apoio/transacoes';
+import { TelaTransacoes, abrirTransacoes, paginaVazia, parametrosDaUrl } from '../apoio/transacoes';
 
 /**
  * Regressão dos filtros de Transações pela URL: UX-1 (#31, outra tela abre Transações já filtrada) e
@@ -83,6 +83,37 @@ describe('Regressão: filtros de Transações na URL', () => {
     const t = await abrirTransacoes('/transacoes?categoria=sem&pagina=2', (f) => paginaVazia(f, 18));
     expect(t.buscas.map((b) => b.pagina)).toEqual([2, 1]);
     expect(parametrosDaUrl(t.router)).toEqual({ categoria: 'sem' });
+  });
+
+  describe('futuras: data depois de hoje (#881)', () => {
+    const comEscondidas = (total: number) => (f: FiltroTransacoes) => ({ ...paginaVazia(f, total), itens: (total ? [{ id: 1 }] : []) as never, futurasEscondidas: f.futuras ? 0 : 3 });
+    const mostrar = (t: TelaTransacoes) => t.elemento.querySelector<HTMLButtonElement>('button[aria-label="Mostrar as futuras"]');
+
+    it.each([
+      ['no resumo', 5, '.resumo-filtro'],
+      ['na mensagem de lista vazia', 0, '.vazio']
+    ])('escondidas por padrão, e a tela diz quantas, %s; "Mostrar" traz todas', async (_, total, onde) => {
+      const t = await abrirTransacoes('/transacoes', comEscondidas(total));
+      expect(t.buscas[0].futuras).toBe(false);
+      expect(t.elemento.querySelectorAll('button[aria-label="Mostrar as futuras"]')).toHaveLength(1);
+      expect(t.elemento.querySelector(onde)!.textContent).toContain('3 futuras escondidas');
+
+      mostrar(t)!.click();
+      await t.assentar();
+      expect(t.buscas.at(-1)).toMatchObject({ futuras: true, pagina: 1 });
+      expect(parametrosDaUrl(t.router)).toEqual({ futuras: '1' });
+      expect(mostrar(t)).toBeNull();
+      expect((document.activeElement as HTMLInputElement).name).toBe('futuras');
+    });
+
+    it('?futuras=1 abre com elas e com o chip "Com futuras"; o ✕ volta a esconder', async () => {
+      const t = await abrirTransacoes('/transacoes?futuras=1', comEscondidas(5));
+      expect(t.buscas[0].futuras).toBe(true);
+      t.elemento.querySelector<HTMLButtonElement>('button[aria-label="Remover filtro: Com futuras"]')!.click();
+      await t.assentar();
+      expect(t.buscas.at(-1)!.futuras).toBe(false);
+      expect(t.router.url).toBe('/transacoes');
+    });
   });
 
   it('"Limpar filtros" volta ao padrão e limpa a URL', async () => {

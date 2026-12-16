@@ -53,8 +53,8 @@ test('Investimentos › FIIs › Mês a mês: "ver lançamentos" abre Transaçõ
   // O ✕ tira só esse filtro (o mês continua), e a URL acompanha.
   await filtros.getByRole('button', { name: 'Remover filtro: Rendimentos de FIIs: 2 lançamentos' }).click();
   await expect(page).not.toHaveURL(/ids=/);
-  // Era o único filtro: a faixa "Filtrando:" some junto (Nielsen 8).
-  await expect(filtros).toHaveCount(0);
+  // O mês é o atual: pode sobrar o chip "Com futuras" (#881), menos no último dia do mês.
+  await expect(filtros.getByText('Rendimentos de FIIs')).toHaveCount(0);
 
   await page.goBack();
   await expect(page).toHaveURL(/\/investimentos\?aba=fii/);

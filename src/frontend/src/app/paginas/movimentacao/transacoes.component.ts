@@ -36,7 +36,7 @@ import {
   ajusteDoForm, alternarPagina, ariaSortDe, camposDeCategorias, categoriasRotuladas, categoriasDoFiltro, chipsDoFiltro, comEscolha, direcaoAoClicar,
   direcaoDe, filtroInicial, foraDosGastos, formDaTransacao, formNovo, itensDoLote, lerFiltroDaUrl, linhasDeSugestao,
   marcarIntervalo, nomeSelecao, urlVeioDeFora, opcoesCategoria, ordemDe, paginaDaUrl, parametrosDoFiltro, regrasSugeridas,
-  rotuloCategoria, rotuloCategoriaPorId, rotuloPeriodo, semOChip, setaDe, somandoNosTotais, tamanhoPaginaValido, textoSelecao,
+  rotuloCategoria, rotuloCategoriaPorId, rotuloPeriodo, semOChip, setaDe, somandoNosTotais, tamanhoPaginaValido, textoFuturasEscondidas, textoSelecao,
   comMudanca, conflitoRegra, conflitosPorLinha, MudancaSugestao, transacaoDoForm, trocouFiltro, ultimaPagina, valorCategoria
 } from './transacoes';
 
@@ -171,6 +171,16 @@ export class TransacoesComponent implements OnInit {
     this.sincronizarFiltroCategoria();
     this.buscar(1);
   }
+
+  readonly textoFuturasEscondidas = textoFuturasEscondidas;
+
+  /** #881: o "Mostrar" some ao ser usado, e o foco vai para a caixa que faz o mesmo (WCAG 2.4.3). */
+  mostrarFuturas(caixa: HTMLInputElement): void {
+    this.filtro.futuras = true;
+    this.buscar(1);
+    caixa.focus({ preventScroll: true });
+  }
+
   categoriaLote: number | null = null;
   form: FormTransacao | null = null;
   transferencia: FormTransferencia | null = null;

@@ -51,6 +51,11 @@ export interface ContextoTransacoes {
   ids?: number[];
   /** De onde vêm os `ids`, para o chip de /transacoes dizer o que a lista é. */
   origemIds?: OrigemIdsUrl;
+  /**
+   * #881: mostrar também as transações com data depois de hoje. Omitido, vale quando o período passa de hoje: o número
+   * da tela de onde se veio conta as parcelas futuras, e a lista tem de bater com ele.
+   */
+  futuras?: boolean;
 }
 
 /** #173 d): valores de ?de= em /transacoes, junto com ?ids=. */
@@ -87,6 +92,7 @@ export function paramsTransacoes(c: ContextoTransacoes): Record<string, string> 
     p['ids'] = c.ids.slice(0, MAXIMO_IDS_URL).join(',');
     if (c.origemIds) p['de'] = c.origemIds;
   }
+  if (c.futuras ?? (!c.fim || c.fim > dataIso())) p['futuras'] = '1';
   return p;
 }
 
