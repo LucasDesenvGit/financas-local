@@ -257,6 +257,48 @@ func TestMesAMesBordas(t *testing.T) {
 	}
 }
 
+// Regra (#930): quem ficou o mês inteiro sem saldo não entra na lista por investimento; o resgatado durante o mês fica
+// na lista dele e sai da seguinte. O total não muda, e o mês só de zerados continua com rendimento 0, e não null.
+func TestMesAMesSemZerados(t *testing.T) {
+	t.Parallel()
+	db, _, _, s := ambiente(t, testeapoio.HojeEmBrasilia(2026, 10, 14), cambioFalso{})
+	for _, fim := range []string{"2026-08-31", "2026-09-30", "2026-10-14"} {
+		registrar(t, db, "velho", "CDB velho", fim, "0.0", ptr("0.0"))
+		registrar(t, db, "fundo", "Fundo velho", fim, "0.0", nil)
+	}
+	registrar(t, db, "cdb", "CDB", "2026-08-31", "1010.0", ptr("1000.0"))
+	registrar(t, db, "cdb", "CDB", "2026-09-30", "0.0", ptr("0.0"))
+	registrar(t, db, "cdb", "CDB", "2026-10-14", "0.0", ptr("0.0"))
+	// Saldo zero nas duas pontas, mas com rendimento: fica, para a soma da lista bater com o total.
+	registrar(t, db, "acerto", "Acerto", "2026-08-31", "0.0", ptr("2.0"))
+	registrar(t, db, "acerto", "Acerto", "2026-09-30", "0.0", ptr("0.0"))
+	// Começou o mês zerado e terminou com saldo (aplicação nova): aparece.
+	registrar(t, db, "novo", "Novo", "2026-08-31", "0.0", ptr("0.0"))
+	registrar(t, db, "novo", "Novo", "2026-09-30", "500.0", ptr("500.0"))
+	h, err := s.MesAMes(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	quer := []struct{ nomes, rendimento, saldo string }{
+		{"CDB", "0.0", "1010.0"},
+		{"Novo Acerto CDB", "-8.0", "500.0"},
+		{"", "0.0", "0.0"},
+	}
+	if len(h.Meses) != len(quer) {
+		t.Fatalf("meses: %+v", h.Meses)
+	}
+	for k, m := range h.Meses {
+		var nomes []string
+		for _, i := range m.PorInvestimento {
+			nomes = append(nomes, i.Nome)
+		}
+		if strings.Join(nomes, " ") != quer[k].nomes || m.PorInvestimento == nil || m.Rendimento == nil ||
+			m.Rendimento.String() != quer[k].rendimento || m.Saldo.String() != quer[k].saldo {
+			t.Errorf("mês %d: %v %+v, quer %+v", m.Mes, nomes, m, quer[k])
+		}
+	}
+}
+
 // Regra: na gravação do histórico, o excluído (renda variável, outra moeda) não interrompe os que vêm depois, e dois
 // investimentos do mesmo dia são atualizados na mesma chamada.
 func TestRegistrarHistoricoVarios(t *testing.T) {
