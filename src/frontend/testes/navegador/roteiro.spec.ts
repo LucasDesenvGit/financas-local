@@ -210,7 +210,11 @@ for (const largura of [901, 960, 1024, 1180]) {
     test.skip(isMobile, 'só no computador');
     await page.setViewportSize({ width: largura, height: 860 });
     await page.goto('/painel');
-    await expect(page.getByRole('button', { name: 'Rever o roteiro desta tela' })).toBeVisible();
+    const botao = page.getByRole('button', { name: 'Rever o roteiro desta tela' });
+    await expect(botao).toBeVisible();
+    // Sem o texto (até 940 px), a dica diz o que o ícone faz.
+    await expect(botao.locator('.rotulo-ajuda')).toBeVisible({ visible: largura > 940 });
+    await expect(botao).toHaveAttribute('data-dica', 'Rever o roteiro desta tela');
     const barra = await page.evaluate(() => {
       const caixas = [...document.querySelectorAll('.barra-acoes > *')].map((e) => e.getBoundingClientRect()).filter((c) => c.width > 0);
       return {

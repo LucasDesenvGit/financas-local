@@ -245,7 +245,7 @@ export function roteiroDaTela(rota: string): string {
             <!-- #194 (ADR 0076): o roteiro da tela aberta, de novo; só aparece em tela que tem roteiro. -->
             @if (chaveRoteiro()) {
               <button type="button" class="botao-barra botao-ajuda botao-roteiro" aria-label="Rever o roteiro desta tela"
-(click)="reverRoteiro()">
+                appDica="Rever o roteiro desta tela" dicaLado="abaixo" (click)="reverRoteiro()">
                 <app-icone [icone]="Icones.roteiro" [tamanho]="18" /><span class="rotulo-ajuda">Roteiro</span>
               </button>
             }

@@ -1116,6 +1116,7 @@ export const MANUAL: CapituloManual[] = [
         detalhes: [
           'O roteiro da tela abre sozinho na primeira vez que você entra no Painel, com os quatro passos acima. “Pular o roteiro” ou Esc fecha, e ele não volta. Para ver de novo, use “Roteiro”, na barra de cima (em tela estreita, “Rever o roteiro desta tela”, no menu do usuário). A escolha fica neste navegador: em outro navegador ou no celular, ele abre de novo.',
           'Em “Situação hoje”, primeiro vem o que você tem (patrimônio, saldo, investimentos), depois o que deve (cartões, fatura, financiamentos, empréstimos). O destaque, “Patrimônio financeiro”, não desconta financiamentos e empréstimos. Quando você tem algum, o card “Patrimônio líquido” aparece por último, já descontando o saldo devedor.',
+          'Em “Orçamentos”, clique num valor para ver as transações por trás dele.',
           '“Próximos vencimentos” fica ao lado de Receitas, Despesas e Resultado (no celular, embaixo deles), mas não muda com o mês: são as contas a pagar dos próximos dias, a partir de hoje.',
           'O card “Fatura em aberto” soma a fatura que ainda recebe compras dos cartões em que “Fatura no Painel” está ligado, em Contas e cartões; “ver detalhes” mostra a de cada cartão.',
           'Seletor de mês: o nome do mês abre os 12 meses e o ano, em cima deles, abre uma página de 12 anos (como no calendário dos campos de data). Esc volta um nível.',
