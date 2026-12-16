@@ -1,6 +1,7 @@
 package testeapoio
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"go/parser"
@@ -345,15 +346,88 @@ func TestSoImportadoPorTestes(t *testing.T) {
 // principal); quando a pasta é um arquivo, o erro diz em que passo parou.
 func TestMontarModelo(t *testing.T) {
 	t.Parallel()
-	dados, err := montarModelo(t.TempDir())
+	dados, vazio, err := montarModelo(t.TempDir())
 	if err != nil || len(dados) == 0 || !strings.HasPrefix(string(dados), "SQLite format 3\x00") {
 		t.Fatalf("modelo: %d bytes, %v", len(dados), err)
+	}
+	if len(vazio) == 0 || !strings.HasPrefix(string(vazio), "SQLite format 3\x00") || string(vazio) == string(dados) {
+		t.Errorf("modelo vazio: %d bytes, igual ao com dados: %v", len(vazio), string(vazio) == string(dados))
 	}
 	arquivo := filepath.Join(t.TempDir(), "um arquivo")
 	if err := os.WriteFile(arquivo, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := montarModelo(arquivo); err == nil || !strings.Contains(err.Error(), "banco-modelo") {
+	if _, _, err := montarModelo(arquivo); err == nil || !strings.Contains(err.Error(), "banco-modelo") {
 		t.Errorf("pasta que é um arquivo: %v", err)
+	}
+}
+
+// Regra: o banco com script vem do NovoBancoVazio com o script aplicado, e cada teste recebe a sua cópia: gravar numa
+// não aparece na outra. Script que não existe ou não roda é erro, com o motivo no texto.
+func TestBancoComScript(t *testing.T) {
+	t.Parallel()
+	const categoria = `INSERT INTO Categoria (Nome, Tipo, Cor, Icone, Ativa, Natureza) VALUES ('%s', 1, '#fff', 'x', 1, 1)`
+	arquivo := filepath.Join(t.TempDir(), "cenario.sql")
+	if err := os.WriteFile(arquivo, []byte(fmt.Sprintf(categoria, "Do script")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	novo := BancoComScript(arquivo)
+	contar := func(db *sql.DB) (n int) {
+		t.Helper()
+		if err := db.QueryRowContext(t.Context(), `SELECT COUNT(*) FROM Categoria`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	a, b := novo(t), novo(t)
+	if _, err := a.ExecContext(t.Context(), fmt.Sprintf(categoria, "Só na primeira")); err != nil {
+		t.Fatal(err)
+	}
+	if contar(a) != 2 || contar(b) != 1 {
+		t.Errorf("categorias: primeira %d, segunda %d; esperado 2 e 1 (o script, mais a gravada só na primeira)", contar(a), contar(b))
+	}
+	var id int64
+	if err := b.QueryRowContext(t.Context(), `SELECT Id FROM Categoria`).Scan(&id); err != nil || id != 1 {
+		t.Errorf("Id da categoria do script = %d (%v), esperado 1", id, err)
+	}
+
+	ruim := filepath.Join(t.TempDir(), "ruim.sql")
+	if err := os.WriteFile(ruim, []byte("INSERT INTO NaoExiste VALUES (1)"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := montarComScript(ruim); err == nil || !strings.Contains(err.Error(), "aplicar o script") {
+		t.Errorf("script que não roda: %v", err)
+	}
+	if _, err := montarComScript(filepath.Join(t.TempDir(), "nao-existe.sql")); err == nil || !strings.Contains(err.Error(), "ler o script") {
+		t.Errorf("script que não existe: %v", err)
+	}
+}
+
+// Regra: falha ao montar ou copiar o banco dos testes para com o passo em que parou no texto, em vez de seguir com um
+// banco pela metade: cópia que não é SQLite, passo que falha e banco já fechado.
+func TestBancoDosTestesFalhaComOMotivo(t *testing.T) {
+	t.Parallel()
+	lixo := []byte("não é um banco SQLite, só texto comprido o bastante para o cabeçalho")
+	falso := &tbFalso{TB: t}
+	func() {
+		defer func() { _ = recover() }() // o Fatalf do falso para o abrirCopia com um pânico
+		abrirCopia(falso, lixo)
+	}()
+	if !strings.Contains(falso.mensagens, "abrir o banco temporário") {
+		t.Errorf("abrirCopia de um arquivo que não é banco: %q", falso.mensagens)
+	}
+	if _, err := derivar(lixo, esvaziarDadosIniciais); err == nil || !strings.Contains(err.Error(), "abrir o banco derivado") {
+		t.Errorf("derivar de um arquivo que não é banco: %v", err)
+	}
+
+	db := NovoBanco(t)
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := esvaziarDadosIniciais(t.Context(), db); err == nil || !strings.Contains(err.Error(), "esvaziar") {
+		t.Errorf("esvaziar um banco fechado: %v", err)
+	}
+	if _, err := fecharEmUmArquivo(t.Context(), db, ""); err == nil || !strings.Contains(err.Error(), "juntar o WAL") {
+		t.Errorf("juntar o WAL de um banco fechado: %v", err)
 	}
 }
