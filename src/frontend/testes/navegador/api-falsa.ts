@@ -194,7 +194,8 @@ export const respostas: Record<string, unknown> = {
       ] }],
     investimentos: [{ chave: 'of-1', nome: 'CDB · Nubank', origem: 'Open Finance', saldo: 1500, pistas: [] }]
   },
-  '/api/transacoes': { itens: transacoes, total: transacoes.length, pagina: 1, tamanhoPagina: 50, totalReceitas: 5000, totalDespesas: 152.3 },
+  '/api/transacoes': { itens: transacoes, total: transacoes.length, pagina: 1, tamanhoPagina: 50, totalReceitas: 5000, totalDespesas: 152.3,
+    futurasEscondidas: 3 },
   '/api/transacoes/sugestoes-categoria': sugestoesCategoria,
   // A edição de uma transação pede as sugestões dela (teclado.spec.ts abre a primeira).
   '/api/transacoes/1/sugestoes-categoria': [],

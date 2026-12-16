@@ -1,5 +1,5 @@
 import {
-  MAXIMO_IDS_URL, dataIsoValida, idsDaUrl, mesAnoDaUrl, paraData, paramsTransacoes, pct, reaisOuNada, tempoRelativo, ultimoDiaMes
+  MAXIMO_IDS_URL, dataIso, dataIsoValida, idsDaUrl, mesAnoDaUrl, paraData, paramsTransacoes, pct, reaisOuNada, tempoRelativo, ultimoDiaMes
 } from '../../../src/app/compartilhado/utilidades';
 
 /**
@@ -14,19 +14,28 @@ describe('Regressão: utilidades', () => {
     });
 
     it('"Sem categoria" vira categoria=sem (null), e categoria omitida não vai na URL', () => {
-      expect(paramsTransacoes({ categoriaId: null })).toEqual({ categoria: 'sem' });
-      expect(paramsTransacoes({ inicio: '2026-10-01' })).toEqual({ inicio: '2026-10-01' });
+      expect(paramsTransacoes({ categoriaId: null })).toEqual({ categoria: 'sem', futuras: '1' });
+      expect(paramsTransacoes({ fim: '2026-10-01' })).toEqual({ fim: '2026-10-01' });
     });
 
     it('não leva conta 0 nem campos vazios', () => {
-      expect(paramsTransacoes({ contaId: 0, inicio: '', tipo: undefined })).toEqual({});
+      expect(paramsTransacoes({ contaId: 0, inicio: '', tipo: undefined })).toEqual({ futuras: '1' });
+    });
+
+    it('#881: mostra as futuras quando o período passa de hoje (o número de origem as conta); até hoje, não', () => {
+      const amanha = new Date();
+      amanha.setDate(amanha.getDate() + 1);
+      expect(paramsTransacoes({ inicio: '2026-10-01' })).toHaveProperty('futuras', '1');
+      expect(paramsTransacoes({ fim: dataIso(amanha) })).toHaveProperty('futuras', '1');
+      expect(paramsTransacoes({ fim: dataIso() })).not.toHaveProperty('futuras');
+      expect(paramsTransacoes({ futuras: false })).toEqual({});
     });
 
     it('#173 d): leva só os lançamentos que formam o número, com a origem para o chip', () => {
       expect(paramsTransacoes({ inicio: '2026-04-01', fim: '2026-04-30', ids: [7, 3], origemIds: 'fii-rendimentos' }))
         .toEqual({ inicio: '2026-04-01', fim: '2026-04-30', ids: '7,3', de: 'fii-rendimentos' });
       // Sem ids, a origem sozinha não vai (o chip não teria o que dizer).
-      expect(paramsTransacoes({ ids: [], origemIds: 'fii-aportes' })).toEqual({});
+      expect(paramsTransacoes({ ids: [], origemIds: 'fii-aportes' })).toEqual({ futuras: '1' });
       const muitos = Array.from({ length: MAXIMO_IDS_URL + 5 }, (_, i) => i + 1);
       expect(paramsTransacoes({ ids: muitos })['ids'].split(',')).toHaveLength(MAXIMO_IDS_URL);
     });

@@ -62,8 +62,8 @@ describe('Regressão: 50/30/20 da Visão anual abre as transações de cada part
 
   it('paramsTransacoes leva as naturezas em ?natureza=, separadas por vírgula', () => {
     expect(paramsTransacoes({ tipo: 'despesa', naturezas: ['estilo-de-vida', 'sem'] }))
-      .toEqual({ tipo: 'despesa', natureza: 'estilo-de-vida,sem' });
-    expect(paramsTransacoes({ naturezas: [] })).toEqual({});
+      .toEqual({ tipo: 'despesa', natureza: 'estilo-de-vida,sem', futuras: '1' });
+    expect(paramsTransacoes({ naturezas: [] })).not.toHaveProperty('natureza');
   });
 
   it('a legenda tem um link por parte, com o período do gráfico e o que forma cada parte', async () => {

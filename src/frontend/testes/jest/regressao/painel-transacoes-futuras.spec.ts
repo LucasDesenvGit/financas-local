@@ -51,7 +51,7 @@ describe('Regressão: Painel separa as últimas transações das futuras (#334)'
     expect(bloco().textContent).toContain('Casasbahiacom 11/11');
     expect(bloco().textContent).toContain('15/04/27');
     expect(bloco().textContent).not.toContain('Mercado do bairro');
-    expect(decodeURIComponent(bloco().querySelector('.bloco-titulo a')!.getAttribute('href')!)).toBe(`/transacoes?inicio=${dataIso(amanha)}`);
+    expect(decodeURIComponent(bloco().querySelector('.bloco-titulo a')!.getAttribute('href')!)).toBe(`/transacoes?inicio=${dataIso(amanha)}&futuras=1`);
   });
 
   it('sem transação futura, não há o botão, e a lista é só a de até hoje', async () => {

@@ -41,13 +41,14 @@ type ResultadoCategoriasEmLoteDto struct {
 // filtroDoCorpo são as propriedades do FiltroTransacoesDto lido do corpo (JSON), com os padrões e os atributos da
 // classe: no corpo, os enums são número, e o texto vazio fica vazio (na query, vira null).
 type filtroDoCorpo struct {
-	inicio, fim                                              respostas.CampoDataOpcional
-	conta, categoria                                         respostas.CampoInteiroOpcional
-	categorias, naturezas, ids                               respostas.CampoLista
-	semCategoria, semNatureza, emergencias, poucoInformativa respostas.CampoBool
-	lancamento, busca, ordem, direcao                        respostas.CampoTexto
-	tipo                                                     respostas.CampoEnum
-	pagina, tamanho                                          respostas.CampoInteiro
+	inicio, fim                        respostas.CampoDataOpcional
+	conta, categoria                   respostas.CampoInteiroOpcional
+	categorias, naturezas, ids         respostas.CampoLista
+	futuras, semCategoria, semNatureza respostas.CampoBool
+	emergencias, poucoInformativa      respostas.CampoBool
+	lancamento, busca, ordem, direcao  respostas.CampoTexto
+	tipo                               respostas.CampoEnum
+	pagina, tamanho                    respostas.CampoInteiro
 }
 
 func novoFiltroDoCorpo() *filtroDoCorpo {
@@ -60,6 +61,7 @@ func novoFiltroDoCorpo() *filtroDoCorpo {
 		naturezas: respostas.CampoLista{Propriedade: "Naturezas", Item: respostas.ItemEnum,
 			Opcional: true, Maximo: 2},
 		ids:              respostas.CampoLista{Propriedade: "Ids", Item: respostas.ItemLong, Opcional: true, Maximo: 200},
+		futuras:          respostas.CampoBool{Propriedade: "Futuras"},
 		semCategoria:     respostas.CampoBool{Propriedade: "SemCategoria"},
 		semNatureza:      respostas.CampoBool{Propriedade: "SemNatureza"},
 		emergencias:      respostas.CampoBool{Propriedade: "SomenteEmergencias"},
@@ -75,14 +77,14 @@ func novoFiltroDoCorpo() *filtroDoCorpo {
 }
 
 func (f *filtroDoCorpo) campos() []respostas.Campo {
-	return []respostas.Campo{&f.inicio, &f.fim, &f.conta, &f.categoria, &f.categorias, &f.semCategoria, &f.naturezas,
+	return []respostas.Campo{&f.inicio, &f.fim, &f.futuras, &f.conta, &f.categoria, &f.categorias, &f.semCategoria, &f.naturezas,
 		&f.semNatureza, &f.emergencias, &f.poucoInformativa, &f.lancamento, &f.tipo, &f.busca, &f.ids, &f.pagina,
 		&f.tamanho, &f.ordem, &f.direcao}
 }
 
 func (f *filtroDoCorpo) filtro() filtro {
-	return filtro{Inicio: f.inicio.Valor, Fim: f.fim.Valor, ContaId: f.conta.Valor, CategoriaId: f.categoria.Valor,
-		CategoriaIds: f.categorias.Valor, SemCategoria: f.semCategoria.Valor, Naturezas: f.naturezas.Valor,
+	return filtro{Inicio: f.inicio.Valor, Fim: f.fim.Valor, Futuras: f.futuras.Valor, ContaId: f.conta.Valor,
+		CategoriaId: f.categoria.Valor, CategoriaIds: f.categorias.Valor, SemCategoria: f.semCategoria.Valor, Naturezas: f.naturezas.Valor,
 		SemNatureza: f.semNatureza.Valor, SomenteEmergencias: f.emergencias.Valor, PoucoInformativa: f.poucoInformativa.Valor,
 		Lancamento: f.lancamento.Valor, Tipo: f.tipo.Valor, Busca: f.busca.Valor, Ids: f.ids.Valor, Pagina: f.pagina.Valor,
 		TamanhoPagina: f.tamanho.Valor, Ordem: f.ordem.Valor, Direcao: f.direcao.Valor}

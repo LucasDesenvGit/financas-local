@@ -5,6 +5,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -1225,6 +1226,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -1720,6 +1722,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#a7a3f5",
@@ -1975,6 +1978,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 100,
       "tamanhoPagina": 5,
@@ -2040,6 +2044,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -2175,6 +2180,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -2326,6 +2332,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -2477,6 +2484,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 1,
       "tamanhoPagina": 5,
@@ -2491,6 +2499,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -2626,6 +2635,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#92c8f0",
@@ -2761,6 +2771,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#f2d98b",
@@ -2896,6 +2907,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -4111,6 +4123,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#f2d98b",
@@ -4246,6 +4259,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#a7a3f5",
@@ -4381,6 +4395,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -4516,6 +4531,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -4683,6 +4699,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -4818,6 +4835,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -4969,6 +4987,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5024,6 +5043,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#f2d98b",
@@ -5159,6 +5179,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5294,6 +5315,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5429,6 +5451,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 1,
       "tamanhoPagina": 50,
@@ -5443,6 +5466,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 1,
       "tamanhoPagina": 50,
@@ -5457,6 +5481,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 1,
       "tamanhoPagina": 50,
@@ -5471,6 +5496,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5510,6 +5536,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 1,
       "tamanhoPagina": 5,
@@ -5524,6 +5551,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5659,6 +5687,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5810,6 +5839,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -5945,6 +5975,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -6080,6 +6111,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [],
       "pagina": 1,
       "tamanhoPagina": 5,
@@ -6094,6 +6126,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -6261,6 +6294,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -6588,6 +6622,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -6667,6 +6702,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -6802,6 +6838,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -6937,6 +6974,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#92c8f0",
@@ -7072,6 +7110,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#e7b3ea",
@@ -7207,6 +7246,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -7342,6 +7382,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -7477,6 +7518,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -7612,6 +7654,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -7747,6 +7790,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -7942,6 +7986,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -8077,6 +8122,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": null,
@@ -10137,6 +10183,7 @@
     "status": 200,
     "tipo": "application/json; charset=utf-8",
     "corpo": {
+      "futurasEscondidas": 0,
       "itens": [
         {
           "categoriaCor": "#9ccfc6",

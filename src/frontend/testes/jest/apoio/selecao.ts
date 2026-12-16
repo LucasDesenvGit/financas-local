@@ -6,7 +6,8 @@ import { transacao } from './transacoes-edicao';
 export function seisTransacoes(f: FiltroTransacoes): PaginaTransacoes {
   const todas = [1, 2, 3, 4, 5, 6].map((id) => transacao({ id, descricao: `PIX ENVIADO ${id}`, data: `2026-10-${10 + id}`, valor: -id * 10 }));
   const pagina = f.pagina ?? 1;
-  return { itens: todas.slice((pagina - 1) * 4, pagina * 4), total: 6, pagina, tamanhoPagina: 4, totalReceitas: 0, totalDespesas: 60 };
+  return { itens: todas.slice((pagina - 1) * 4, pagina * 4), total: 6, pagina, tamanhoPagina: 4, totalReceitas: 0, totalDespesas: 60,
+    futurasEscondidas: 0 };
 }
 
 /** Abre Transações com as 6 transações e atalhos para as caixas de seleção e a barra. */

@@ -35,6 +35,8 @@
       @for (g of gruposLancamento; track g.valor) { <option [ngValue]="g.valor">{{ g.rotulo }}</option> }
     </select>
   </div>
+  <label class="checkbox"><input #caixaFuturas type="checkbox" name="futuras" [(ngModel)]="filtro.futuras" (change)="buscar(1)">
+    Mostrar futuras</label>
   <label class="checkbox"><input type="checkbox" [(ngModel)]="filtro.somenteEmergencias" (change)="buscar(1)">
     <span class="texto-emergencia">Só emergências</span></label>
   <span class="filtro-generica">
@@ -88,6 +90,11 @@
     <span class="positivo">Receitas {{ p.totalReceitas | currency }}</span>
     <span class="negativo">Despesas {{ p.totalDespesas | currency }}</span>
     <span>Resultado <strong>{{ p.totalReceitas - p.totalDespesas | currency }}</strong></span>
+    <!-- #881: o que o filtro esconde fica dito (Nielsen 1); com a lista vazia, a frase está nela. -->
+    @if (p.futurasEscondidas && p.total) {
+      <span class="texto-suave">{{ textoFuturasEscondidas(p.futurasEscondidas) }} ·
+        <button type="button" class="link" (click)="mostrarFuturas(caixaFuturas)" aria-label="Mostrar as futuras">Mostrar</button></span>
+    }
   </section>
 
   <!-- #133: a contagem é anunciada quando muda (região aria-live sempre presente). -->
@@ -202,7 +209,9 @@
               [class.positivo]="t.valor > 0 && !foraDosGastos(t)" [class.negativo]="t.valor < 0 && !foraDosGastos(t)">{{ t.valor | currency }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="6" class="vazio">Nenhuma transação encontrada para os filtros.</td></tr>
+          <tr><td colspan="6" class="vazio">Nenhuma transação encontrada para os filtros.
+            @if (p.futurasEscondidas) { {{ textoFuturasEscondidas(p.futurasEscondidas) }} ·
+              <button type="button" class="link" (click)="mostrarFuturas(caixaFuturas)" aria-label="Mostrar as futuras">Mostrar</button> }</td></tr>
         }
       </tbody>
     </table>

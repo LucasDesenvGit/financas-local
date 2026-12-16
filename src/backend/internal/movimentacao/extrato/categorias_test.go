@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/testeapoio"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/tipos"
 )
 
 type resultadoCategorias struct {
@@ -52,6 +53,24 @@ func TestCategoriasEmLotePorTransacao(t *testing.T) {
 	}
 	if c := coluna(t, db, feira.Id, "CategoriaId"); c != mercado.Id {
 		t.Errorf("automática: %v", c)
+	}
+}
+
+// Regra (#881): "todas do filtro" troca só as que a lista mostra: as futuras entram só quando o filtro as mostra.
+func TestCategoriasEmLoteDeixaAsFuturas(t *testing.T) {
+	t.Parallel()
+	mux, db, fab := rotasDeTeste(t, minimoFixo{n: 4})
+	conta, lazer := fab.Conta(), fab.Categoria()
+	futura := fab.Transacao(conta, func(x *testeapoio.Transacao) { x.Data = tipos.NovaData(2026, 10, 16) })
+	for _, c := range []struct {
+		filtro   string
+		esperada any
+	}{{`{}`, nil}, {`{"futuras":true}`, lazer.Id}} {
+		testeapoio.Chamar(t, mux, "PATCH", "/api/transacoes/em-lote", fmt.Sprintf(`{"filtro":%s,"categoriaId":%d}`, c.filtro, lazer.Id)).
+			ConferirStatus(t, http.StatusOK)
+		if obtida := coluna(t, db, futura.Id, "CategoriaId"); obtida != c.esperada {
+			t.Errorf("filtro %s: categoria %v, esperada %v", c.filtro, obtida, c.esperada)
+		}
 	}
 }
 

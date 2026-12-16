@@ -19,7 +19,8 @@ export const CATEGORIAS = [
 
 /** Página vazia do tamanho pedido; os testes trocam por outra quando precisam de total/itens. */
 export function paginaVazia(f: FiltroTransacoes, total = 0): PaginaTransacoes {
-  return { itens: [], total, pagina: f.pagina ?? 1, tamanhoPagina: f.tamanhoPagina ?? 50, totalReceitas: 0, totalDespesas: 0 };
+  return { itens: [], total, pagina: f.pagina ?? 1, tamanhoPagina: f.tamanhoPagina ?? 50, totalReceitas: 0, totalDespesas: 0,
+    futurasEscondidas: 0 };
 }
 
 export interface TelaTransacoes {
