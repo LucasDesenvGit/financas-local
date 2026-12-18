@@ -21,6 +21,19 @@
       "corpo": { "primeiraParcelaEm": "2025-12-01" }
     },
     {
+      "nome": "a 2ª parcela que veio",
+      "comentario": "#941: a 2ª informada toma o lugar da calculada; segundaCalculada e liquido continuam pela conta.",
+      "metodo": "PUT",
+      "caminho": "/api/trabalho/empregos/1/decimo-terceiro/2026/segunda",
+      "corpo": { "segundaParcelaEm": "2026-12-18", "segundaParcelaValor": 3000 }
+    },
+    {
+      "nome": "a 2ª parcela em outro ano",
+      "metodo": "PUT",
+      "caminho": "/api/trabalho/empregos/1/decimo-terceiro/2026/segunda",
+      "corpo": { "segundaParcelaEm": "2027-01-05" }
+    },
+    {
       "nome": "o 13º de 2024 não tem tabela",
       "metodo": "GET",
       "caminho": "/api/trabalho/empregos/1/decimo-terceiro/2024"

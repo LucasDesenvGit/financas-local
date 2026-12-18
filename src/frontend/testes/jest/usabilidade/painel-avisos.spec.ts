@@ -194,6 +194,17 @@ describe('Painel: card dos orçamentos estourados (#206)', () => {
     expect(segunda.raiz.querySelectorAll('.lista-estourados li')).toHaveLength(3);
   });
 
+  it('"Ocultar até o mês que vem" continua valendo ao recarregar, com os mesmos orçamentos', async () => {
+    const primeira = await abrirNotificacoes({ orcamentosEstourados: estourados });
+    await escolher(primeira.raiz, '.aviso-orcamentos', 'Ocultar até o mês que vem', primeira.atualizar);
+
+    primeira.harness.fixture.destroy();
+    TestBed.resetTestingModule();
+    const segunda = await abrirNotificacoes({ orcamentosEstourados: estourados });
+    expect(segunda.raiz.querySelector('.lista-estourados')).toBeNull();
+    expect(segunda.raiz.querySelector('#mostrar-orcamentos-estourados')).not.toBeNull();
+  });
+
   it('ocultos, voltam abertos ao recarregar com uma categoria nova estourada', async () => {
     const primeira = await abrirNotificacoes({ orcamentosEstourados: [orc(1, 130)] });
     await escolher(primeira.raiz, '.aviso-orcamentos', 'Ocultar até o mês que vem', primeira.atualizar);

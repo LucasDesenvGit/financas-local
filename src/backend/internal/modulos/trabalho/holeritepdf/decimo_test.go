@@ -151,9 +151,15 @@ func TestPreviaDoHoleriteDoDecimo(t *testing.T) {
 	calculado := a.decimoDoAno(id)
 	if p.Comparacoes[0].Lido.Decimal().StringFixed(2) != "988.07" || !p.Comparacoes[0].Calculado.Decimal().Equal(calculado.Inss.Valor.Decimal()) ||
 		p.Comparacoes[1].Lido.Decimal().StringFixed(2) != "400.00" || !p.Comparacoes[1].Calculado.Decimal().Equal(calculado.Irrf.Valor.Decimal()) ||
-		p.Comparacoes[2].Lido.Decimal().StringFixed(2) != "1111.93" || !p.Comparacoes[2].Calculado.Decimal().Equal(calculado.Segunda.Valor.Decimal()) ||
+		p.Comparacoes[2].Lido.Decimal().StringFixed(2) != "1111.93" || !p.Comparacoes[2].Calculado.Decimal().Equal(calculado.SegundaCalculada.Decimal()) ||
 		p.Comparacoes[3].Lido.Decimal().StringFixed(2) != "400.00" {
 		t.Errorf("comparações: %+v\n13º calculado: %+v", p.Comparacoes, calculado.Calculo)
+	}
+
+	// A 2ª já informada à mão (#941): a prévia avisa que o lido vai trocá-la.
+	a.chamar("PUT", fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2026/segunda", id), `{"segundaParcelaValor":1000}`).ConferirStatus(t, http.StatusOK)
+	if p := a.previa(id, ficticios.Decimo2aParcela()); !temAviso(p, "A 2ª parcela do 13º de 2026 que você informou (R$ 1.000,00) vai ser trocada pelo lido.") {
+		t.Errorf("avisos com a 2ª informada: %v", p.Avisos)
 	}
 
 	// A 1ª parcela: novembro, a data sugerida é o fim do mês, e o lido é o valor e o FGTS.
@@ -239,6 +245,10 @@ func TestConfirmarOHoleriteDoDecimo(t *testing.T) {
 	if g2.Decimo == nil || len(g2.Decimo.Comparacoes) != 6 {
 		t.Errorf("gravado da 2ª: %+v", g2.Decimo)
 	}
+	// #941: o líquido lido vale como a 2ª informada, sem data (o PDF não diz quando veio).
+	if !d.Segunda.ValorInformado || d.Segunda.DataInformada || d.Segunda.Valor.Decimal().StringFixed(2) != "1111.93" {
+		t.Errorf("2ª parcela do 13º: %+v", d.Segunda)
+	}
 
 	// Os holerites dos meses ficam como estavam: nada novo, e o de dezembro continua a estimativa aberta.
 	depois := a.holeritesDoEmprego(id)
@@ -257,8 +267,8 @@ func TestConfirmarOHoleriteDoDecimo(t *testing.T) {
 	// Desfazer a 2ª devolve só a 2ª; desfazer a 1ª devolve a 1ª (que não existia). A chave vale uma vez só.
 	a.desfazer(id, g2.Desfazer).ConferirStatus(t, http.StatusNoContent)
 	d = a.decimoDoAno(id)
-	if got := descricoesDasComparacoes(d.Comparacoes); got != "1ª parcela, FGTS da 1ª parcela" {
-		t.Errorf("depois de desfazer a 2ª: %s", got)
+	if got := descricoesDasComparacoes(d.Comparacoes); got != "1ª parcela, FGTS da 1ª parcela" || d.Segunda.Informada {
+		t.Errorf("depois de desfazer a 2ª: %s; 2ª %+v", got, d.Segunda)
 	}
 	a.desfazer(id, g2.Desfazer).ConferirStatus(t, http.StatusNotFound)
 	outro := a.emprego("5000", "")

@@ -65,6 +65,7 @@
         "valor": 3024.79,
         "valorInformado": false
       },
+      "recebido": 4997.69,
       "saida": null,
       "salarioBase": 6000.00,
       "segunda": {
@@ -75,6 +76,7 @@
         "valor": 1972.90,
         "valorInformado": false
       },
+      "segundaCalculada": 1972.90,
       "total": 6049.58
     }
   },
@@ -144,6 +146,7 @@
         "valor": 2800.00,
         "valorInformado": true
       },
+      "recebido": 4997.69,
       "saida": null,
       "salarioBase": 6000.00,
       "segunda": {
@@ -154,6 +157,7 @@
         "valor": 2197.69,
         "valorInformado": false
       },
+      "segundaCalculada": 2197.69,
       "total": 6049.58
     },
     "banco": {
@@ -170,7 +174,9 @@
             "SegundaLidaFgts": null,
             "SegundaLidaInss": null,
             "SegundaLidaIrrf": null,
-            "SegundaLidaLiquido": null
+            "SegundaLidaLiquido": null,
+            "SegundaParcelaEm": null,
+            "SegundaParcelaValor": null
           }
         ]
       }
@@ -183,6 +189,122 @@
     "tipo": "application/json; charset=utf-8",
     "corpo": {
       "mensagem": "A 1ª parcela do 13º de 2026 é paga em 2026."
+    }
+  },
+  {
+    "nome": "a 2ª parcela que veio",
+    "requisicao": "PUT /api/trabalho/empregos/1/decimo-terceiro/2026/segunda",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "ano": 2026,
+      "avos": 12,
+      "excedente": 0.00,
+      "inss": {
+        "base": 6049.58,
+        "fonte": "Portaria Interministerial MPS/MF nº 13, de 09/01/2026",
+        "noTeto": false,
+        "parcelas": [
+          {
+            "aliquota": 0.075,
+            "ate": 1621.00,
+            "de": 0.00,
+            "valor": 121.58
+          },
+          {
+            "aliquota": 0.09,
+            "ate": 2902.84,
+            "de": 1621.00,
+            "valor": 115.37
+          },
+          {
+            "aliquota": 0.12,
+            "ate": 4354.27,
+            "de": 2902.84,
+            "valor": 174.17
+          },
+          {
+            "aliquota": 0.14,
+            "ate": 6049.58,
+            "de": 4354.27,
+            "valor": 237.34
+          }
+        ],
+        "valor": 648.46
+      },
+      "irrf": {
+        "aliquota": 0.275,
+        "base": 5401.12,
+        "deducaoUsada": "legal",
+        "deducoesLegais": 648.46,
+        "fonte": "Lei nº 15.191/2025 (tabela mensal) e Lei nº 15.270/2025 (redução até R$ 7.350,00)",
+        "impostoDaTabela": 576.58,
+        "parcelaADeduzir": 908.73,
+        "reducaoLei15270": 173.15,
+        "rendimento": 6049.58,
+        "simplificado": 0,
+        "valor": 403.43
+      },
+      "lidoDoPdf": [],
+      "liquido": 4997.69,
+      "mediaVariaveis": 49.58,
+      "mesesComHolerite": 2,
+      "primeira": {
+        "comFerias": false,
+        "data": "2026-07-10",
+        "dataInformada": true,
+        "informada": true,
+        "valor": 2800.00,
+        "valorInformado": true
+      },
+      "recebido": 5800.00,
+      "saida": null,
+      "salarioBase": 6000.00,
+      "segunda": {
+        "comFerias": false,
+        "data": "2026-12-18",
+        "dataInformada": true,
+        "informada": true,
+        "valor": 3000.00,
+        "valorInformado": true
+      },
+      "segundaCalculada": 2197.69,
+      "total": 6049.58
+    },
+    "banco": {
+      "DecimoTerceiro": {
+        "alteradas": [
+          {
+            "chave": {
+              "Ano": 2026,
+              "EmpregoId": 1
+            },
+            "colunas": {
+              "AtualizadoEm": {
+                "antes": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
+              },
+              "SegundaParcelaEm": {
+                "antes": null,
+                "depois": "2026-12-18"
+              },
+              "SegundaParcelaValor": {
+                "antes": null,
+                "depois": "3000.0"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "a 2ª parcela em outro ano",
+    "requisicao": "PUT /api/trabalho/empregos/1/decimo-terceiro/2026/segunda",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "mensagem": "A 2ª parcela do 13º de 2026 é paga em 2026."
     }
   },
   {

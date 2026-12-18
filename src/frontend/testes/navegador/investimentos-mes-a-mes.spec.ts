@@ -1,30 +1,19 @@
 import { expect, test } from './base';
 
 /**
- * #173: a seção "Mês a mês" da aba FIIs no navegador, com a API falsa (um FII e seis meses fictícios): o gráfico explicado
- * com a frase-resumo, a tabela com o mês mais recente primeiro e o seletor de 12/24 meses, sem erro nem rolagem para o lado.
+ * #173: a seção "Mês a mês" da aba FIIs no navegador, com a API falsa (um FII e seis meses fictícios), no estado mais
+ * largo (24 meses e o detalhe por fundo aberto): sem erro nem rolagem para o lado. As colunas, a ordem, o seletor de
+ * 12/24 meses e o detalhe por fundo estão no Jest (usabilidade/investimentos-mes-a-mes.spec.ts).
  */
-test('Investimentos › FIIs › Mês a mês: gráfico com frase-resumo, tabela e seletor', async ({ page, problemas }) => {
+test('Investimentos › FIIs › Mês a mês: aberto por inteiro, não passa da largura da tela', async ({ page, problemas }) => {
   await page.goto('/investimentos?aba=fii');
   const secao = page.locator('section.mes-a-mes');
   await expect(secao.getByRole('heading', { name: 'Mês a mês' })).toBeVisible();
 
   const tabela = secao.getByRole('table');
-  await expect(tabela.getByRole('columnheader')).toHaveText([/Mês/, /Aportes/, /Rendimentos/, /Valorização/, /Saldo no fim/]);
-  // Seis meses, o mais recente primeiro (Nielsen 2: como no app).
-  await expect(tabela.locator('tbody tr').first()).toContainText('1.020');
-
-  const doze = secao.getByRole('button', { name: '12 meses' });
-  const vinteQuatro = secao.getByRole('button', { name: '24 meses' });
-  await expect(doze).toHaveAttribute('aria-pressed', 'true');
-  await vinteQuatro.click();
-  await expect(vinteQuatro).toHaveAttribute('aria-pressed', 'true');
-
-  // #173 c): o detalhe por fundo do mês, sob demanda.
-  const porFundo = tabela.getByRole('button', { name: /^Rendimentos por fundo em/ }).first();
-  await porFundo.click();
-  await expect(porFundo).toHaveAttribute('aria-expanded', 'true');
-  await expect(secao.locator('.linha-por-fii')).toContainText('sem fundo identificado');
+  await secao.getByRole('button', { name: '24 meses' }).click();
+  await tabela.getByRole('button', { name: /^Rendimentos por fundo em/ }).first().click();
+  await expect(secao.locator('.linha-por-fii')).toBeVisible();
 
   // Nada passa da largura da tela (WCAG 1.4.10), também no celular.
   const larguras = await page.evaluate(() => ({ pagina: document.documentElement.scrollWidth, janela: window.innerWidth }));
@@ -34,7 +23,8 @@ test('Investimentos › FIIs › Mês a mês: gráfico com frase-resumo, tabela 
 
 /**
  * #173 d): detalhe por navegação (ADR 0018). "ver lançamentos" nos rendimentos do mês abre Transações com o mês e só os
- * lançamentos que formam o número; o filtro aparece num chip removível (Nielsen 1 e 3) e o voltar leva de novo aos FIIs.
+ * lançamentos que formam o número; o filtro aparece num chip (Nielsen 1 e 3) e o voltar leva de novo aos FIIs. Remover o
+ * chip está no Jest (usabilidade/filtros-ativos-transacoes.spec.ts).
  */
 test('Investimentos › FIIs › Mês a mês: "ver lançamentos" abre Transações filtrada e o voltar funciona', async ({ page, problemas }) => {
   await page.goto('/investimentos?aba=fii');
@@ -49,12 +39,6 @@ test('Investimentos › FIIs › Mês a mês: "ver lançamentos" abre Transaçõ
   await expect(page).toHaveURL(/de=fii-rendimentos/);
   const filtros = page.getByRole('region', { name: 'Filtros ativos' });
   await expect(filtros).toContainText('Rendimentos de FIIs: 2 lançamentos');
-
-  // O ✕ tira só esse filtro (o mês continua), e a URL acompanha.
-  await filtros.getByRole('button', { name: 'Remover filtro: Rendimentos de FIIs: 2 lançamentos' }).click();
-  await expect(page).not.toHaveURL(/ids=/);
-  // O mês é o atual: pode sobrar o chip "Com futuras" (#881), menos no último dia do mês.
-  await expect(filtros.getByText('Rendimentos de FIIs')).toHaveCount(0);
 
   await page.goBack();
   await expect(page).toHaveURL(/\/investimentos\?aba=fii/);

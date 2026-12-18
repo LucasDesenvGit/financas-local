@@ -8,9 +8,10 @@ export function anoDaUrl(valor: string | null, padrao: number): number {
 }
 
 /**
- * O que o formulário da 1ª parcela mostra: só o que a pessoa informou. A metade calculada, o 30/11 padrão e a data que
- * veio com as férias ficam de fora, senão "Gravar" os gravaria como informados (revisão do #700; a data, #750).
+ * O que o formulário de uma parcela mostra: só o que a pessoa informou. O valor calculado, a data padrão (30/11 ou
+ * 20/12) e a data que veio com as férias ficam de fora, senão "Gravar" os gravaria como informados (revisão do #700; a
+ * data, #750; a 2ª, #941).
  */
-export function camposDaPrimeira(p: ParcelaDecimo): { em: string | null; valor: number | null } {
+export function camposDaParcela(p: ParcelaDecimo): { em: string | null; valor: number | null } {
   return { em: p.dataInformada ? p.data : null, valor: p.valorInformado ? p.valor : null };
 }

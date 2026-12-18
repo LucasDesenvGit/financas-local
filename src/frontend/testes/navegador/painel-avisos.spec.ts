@@ -3,8 +3,9 @@ import { expect, test } from './base';
 
 /**
  * #206 e #327: os orçamentos estourados num card (os 3 piores, "Ver todos", link para Transações) e os outros avisos em
- * outro, dentro das notificações da barra do topo (o sino). Os dois dá para ocultar, e a escolha sobrevive a recarregar
- * a página (localStorage, ADR 0017).
+ * outro, dentro das notificações da barra do topo (o sino). Os dois dá para ocultar. O que aparece em cada card e a
+ * escolha lembrada ao recarregar (localStorage, ADR 0017) estão no Jest (usabilidade/painel-avisos.spec.ts); aqui, o que
+ * só o navegador confere: layout, foco, teclado, o clique fora e a navegação para Transações.
  */
 async function abrirSino(page: Page) {
   const sino = page.getByRole('button', { name: /^Notificações/ });
@@ -44,13 +45,11 @@ test('Notificações: o sino mostra quantas há, e o Painel não tem mais os avi
   expect(problemas.lista).toEqual([]);
 });
 
-test('Notificações: card dos orçamentos estourados leva a Transações e fica oculto depois de recarregar', async ({ page, problemas }) => {
+test('Notificações: card dos orçamentos estourados leva a Transações, e ocultar leva o foco ao "Mostrar"', async ({ page, problemas }) => {
   await page.goto('/painel');
   await abrirSino(page);
   const card = page.getByRole('region', { name: /4 orçamentos estourados neste mês/ });
   await expect(card).toBeVisible();
-  await expect(card.getByRole('listitem')).toHaveCount(3);
-  await expect(card.getByRole('listitem').first()).toContainText('348%');
 
   // A parte clara da barra é o limite: com 348%, perto de 100/348 da largura.
   const trilho = card.locator('.trilho-estourado').first();
@@ -75,10 +74,6 @@ test('Notificações: card dos orçamentos estourados leva a Transações e fica
   await expect(card.getByRole('button', { name: 'Mostrar os orçamentos estourados' })).toBeFocused();
   // O contador não conta mais os orçamentos ocultos.
   await expect(page.getByRole('button', { name: 'Notificações, 1 pendente' })).toBeVisible();
-  await page.reload();
-  await abrirSino(page);
-  await expect(page.getByRole('region', { name: /4 orçamentos estourados/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Mostrar os orçamentos estourados' })).toHaveAttribute('aria-expanded', 'false');
   expect(problemas.lista).toEqual([]);
 });
 
@@ -86,7 +81,6 @@ test('Notificações: os outros avisos têm card próprio, e o menu "Ocultar" fu
   await page.goto('/painel');
   await abrirSino(page);
   const card = page.getByRole('region', { name: '1 aviso pede atenção' });
-  await expect(card).toContainText('Conta "Aluguel" vencida');
   const botao = card.getByRole('button', { name: 'Ocultar os avisos' });
   await botao.focus();
   await page.keyboard.press('Enter');
@@ -130,29 +124,4 @@ test('Notificações: o menu "Ocultar" aparece inteiro, sem ser cortado pelo car
   const tela = page.viewportSize()!;
   await page.mouse.click(8, tela.height - 8);
   await expect(page.locator('.card-notificacoes')).toHaveCount(0);
-});
-
-test('Notificações: "Minimizar" continua valendo ao recarregar e em outra tela, até "Mostrar"', async ({ page }) => {
-  // Três recargas e uma troca de tela: no celular emulado, numa máquina ocupada, passa dos 30 s padrão.
-  test.slow();
-  await page.goto('/painel');
-  await abrirSino(page);
-  const card = page.getByRole('region', { name: /orçamentos estourados/ });
-  await card.getByRole('button', { name: 'Ocultar os avisos de orçamento' }).click();
-  await page.getByRole('menuitem', { name: /^Minimizar/ }).click();
-  await expect(card.getByRole('listitem')).toHaveCount(0);
-
-  await page.reload();
-  await abrirSino(page);
-  await expect(card.getByRole('button', { name: 'Mostrar os orçamentos estourados' })).toBeVisible();
-  await expect(card.getByRole('listitem')).toHaveCount(0);
-  await page.goto('/metas');
-  await abrirSino(page);
-  await expect(card.getByRole('listitem')).toHaveCount(0);
-
-  await card.getByRole('button', { name: 'Mostrar os orçamentos estourados' }).click();
-  await expect(card.getByRole('listitem')).toHaveCount(3);
-  await page.reload();
-  await abrirSino(page);
-  await expect(card.getByRole('listitem')).toHaveCount(3);
 });
