@@ -1500,8 +1500,9 @@ export const MANUAL: CapituloManual[] = [
         abrir: [{ rotulo: 'Abrir o 13º salário', rota: '/trabalho/decimo-terceiro' }],
         detalhes: [
           'O 13º conta cada mês em que você trabalhou 15 dias ou mais.',
-          'Veio outra 1ª parcela (com as férias, por exemplo)? Informe em “A 1ª parcela que veio”. “Voltar ao padrão” desfaz.',
-          'A 2ª veio diferente da calculada? Informe em “A 2ª parcela que veio”: ela toma o lugar da calculada, o total vira “O que veio do 13º”, e a calculada aparece logo abaixo.',
+          'O que veio de cada parcela fica no cartão ao lado: as setas ‹ › trocam entre a 1ª e a 2ª. “Voltar ao padrão” desfaz.',
+          'Veio outra 1ª parcela (com as férias, por exemplo)? Informe na 1ª: a 2ª é recalculada.',
+          'A 2ª veio diferente da calculada? Informe na 2ª: ela toma o lugar da calculada, o total vira “O que veio do 13º”, e a calculada aparece logo abaixo.',
           '“Como calculei” mostra cada passo.',
           '“Lido do PDF × calculado”: vale o lido. A parcela lida (1ª ou 2ª) vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
           'Saiu no ano? O 13º proporcional vem na rescisão.',

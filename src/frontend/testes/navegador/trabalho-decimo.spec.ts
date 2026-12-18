@@ -74,6 +74,12 @@ test('Trabalho › 13º salário: a 2ª parcela que veio', async ({ page }) => {
   await page.goto('/trabalho/decimo-terceiro?ano=2026');
   const parcelas = page.locator('section', { has: page.getByRole('heading', { name: 'Empresa Fictícia Ltda' }) });
   await expect(parcelas).toContainText('2ª parcela, até 20/12');
+  // #949: as duas parcelas num carrossel; sem a 1ª informada, ele abre na 1ª, e a seta leva à 2ª.
+  const carrossel = page.getByRole('region', { name: 'As parcelas que vieram' });
+  await expect(carrossel.getByRole('heading', { name: 'A 1ª parcela que veio' })).toBeVisible();
+  await expect(carrossel).toContainText('1 de 2');
+  await carrossel.getByRole('button', { name: 'Próxima parcela' }).click();
+  await expect(carrossel).toContainText('2 de 2');
   const form = page.locator('section', { has: page.getByRole('heading', { name: 'A 2ª parcela que veio' }) });
   await expect(form.getByLabel('Valor recebido')).toHaveValue('');
   await form.getByLabel('Recebida em').fill('18/12/2026');
@@ -110,6 +116,11 @@ test('Trabalho › 13º salário: avisos da média e da 1ª parcela', async ({ p
   await page.goto('/trabalho/decimo-terceiro?ano=2026');
   await expect(page.getByText('A média das horas extras conta 1 mês com holerite de 12')).toBeVisible();
   await expect(page.getByText('A 1ª parcela informada passa do 13º líquido em R$ 100,69')).toBeVisible();
+  // Com a 1ª já informada, o carrossel abre na 2ª (#949); as duas setas voltam à 1ª.
+  const carrossel = page.getByRole('region', { name: 'As parcelas que vieram' });
+  await expect(carrossel.getByRole('heading', { name: 'A 2ª parcela que veio' })).toBeVisible();
+  await carrossel.getByRole('button', { name: 'Parcela anterior' }).click();
   const form = page.locator('section', { has: page.getByRole('heading', { name: 'A 1ª parcela que veio' }) });
+  await expect(form).toContainText('1 de 2');
   await expect(form.getByLabel('Valor recebido')).toHaveValue('');
 });
