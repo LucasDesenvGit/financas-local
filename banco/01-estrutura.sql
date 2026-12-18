@@ -816,7 +816,8 @@ CREATE INDEX IF NOT EXISTS IX_HoleriteLancamento_Holerite ON HoleriteLancamento 
 /* Trabalho: 13º salário (#214, ADR 0065)                              */
 /* ------------------------------------------------------------------ */
 /* O 13º é calculado (salário, média das horas extras dos holerites do ano e os avos). Aqui fica só o que a pessoa
-   informa: quando e quanto recebeu da 1ª parcela (até 30/11, ou adiantada nas férias). Sem linha, vale o padrão.
+   informa: quando e quanto recebeu de cada parcela (a 1ª até 30/11, ou adiantada nas férias; a 2ª até 20/12, #941).
+   Sem linha, vale o padrão.
    As colunas "Lida" são o que o holerite do 13º em PDF trouxe (#766), para o lido × calculado e o FGTS. */
 CREATE TABLE IF NOT EXISTS DecimoTerceiro
 (
@@ -831,6 +832,8 @@ CREATE TABLE IF NOT EXISTS DecimoTerceiro
     SegundaLidaIrrf      TEXT    NULL,
     SegundaLidaLiquido   TEXT    NULL,
     SegundaLidaFgts      TEXT    NULL,
+    SegundaParcelaEm     TEXT    NULL,
+    SegundaParcelaValor  TEXT    NULL,
     CONSTRAINT PK_DecimoTerceiro PRIMARY KEY (EmpregoId, Ano),
     CONSTRAINT FK_DecimoTerceiro_Emprego FOREIGN KEY (EmpregoId) REFERENCES Emprego (Id) ON DELETE CASCADE
 );
