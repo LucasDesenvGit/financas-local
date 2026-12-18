@@ -34,8 +34,9 @@ type Lidos struct {
 	Segunda  *LidaSegunda
 }
 
-// Gravacao é o que o holerite do 13º lido manda gravar. Na 1ª parcela, Em é a data em que veio (vale como a 1ª
-// informada) e só Liquido e Fgts contam; na 2ª, Liquido, Inss, Irrf e Fgts.
+// Gravacao é o que o holerite do 13º lido manda gravar. A parcela lida vale como a informada (a 2ª desde a #941), com
+// Em, a data em que veio, e o líquido. Na 1ª, só Liquido e Fgts contam, e Em é obrigatória; na 2ª, Liquido, Inss, Irrf
+// e Fgts, e Em pode faltar.
 type Gravacao struct {
 	Parcela             int // 1 ou 2
 	Em                  *tipos.Data
@@ -56,8 +57,8 @@ type Anterior struct {
 	Ano     int
 	Parcela int
 	existia bool
-	em      *tipos.Data
-	valor   *tipos.Decimal
+	em      *tipos.Data       // a data informada da parcela
+	valor   *tipos.Decimal    // o valor informado da parcela
 	campos  [4]*tipos.Decimal // 1ª: valor lido, FGTS; 2ª: INSS, IRRF, líquido, FGTS
 }
 
@@ -80,12 +81,14 @@ func validarGravacao(ano int, g Gravacao) error {
 		return erroDeValidacao("O valor da 1ª parcela precisa ser maior que zero.")
 	case g.Parcela == 1 && (g.Em == nil || g.Em.Ano() != ano):
 		return erroDeValidacao(fmt.Sprintf("A 1ª parcela do 13º de %d é paga em %d: informe a data.", ano, ano))
+	case g.Em != nil && g.Em.Ano() != ano:
+		return erroDeValidacao(fmt.Sprintf("A 2ª parcela do 13º de %d é paga em %d.", ano, ano))
 	}
 	return nil
 }
 
-// GravarLido grava o holerite do 13º lido do PDF no 13º do ano (a 1ª parcela vale como a informada, com a data e o
-// valor). O 13º do emprego e do ano precisa existir (CLT, no ano, com a tabela). Devolve o 13º como ficou e o que havia.
+// GravarLido grava o holerite do 13º lido do PDF no 13º do ano (a parcela vale como a informada, com a data e o
+// líquido). O 13º do emprego e do ano precisa existir (CLT, no ano, com a tabela). Devolve o 13º como ficou e o que havia.
 func (s *Servico) GravarLido(ctx context.Context, empregoId int64, ano int, g Gravacao) (Resposta, Anterior, error) {
 	if err := validarGravacao(ano, g); err != nil {
 		return Resposta{}, Anterior{}, err
@@ -107,9 +110,9 @@ func (s *Servico) GravarLido(ctx context.Context, empregoId int64, ano int, g Gr
 		err = s.db.QueryRowContext(ctx, `SELECT "PrimeiraParcelaEm", "PrimeiraParcelaValor", "PrimeiraLidaValor", "PrimeiraLidaFgts"
 			FROM "DecimoTerceiro" WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&antes.em, &antes.valor, &antes.campos[0], &antes.campos[1])
 	} else {
-		err = s.db.QueryRowContext(ctx, `SELECT "SegundaLidaInss", "SegundaLidaIrrf", "SegundaLidaLiquido", "SegundaLidaFgts"
-			FROM "DecimoTerceiro" WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&antes.campos[0], &antes.campos[1], &antes.campos[2],
-			&antes.campos[3])
+		err = s.db.QueryRowContext(ctx, `SELECT "SegundaParcelaEm", "SegundaParcelaValor", "SegundaLidaInss", "SegundaLidaIrrf",
+			"SegundaLidaLiquido", "SegundaLidaFgts" FROM "DecimoTerceiro" WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&antes.em,
+			&antes.valor, &antes.campos[0], &antes.campos[1], &antes.campos[2], &antes.campos[3])
 	}
 	antes.existia = err == nil
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
@@ -125,12 +128,14 @@ func (s *Servico) GravarLido(ctx context.Context, empregoId int64, ano int, g Gr
 			"PrimeiraLidaFgts" = excluded."PrimeiraLidaFgts", "AtualizadoEm" = excluded."AtualizadoEm"`,
 			empregoId, ano, g.Em, valor, valor, g.Fgts, agora)
 	} else {
-		_, err = s.db.ExecContext(ctx, `INSERT INTO "DecimoTerceiro" ("EmpregoId", "Ano", "SegundaLidaInss", "SegundaLidaIrrf",
-			"SegundaLidaLiquido", "SegundaLidaFgts", "AtualizadoEm") VALUES (?, ?, ?, ?, ?, ?, ?)
-			ON CONFLICT ("EmpregoId", "Ano") DO UPDATE SET "SegundaLidaInss" = excluded."SegundaLidaInss",
+		liquido := tipos.Centavos(g.Liquido.Decimal())
+		_, err = s.db.ExecContext(ctx, `INSERT INTO "DecimoTerceiro" ("EmpregoId", "Ano", "SegundaParcelaEm", "SegundaParcelaValor",
+			"SegundaLidaInss", "SegundaLidaIrrf", "SegundaLidaLiquido", "SegundaLidaFgts", "AtualizadoEm") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			ON CONFLICT ("EmpregoId", "Ano") DO UPDATE SET "SegundaParcelaEm" = excluded."SegundaParcelaEm",
+			"SegundaParcelaValor" = excluded."SegundaParcelaValor", "SegundaLidaInss" = excluded."SegundaLidaInss",
 			"SegundaLidaIrrf" = excluded."SegundaLidaIrrf", "SegundaLidaLiquido" = excluded."SegundaLidaLiquido",
 			"SegundaLidaFgts" = excluded."SegundaLidaFgts", "AtualizadoEm" = excluded."AtualizadoEm"`,
-			empregoId, ano, tipos.Centavos(g.Inss.Decimal()), tipos.Centavos(g.Irrf.Decimal()), tipos.Centavos(g.Liquido.Decimal()), g.Fgts, agora)
+			empregoId, ano, g.Em, liquido, tipos.Centavos(g.Inss.Decimal()), tipos.Centavos(g.Irrf.Decimal()), liquido, g.Fgts, agora)
 	}
 	if err != nil {
 		return Resposta{}, Anterior{}, fmt.Errorf("gravar o 13º lido: %w", err)
@@ -151,9 +156,9 @@ func (s *Servico) DesfazerLido(ctx context.Context, empregoId int64, a Anterior)
 			"PrimeiraLidaFgts" = ?, "AtualizadoEm" = ? WHERE "EmpregoId" = ? AND "Ano" = ?`, a.em, a.valor, a.campos[0], a.campos[1],
 			tipos.NovaDataHora(s.relogio.Agora()), empregoId, a.Ano)
 	default:
-		_, err = s.db.ExecContext(ctx, `UPDATE "DecimoTerceiro" SET "SegundaLidaInss" = ?, "SegundaLidaIrrf" = ?, "SegundaLidaLiquido" = ?,
-			"SegundaLidaFgts" = ?, "AtualizadoEm" = ? WHERE "EmpregoId" = ? AND "Ano" = ?`, a.campos[0], a.campos[1], a.campos[2], a.campos[3],
-			tipos.NovaDataHora(s.relogio.Agora()), empregoId, a.Ano)
+		_, err = s.db.ExecContext(ctx, `UPDATE "DecimoTerceiro" SET "SegundaParcelaEm" = ?, "SegundaParcelaValor" = ?, "SegundaLidaInss" = ?,
+			"SegundaLidaIrrf" = ?, "SegundaLidaLiquido" = ?, "SegundaLidaFgts" = ?, "AtualizadoEm" = ? WHERE "EmpregoId" = ? AND "Ano" = ?`,
+			a.em, a.valor, a.campos[0], a.campos[1], a.campos[2], a.campos[3], tipos.NovaDataHora(s.relogio.Agora()), empregoId, a.Ano)
 	}
 	if err != nil {
 		return fmt.Errorf("desfazer o 13º lido: %w", err)
@@ -181,7 +186,7 @@ func Comparar(c Calculo, l Lidos) []holerite.Comparacao {
 	if sg := l.Segunda; sg != nil {
 		juntar("INSS do 13º", sg.Inss, c.Inss.Valor.Decimal())
 		juntar("IRRF do 13º", sg.Irrf, c.Irrf.Valor.Decimal())
-		juntar("2ª parcela (líquido)", sg.Liquido, c.Segunda.Valor.Decimal())
+		juntar("2ª parcela (líquido)", sg.Liquido, c.SegundaCalculada.Decimal()) // a lida vale como a informada (#941)
 		if sg.Fgts != nil {
 			juntar("FGTS da 2ª parcela", *sg.Fgts, c.Total.Decimal().Sub(c.Primeira.Valor.Decimal()).Mul(encargos.AliquotaFgts))
 		}

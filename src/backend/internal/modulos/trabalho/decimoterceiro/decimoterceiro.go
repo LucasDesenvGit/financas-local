@@ -39,7 +39,7 @@ type Resposta struct {
 	Lidos Lidos `json:"-"`
 }
 
-// Servico calcula o 13º e guarda a 1ª parcela informada.
+// Servico calcula o 13º e guarda as parcelas informadas.
 type Servico struct {
 	db        *sql.DB
 	empregos  *emprego.Servico
@@ -69,6 +69,7 @@ func (s *Servico) ComFerias(f Ferias) *Servico {
 func Registrar(r modulos.Registrador, s *Servico) {
 	r.HandleFunc("GET /api/trabalho/empregos/{id}/decimo-terceiro/{ano}", s.obterHTTP)
 	r.HandleFunc("PUT /api/trabalho/empregos/{id}/decimo-terceiro/{ano}", s.definirHTTP)
+	r.HandleFunc("PUT /api/trabalho/empregos/{id}/decimo-terceiro/{ano}/segunda", s.definirSegundaHTTP)
 }
 
 var (
@@ -119,11 +120,11 @@ func (s *Servico) Obter(ctx context.Context, empregoId int64, ano int) (Resposta
 	var lidaValor, lidaFgts, liquido, fgtsDaSegunda *tipos.Decimal
 	var inss, irrf tipos.Decimal // o INSS e o IRRF lidos vêm com o líquido; sem a 2ª lida, ficam zero e não são usados
 	err = s.db.QueryRowContext(ctx, `SELECT "PrimeiraParcelaEm", "PrimeiraParcelaValor", "PrimeiraLidaValor", "PrimeiraLidaFgts",
-		COALESCE("SegundaLidaInss", '0'), COALESCE("SegundaLidaIrrf", '0'), "SegundaLidaLiquido", "SegundaLidaFgts" FROM "DecimoTerceiro"
-		WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&entrada.PrimeiraEm, &entrada.PrimeiraValor, &lidaValor, &lidaFgts, &inss, &irrf,
-		&liquido, &fgtsDaSegunda)
+		COALESCE("SegundaLidaInss", '0'), COALESCE("SegundaLidaIrrf", '0'), "SegundaLidaLiquido", "SegundaLidaFgts", "SegundaParcelaEm",
+		"SegundaParcelaValor" FROM "DecimoTerceiro" WHERE "EmpregoId" = ? AND "Ano" = ?`, empregoId, ano).Scan(&entrada.PrimeiraEm,
+		&entrada.PrimeiraValor, &lidaValor, &lidaFgts, &inss, &irrf, &liquido, &fgtsDaSegunda, &entrada.SegundaEm, &entrada.SegundaValor)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return Resposta{}, fmt.Errorf("ler a 1ª parcela: %w", err)
+		return Resposta{}, fmt.Errorf("ler as parcelas: %w", err)
 	}
 	var lidos Lidos
 	if lidaValor != nil {
@@ -154,11 +155,8 @@ func (s *Servico) DefinirPrimeira(ctx context.Context, empregoId int64, ano int,
 	if err != nil {
 		return Resposta{}, err
 	}
-	if valor != nil && (valor.Decimal().IsNegative() || valor.Decimal().GreaterThan(decimal.NewFromInt(10_000_000))) {
-		return Resposta{}, erroDeValidacao("O valor da 1ª parcela vai de R$ 0,00 a R$ 10.000.000,00.")
-	}
-	if em != nil && em.Ano() != ano {
-		return Resposta{}, erroDeValidacao(fmt.Sprintf("A 1ª parcela do 13º de %d é paga em %d.", ano, ano))
+	if err := validarParcela("1ª", ano, em, valor); err != nil {
+		return Resposta{}, err
 	}
 	// A 1ª não passa do total, mas só quando o valor muda (#750): quem informou 3000 e viu o total cair para 2800 (um
 	// holerite apagado) recebia 400 ao trocar só a data, e tinha de corrigir o valor antes.
@@ -174,6 +172,36 @@ func (s *Servico) DefinirPrimeira(ctx context.Context, empregoId int64, ano int,
 		return Resposta{}, fmt.Errorf("gravar a 1ª parcela: %w", err)
 	}
 	return s.Obter(ctx, empregoId, ano)
+}
+
+// DefinirSegunda guarda quando e quanto veio a 2ª parcela (#941), que toma o lugar da calculada; os dois nulos voltam
+// à calculada, até 20/12. Não há teto além do limite: o que veio é o que veio, e a calculada fica ao lado para comparar.
+func (s *Servico) DefinirSegunda(ctx context.Context, empregoId int64, ano int, em *tipos.Data, valor *tipos.Decimal) (Resposta, error) {
+	if _, err := s.Obter(ctx, empregoId, ano); err != nil {
+		return Resposta{}, err
+	}
+	if err := validarParcela("2ª", ano, em, valor); err != nil {
+		return Resposta{}, err
+	}
+	_, err := s.db.ExecContext(ctx, `INSERT INTO "DecimoTerceiro" ("EmpregoId", "Ano", "SegundaParcelaEm", "SegundaParcelaValor", "AtualizadoEm")
+		VALUES (?, ?, ?, ?, ?) ON CONFLICT ("EmpregoId", "Ano") DO UPDATE SET "SegundaParcelaEm" = excluded."SegundaParcelaEm",
+		"SegundaParcelaValor" = excluded."SegundaParcelaValor", "AtualizadoEm" = excluded."AtualizadoEm"`,
+		empregoId, ano, em, valor, tipos.NovaDataHora(s.relogio.Agora()))
+	if err != nil {
+		return Resposta{}, fmt.Errorf("gravar a 2ª parcela: %w", err)
+	}
+	return s.Obter(ctx, empregoId, ano)
+}
+
+// validarParcela: o valor vai de 0 a 10 milhões, e a parcela do 13º de um ano é paga nesse ano.
+func validarParcela(qual string, ano int, em *tipos.Data, valor *tipos.Decimal) error {
+	if valor != nil && (valor.Decimal().IsNegative() || valor.Decimal().GreaterThan(decimal.NewFromInt(10_000_000))) {
+		return erroDeValidacao("O valor da " + qual + " parcela vai de R$ 0,00 a R$ 10.000.000,00.")
+	}
+	if em != nil && em.Ano() != ano {
+		return erroDeValidacao(fmt.Sprintf("A %s parcela do 13º de %d é paga em %d.", qual, ano, ano))
+	}
+	return nil
 }
 
 // ErrInvalido é a família dos erros de validação, para quem chama de fora do pacote (a mensagem é o Error()).
@@ -240,6 +268,22 @@ func (s *Servico) definirHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c, err := s.DefinirPrimeira(r.Context(), id, ano, dto.PrimeiraParcelaEm, dto.PrimeiraParcelaValor)
+	s.responder(w, r, c, err)
+}
+
+func (s *Servico) definirSegundaHTTP(w http.ResponseWriter, r *http.Request) {
+	id, ano, ok := caminho(w, r)
+	if !ok {
+		return
+	}
+	var dto struct {
+		SegundaParcelaEm    *tipos.Data    `json:"segundaParcelaEm"`
+		SegundaParcelaValor *tipos.Decimal `json:"segundaParcelaValor"`
+	}
+	if !respostas.LerJSON(w, r, &dto) {
+		return
+	}
+	c, err := s.DefinirSegunda(r.Context(), id, ano, dto.SegundaParcelaEm, dto.SegundaParcelaValor)
 	s.responder(w, r, c, err)
 }
 

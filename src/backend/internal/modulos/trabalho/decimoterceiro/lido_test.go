@@ -155,7 +155,8 @@ func TestGravarOLidoDa1aParcela(t *testing.T) {
 	}
 }
 
-// A 2ª parcela lida guarda o INSS, o IRRF, o líquido e o FGTS, sem mexer na 1ª; desfeita, a linha some se não havia.
+// A 2ª parcela lida guarda o INSS, o IRRF, o líquido e o FGTS, vale como a 2ª informada (#941) e não mexe na 1ª;
+// desfeita, a linha some se não havia.
 func TestGravarOLidoDa2aParcela(t *testing.T) {
 	t.Parallel()
 	a := novoAmbienteLido(t)
@@ -169,8 +170,15 @@ func TestGravarOLidoDa2aParcela(t *testing.T) {
 		r.Lidos.Segunda.Fgts == nil {
 		t.Fatalf("depois do lido: 1ª %+v, lidos %+v", r.Primeira, r.Lidos)
 	}
+	if !r.Segunda.ValorInformado || r.Segunda.DataInformada || r.Segunda.Valor.String() != "1111.93" {
+		t.Fatalf("a 2ª lida vale como a informada: %+v", r.Segunda)
+	}
 	if descricoes(r) != "INSS do 13º, IRRF do 13º, 2ª parcela (líquido), FGTS da 2ª parcela" {
 		t.Fatalf("comparações = %s", descricoes(r))
+	}
+	// O lido × calculado compara com a 2ª pela conta, e não com a que acabou de virar a informada.
+	if l := r.Comparacoes[2]; l.Calculado.String() != r.SegundaCalculada.String() || l.Calculado.String() == "1111.93" {
+		t.Fatalf("2ª lida × calculada = %+v; calculada %s", l, r.SegundaCalculada)
 	}
 	// A resposta da API leva o lido × calculado, e não o lido cru.
 	corpo := a.chamar("GET", fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2026", a.id), "")
@@ -189,6 +197,37 @@ func TestGravarOLidoDa2aParcela(t *testing.T) {
 	var linhas int
 	if err := a.s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM "DecimoTerceiro"`).Scan(&linhas); err != nil || linhas != 0 {
 		t.Fatalf("linhas do 13º depois de desfazer: %d, %v", linhas, err)
+	}
+}
+
+// A 2ª informada à mão volta com o "Desfazer" do PDF da 2ª, com a data; a data do PDF, quando vem, também vale.
+func TestDesfazerOLidoDa2aDevolveAInformada(t *testing.T) {
+	t.Parallel()
+	a := novoAmbienteLido(t)
+	ctx := t.Context()
+	if _, err := a.s.DefinirSegunda(ctx, a.id, 2026, data(2026, 12, 18), decimalPtr("2000.00")); err != nil {
+		t.Fatal(err)
+	}
+	r, antes, err := a.s.GravarLido(ctx, a.id, 2026, Gravacao{Parcela: 2, Em: data(2026, 12, 19), Liquido: v("1900.00")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Segunda.Valor.String() != "1900.00" || r.Segunda.Data.String() != "2026-12-19" {
+		t.Fatalf("2ª depois do lido = %+v", r.Segunda)
+	}
+	if err := a.s.DesfazerLido(ctx, a.id, antes); err != nil {
+		t.Fatal(err)
+	}
+	if r = a.obter(); r.Segunda.Valor.String() != "2000.00" || r.Segunda.Data.String() != "2026-12-18" || r.Lidos.Segunda != nil {
+		t.Fatalf("2ª depois de desfazer = %+v, lidos %+v", r.Segunda, r.Lidos)
+	}
+	// Limpar a 2ª informada volta à calculada, mesmo com o lido guardado: o lido fica só na comparação.
+	if _, _, err := a.s.GravarLido(ctx, a.id, 2026, Gravacao{Parcela: 2, Liquido: v("1900.00")}); err != nil {
+		t.Fatal(err)
+	}
+	r, err = a.s.DefinirSegunda(ctx, a.id, 2026, nil, nil)
+	if err != nil || r.Segunda.Informada || r.Lidos.Segunda == nil || len(r.Comparacoes) == 0 {
+		t.Fatalf("depois de limpar: %v, 2ª %+v, lidos %+v", err, r.Segunda, r.Lidos)
 	}
 }
 
@@ -234,6 +273,7 @@ func TestGravarOLidoRecusa(t *testing.T) {
 		{"1ª sem data", a.id, 2026, Gravacao{Parcela: 1, Liquido: cem}, "informe a data"},
 		{"1ª com data de outro ano", a.id, 2026, Gravacao{Parcela: 1, Em: data(2025, 11, 30), Liquido: cem}, "é paga em 2026"},
 		{"1ª sem valor", a.id, 2026, Gravacao{Parcela: 1, Em: data(2026, 11, 30)}, "maior que zero"},
+		{"2ª com data de outro ano", a.id, 2026, Gravacao{Parcela: 2, Em: data(2027, 1, 5), Liquido: cem}, "A 2ª parcela do 13º de 2026 é paga em 2026."},
 		{"valor negativo", a.id, 2026, Gravacao{Parcela: 2, Liquido: cem, Inss: v("-1")}, "em centavos"},
 		{"valor com fração de centavo", a.id, 2026, Gravacao{Parcela: 2, Liquido: v("1.005")}, "em centavos"},
 		{"FGTS absurdo", a.id, 2026, Gravacao{Parcela: 2, Liquido: cem, Fgts: decimalPtr("10000000.00")}, "em centavos"},
