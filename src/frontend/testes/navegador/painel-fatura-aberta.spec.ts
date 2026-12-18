@@ -14,29 +14,27 @@ async function cardsPorLinha(page: Page, grade: string): Promise<number[]> {
 
 /**
  * #322: o interruptor "Fatura no Painel" de um cartão, em Contas e cartões, soma a fatura em aberto dele no card
- * "Fatura em aberto", no resumo de Contas e no Painel ("Situação hoje"); "ver detalhes" abre a fatura de cada cartão.
- * Sem erro de console nem bloqueio de CSP, sem alargar a página.
+ * "Fatura em aberto", no resumo de Contas e no Painel ("Situação hoje"). O total, o "ver detalhes" e os links estão no Jest
+ * (regressao/painel-fatura-aberta.spec.ts); aqui, o que só o navegador mede: alvos de 24 px, nenhum card sozinho numa
+ * linha, sem alargar a página, sem erro de console nem bloqueio de CSP.
  */
-test('Contas › "Fatura no Painel" põe a fatura em aberto no card de total, em Contas e no Painel', async ({ page, problemas }) => {
+test('Contas › "Fatura no Painel": alvos de 24 px e grade sem card sozinho, em Contas e no Painel', async ({ page, problemas }) => {
   await page.goto('/contas');
   const interruptor = page.getByRole('switch', { name: 'Fatura no Painel (Cartão Crédito)' });
-  await expect(interruptor).not.toBeChecked();
   const caixa = (await interruptor.locator('xpath=..').boundingBox())!;
   expect(caixa.height).toBeGreaterThanOrEqual(23.5);
   await interruptor.click();
   await expect(interruptor).toBeChecked();
-  await expect(page.locator('.kpis-contas .kpi-fatura-aberta')).toContainText('Fatura em aberto');
+  await expect(page.locator('.kpis-contas .kpi-fatura-aberta')).toBeVisible();
   if ((page.viewportSize()?.width ?? 0) > 760) expect(await cardsPorLinha(page, '.kpis-contas')).not.toContain(1);
 
   await page.goto('/painel');
   const card = page.locator('.kpi-fatura-aberta');
   await expect(card).toHaveCount(1);
   const detalhes = card.getByRole('button', { name: 'ver detalhes' });
-  await expect(detalhes).toHaveAttribute('aria-expanded', 'false');
   expect((await detalhes.boundingBox())!.height).toBeGreaterThanOrEqual(23.5);
   await detalhes.click();
-  await expect(card.getByRole('button', { name: 'esconder detalhes' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(card.getByRole('link', { name: 'Ver as faturas de Cartão Crédito' })).toHaveAttribute('href', '/contas?faturas=3');
+  await expect(card.getByRole('button', { name: 'esconder detalhes' })).toBeVisible();
   // Nenhuma linha com um card sozinho (no celular, um por linha é o normal).
   if ((page.viewportSize()?.width ?? 0) > 760) {
     expect(await cardsPorLinha(page, '.kpis.kpis-equilibrados')).not.toContain(1);
