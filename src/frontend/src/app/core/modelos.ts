@@ -305,6 +305,8 @@ export interface ContaAgendada {
   ultimoPeloCofrinho: PagamentoCofrinho | null;
   /** #691: o último pagamento (recente) que ficou sem despesa, para lançar pelo cofrinho. */
   ultimoSemDespesa?: string | null;
+  /** #935: o empréstimo ou financiamento de que a conta é a parcela; o valor acompanha a parcela atual dele. */
+  emprestimoId: number | null; emprestimoNome: string | null;
 }
 
 /** #691: gasto pago direto de um cofrinho (POST /reservas/saida). */
@@ -328,6 +330,8 @@ export interface SalvarContaAgendada {
   chaveExtrato?: string | null;
   /** #691: "Pago com" este cofrinho da conta (null = o saldo da conta). */
   reservaNome: string | null;
+  /** #935: o empréstimo ou financiamento de que a conta é a parcela (null = valor à mão). */
+  emprestimoId: number | null;
 }
 
 /** Pagamento mensal achado no extrato que ainda não está em Contas a pagar. */

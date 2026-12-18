@@ -249,7 +249,7 @@ func TestContaAgendadaDtoJSON(t *testing.T) {
 	esperado := `{"id":` + strconv.FormatInt(ids["A"], 10) + `,"descricao":"A","valor":1500.0,"proximoVencimento":"2026-10-25","recorrencia":1,` +
 		`"categoriaId":` + strconv.FormatInt(moradia.Id, 10) + `,"categoriaNome":"Moradia","contaId":` + strconv.FormatInt(conta.Id, 10) +
 		`,"contaNome":"Conta principal","ativa":true,"ultimoPagamentoEm":"2026-09-25","diasParaVencer":3,"dataLimite":null,` +
-		`"pagamentosRestantes":null,"encerrada":false,"formaCobranca":1,"textoCobranca":"ALUGUEL","observacao":"dia 25"}`
+		`"pagamentosRestantes":null,"encerrada":false,"formaCobranca":1,"textoCobranca":"ALUGUEL","observacao":"dia 25","emprestimoId":null,"emprestimoNome":null}`
 	if obtido := comoJSON(t, a); obtido != esperado {
 		t.Errorf("JSON = %s\nesperado %s", obtido, esperado)
 	}

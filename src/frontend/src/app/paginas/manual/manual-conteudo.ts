@@ -1007,6 +1007,23 @@ export const MANUAL: CapituloManual[] = [
         ]
       },
       {
+        id: 'parcela-emprestimo',
+        titulo: 'Prestação de empréstimo ou financiamento',
+        paraQueServe: 'Manter o valor da prestação igual à parcela atual do contrato, que muda todo mês.',
+        topicos: [
+          'Editar a conta da prestação → escolha o contrato em “Parcela de empréstimo ou financiamento”.',
+          'O valor passa a ser a parcela atual do contrato e não se edita à mão.',
+          'A cada sincronização, o valor acompanha a parcela nova.'
+        ],
+        abrir: [{ rotulo: 'Abrir Contas a pagar', rota: '/contas-a-pagar' }],
+        detalhes: [
+          'A lista aparece só com contratos do Open Finance em Empréstimos e financiamentos.',
+          'A parcela atual é a mesma da aba Empréstimos e financiamentos: a última parcela paga.',
+          'Contrato que some da conexão: a conta fica com o último valor e volta a ser editável.',
+          'Para voltar ao valor à mão, escolha “Nenhum”.'
+        ]
+      },
+      {
         id: 'assinaturas-recorrentes',
         titulo: 'Assinaturas e recorrentes: onde cada cobrança cai',
         paraQueServe: 'Ver qual assinatura cai em qual cartão e quanto vai por mês.',

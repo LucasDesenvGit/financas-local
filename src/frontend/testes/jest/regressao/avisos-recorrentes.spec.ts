@@ -26,7 +26,7 @@ describe('Regressão: avisos das recorrentes (#158)', () => {
         provide: ApiService,
         useValue: {
           contasAgendadas: () => of(itens), avisosContasAgendadas: () => of(avisos), sugestoesContasAgendadas: () => of([]),
-          contas: () => of([]), categorias: () => of([]), reservas: () => of([]),
+          contas: () => of([]), categorias: () => of([]), reservas: () => of([]), emprestimos: () => of({ contratos: [] }),
           atualizarContaAgendada: (id: number, dto: SalvarContaAgendada) => { salvos.push([id, dto]); return of(undefined); }
         }
       }]

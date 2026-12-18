@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ApiService } from '../../../src/app/core/api.service';
-import { ContaAgendada, FormaCobranca, Recorrencia, SalvarContaAgendada, SugestaoContaAgendada } from '../../../src/app/core/modelos';
+import {
+  ContaAgendada, Emprestimo, FormaCobranca, Recorrencia, SalvarContaAgendada, SugestaoContaAgendada
+} from '../../../src/app/core/modelos';
 import { ContasAgendadasComponent } from '../../../src/app/paginas/movimentacao/contas-agendadas.component';
 
 /** Sugestão de exemplo: escola paga todo dia 10, valor fixo. Os testes mudam só o que importa para cada caso. */
@@ -24,15 +26,16 @@ export function contaAgendada(campos: Partial<ContaAgendada> = {}): ContaAgendad
     id: 1, descricao: 'Escola', valor: 1450, proximoVencimento: '2026-11-10', recorrencia: Recorrencia.Mensal,
     categoriaId: null, categoriaNome: null, contaId: null, contaNome: null, ativa: true, ultimoPagamentoEm: null,
     diasParaVencer: 25, dataLimite: null, pagamentosRestantes: null, encerrada: false, formaCobranca: FormaCobranca.AMao,
-    textoCobranca: null, observacao: null, reservaNome: null, ultimoPeloCofrinho: null, ...campos
+    textoCobranca: null, observacao: null, reservaNome: null, ultimoPeloCofrinho: null, emprestimoId: null, emprestimoNome: null,
+    ...campos
   };
 }
 
 /**
  * Abre Contas a pagar com a API falsa; `sugestoes` = o que GET /contas-agendadas/sugestoes devolve (ou um erro),
- * `itens` = a lista. `salvos` guarda cada corpo enviado ao criar/editar; `ligadas`, cada "é a mesma"; `desligadas`, cada "Desfazer" dele.
+ * `itens` = a lista, `contratos` = os empréstimos e financiamentos (#935). `salvos` guarda cada corpo enviado ao criar/editar; `ligadas`, cada "é a mesma"; `desligadas`, cada "Desfazer" dele.
  */
-export function abrirContasAPagar(sugestoes: SugestaoContaAgendada[] | 'erro', itens: ContaAgendada[] = []) {
+export function abrirContasAPagar(sugestoes: SugestaoContaAgendada[] | 'erro', itens: ContaAgendada[] = [], contratos: Emprestimo[] = []) {
   const salvos: SalvarContaAgendada[] = [];
   /** #205: cada "é a mesma" enviado (id da conta a pagar e a chave da sugestão). */
   const ligadas: { id: number; chaveExtrato: string }[] = [];
@@ -52,6 +55,7 @@ export function abrirContasAPagar(sugestoes: SugestaoContaAgendada[] | 'erro', i
           contas: () => of([]),
           categorias: () => of([]),
           reservas: () => of([]),
+          emprestimos: () => of({ contratos }),
           sugestoesContasAgendadas: () => (sugestoes === 'erro' ? throwError(() => new Error('falhou')) : of(sugestoes))
         }
       }

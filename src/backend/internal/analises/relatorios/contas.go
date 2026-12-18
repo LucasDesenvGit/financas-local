@@ -50,6 +50,9 @@ type ContaAgendadaDto struct {
 	FormaCobranca       int64         `json:"formaCobranca"`
 	TextoCobranca       *string       `json:"textoCobranca"`
 	Observacao          *string       `json:"observacao"`
+	// EmprestimoId e EmprestimoNome (#935): o contrato de que a conta é a parcela; o valor acompanha a parcela dele.
+	EmprestimoId   *int64  `json:"emprestimoId"`
+	EmprestimoNome *string `json:"emprestimoNome"`
 }
 
 // ContasAgendadas são as contas a pagar, pelo vencimento mais próximo (empate: a ordem do Id).
@@ -65,10 +68,11 @@ func (s *Servico) ContasAgendadas(ctx context.Context, proximosDias *int) ([]Con
 	hoje := s.hoje()
 	consulta := `SELECT c."Id", c."Descricao", c."Valor", c."ProximoVencimento", c."Recorrencia", c."CategoriaId",
 		cat."Nome", c."ContaId", conta."Nome", c."Ativa", c."UltimoPagamentoEm", c."DataLimite", c."FormaCobranca",
-		c."TextoCobranca", c."Observacao"
+		c."TextoCobranca", c."Observacao", c."EmprestimoId", e."Produto"
 		FROM "ContaAgendada" c
 		LEFT JOIN "Categoria" cat ON cat."Id" = c."CategoriaId"
-		LEFT JOIN "Conta" conta ON conta."Id" = c."ContaId" `
+		LEFT JOIN "Conta" conta ON conta."Id" = c."ContaId"
+		LEFT JOIN "Emprestimo" e ON e."Id" = c."EmprestimoId" `
 	var argumentos []any
 	if proximosDias != nil {
 		// O número do dia de chegada é conferido (0 a MaxDayNumber), sem estourar com um int grande.
@@ -92,7 +96,7 @@ func (s *Servico) ContasAgendadas(ctx context.Context, proximosDias *int) ([]Con
 		var ultimo, limite sql.Null[tipos.Data]
 		if err := linhas.Scan(&c.Id, &c.Descricao, &c.Valor, &c.ProximoVencimento, &c.Recorrencia, &c.CategoriaId,
 			&c.CategoriaNome, &c.ContaId, &c.ContaNome, &c.Ativa, &ultimo, &limite, &c.FormaCobranca, &c.TextoCobranca,
-			&c.Observacao); err != nil {
+			&c.Observacao, &c.EmprestimoId, &c.EmprestimoNome); err != nil {
 			return nil, fmt.Errorf("ler conta a pagar: %w", err)
 		}
 		if ultimo.Valid {
