@@ -140,6 +140,9 @@ func (s *Servico) avisarDecimo(ctx context.Context, e emprego.Emprego, p *Previa
 			emReais(atual.Primeira.Valor.Decimal())))
 	case d.Parcela == 2 && atual.Lidos.Segunda != nil:
 		p.Avisos = append(p.Avisos, fmt.Sprintf("O 13º de %d já tem a 2ª parcela lida de um PDF: o lido de agora vai trocá-la.", d.Ano))
+	case d.Parcela == 2 && atual.Segunda.ValorInformado:
+		p.Avisos = append(p.Avisos, fmt.Sprintf("A 2ª parcela do 13º de %d que você informou (%s) vai ser trocada pelo lido.", d.Ano,
+			emReais(atual.Segunda.Valor.Decimal())))
 	}
 	c := confirmacaoDaPrevia(*p, tipos.NovaData(d.Ano, 12, 1))
 	calculo, err := montar(e, c)
@@ -164,7 +167,10 @@ func confirmacaoDaPrevia(p Previa, mes tipos.Data) Confirmacao {
 // que o PDF imprime (ou 8% da base do FGTS impressa): sem ele, fica nulo, e o FGTS do 13º segue estimado. Os 8% dos
 // proventos do holerite comum não valem aqui: o da 2ª parcela daria 8% do 13º inteiro, e a 1ª já teria o dela.
 func gravacaoDoDecimo(c Confirmacao, calculo holerite.Calculo, parcela int, em *tipos.Data) decimoterceiro.Gravacao {
-	g := decimoterceiro.Gravacao{Parcela: parcela, Em: em, Liquido: calculo.Liquido}
+	g := decimoterceiro.Gravacao{Parcela: parcela, Liquido: calculo.Liquido}
+	if parcela == 1 { // a data sugerida é a da 1ª (o fim do mês lido, ou 30/11); a 2ª lida fica sem data, como a tela manda
+		g.Em = em
+	}
 	inss, irrf := decimal.Zero, decimal.Zero
 	for _, l := range calculo.Descontos {
 		switch l.Tipo {

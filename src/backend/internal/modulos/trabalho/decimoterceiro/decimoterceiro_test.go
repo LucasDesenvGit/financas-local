@@ -122,6 +122,42 @@ func TestCalcularDecimo(t *testing.T) {
 	}
 }
 
+// #941: a 2ª que veio toma o lugar da calculada; a calculada e o líquido continuam pela conta, para comparar.
+func TestCalcularComASegundaInformada(t *testing.T) {
+	t.Parallel()
+	ti, tr := tabelas(t)
+	base := Entrada{Ano: 2026, Avos: 12, SalarioBase: v("6000.00"), Inss: ti, Irrf: tr}
+	casos := []struct {
+		nome                                     string
+		em                                       *tipos.Data
+		valor, primeira                          *tipos.Decimal
+		segunda, data, calculada, recebido, exc  string
+		informada, valorInformado, dataInformada bool
+	}{
+		{"nada informado", nil, nil, nil, "1973.39", "2026-12-20", "1973.39", "4973.39", "0.00", false, false, false},
+		{"data e valor", data(2026, 12, 18), decimalPtr("1950.00"), nil, "1950.00", "2026-12-18", "1973.39", "4950.00", "0.00", true, true, true},
+		{"só o valor", nil, decimalPtr("1950.00"), nil, "1950.00", "2026-12-20", "1973.39", "4950.00", "0.00", true, true, false},
+		{"só a data", data(2026, 12, 18), nil, nil, "1973.39", "2026-12-18", "1973.39", "4973.39", "0.00", true, false, true},
+		// A 1ª passou do líquido (4973,39): sem a 2ª, o excedente aparece; com ela, o que veio já diz como ficou.
+		{"1ª maior que o líquido, sem a 2ª", nil, nil, decimalPtr("5000.00"), "0.00", "2026-12-20", "0.00", "5000.00", "26.61", false, false, false},
+		{"1ª maior que o líquido, com a 2ª", nil, decimalPtr("0.00"), decimalPtr("5000.00"), "0.00", "2026-12-20", "0.00", "5000.00", "0.00", true, true, false},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			t.Parallel()
+			e := base
+			e.SegundaEm, e.SegundaValor, e.PrimeiraValor = c.em, c.valor, c.primeira
+			r := Calcular(e)
+			got := fmt.Sprintln(r.Segunda.Valor, r.Segunda.Data, r.SegundaCalculada, r.Recebido, r.Excedente, r.Segunda.Informada,
+				r.Segunda.ValorInformado, r.Segunda.DataInformada, r.Liquido)
+			quer := fmt.Sprintln(c.segunda, c.data, c.calculada, c.recebido, c.exc, c.informada, c.valorInformado, c.dataInformada, "4973.39")
+			if got != quer {
+				t.Fatalf("2ª = %s; quer %s", got, quer)
+			}
+		})
+	}
+}
+
 func TestDecimoPelaApi(t *testing.T) {
 	t.Parallel()
 	db := testeapoio.NovoBancoVazio(t)
@@ -188,6 +224,24 @@ func TestDecimoPelaApi(t *testing.T) {
 		t.Fatalf("1ª depois de limpar = %+v", c.Primeira)
 	}
 
+	// #941: a 2ª que veio, pela rota dela, sem mexer na 1ª; nulos voltam à calculada.
+	segunda := caminho + "/segunda"
+	ler(chamar("PUT", caminho, `{"primeiraParcelaEm":"2026-07-10","primeiraParcelaValor":2800}`))
+	c = ler(chamar("PUT", segunda, `{"segundaParcelaEm":"2026-12-18","segundaParcelaValor":2100.5}`))
+	if !c.Segunda.Informada || !c.Segunda.ValorInformado || !c.Segunda.DataInformada || c.Segunda.Valor.String() != "2100.50" ||
+		c.Segunda.Data.String() != "2026-12-18" || c.Recebido.String() != "4900.50" || c.Primeira.Valor.String() != "2800.00" {
+		t.Fatalf("com a 2ª informada = %+v", c.Calculo)
+	}
+	// Gravar a 1ª de novo não apaga a 2ª.
+	if c = ler(chamar("PUT", caminho, `{"primeiraParcelaEm":"2026-07-10","primeiraParcelaValor":2700}`)); c.Segunda.Valor.String() != "2100.50" {
+		t.Fatalf("2ª depois de mudar a 1ª = %+v", c.Segunda)
+	}
+	c = ler(chamar("PUT", segunda, `{"segundaParcelaEm":null,"segundaParcelaValor":null}`))
+	if c.Segunda.Informada || c.Segunda.Valor.String() != c.SegundaCalculada.String() || c.Segunda.Data.String() != "2026-12-20" {
+		t.Fatalf("2ª depois de limpar = %+v", c.Segunda)
+	}
+	chamar("PUT", caminho, `{"primeiraParcelaEm":null,"primeiraParcelaValor":null}`).ConferirStatus(t, http.StatusOK)
+
 	// Saiu no ano: o salário base é o do mês da saída e a resposta diz a saída.
 	saiu := criar(`{"empregador":"S","admissao":"2020-01-01","saida":"2026-08-20","salarioBruto":6000}`)
 	c = ler(chamar("GET", fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2026", saiu), ""))
@@ -210,6 +264,12 @@ func TestDecimoPelaApi(t *testing.T) {
 		{"1ª maior que o 13º", "PUT", caminho, `{"primeiraParcelaValor":6039.15}`, 400, "A 1ª parcela não passa do 13º do ano inteiro (R$ 6.039,14)."},
 		{"JSON quebrado", "PUT", caminho, `{"primeira`, 400, respostas.MensagemFormatoEsperado},
 		{"PUT no PJ", "PUT", fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2026", pj), `{"primeiraParcelaValor":1}`, 400, MensagemSemDecimo},
+		{"2ª negativa", "PUT", segunda, `{"segundaParcelaValor":-0.01}`, 400, "O valor da 2ª parcela vai de R$ 0,00 a R$ 10.000.000,00."},
+		{"2ª absurda", "PUT", segunda, `{"segundaParcelaValor":10000000.01}`, 400, "O valor da 2ª parcela vai de R$ 0,00 a R$ 10.000.000,00."},
+		{"2ª em outro ano", "PUT", segunda, `{"segundaParcelaEm":"2027-01-05"}`, 400, "A 2ª parcela do 13º de 2026 é paga em 2026."},
+		{"2ª com JSON quebrado", "PUT", segunda, `{"segunda`, 400, respostas.MensagemFormatoEsperado},
+		{"2ª no PJ", "PUT", fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2026/segunda", pj), `{"segundaParcelaValor":1}`, 400, MensagemSemDecimo},
+		{"2ª fora do ano", "PUT", fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2023/segunda", id), `{"segundaParcelaValor":1}`, 400, MensagemForaDoAno},
 	}
 	for _, k := range casos {
 		t.Run(k.nome, func(t *testing.T) {
@@ -222,6 +282,7 @@ func TestDecimoPelaApi(t *testing.T) {
 		fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/abc", id), fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/1899", id),
 		fmt.Sprintf("/api/trabalho/empregos/%d/decimo-terceiro/2201", id)} {
 		chamar("GET", p, "").ConferirStatus(t, http.StatusNotFound)
+		chamar("PUT", p+"/segunda", `{"segundaParcelaValor":1}`).ConferirStatus(t, http.StatusNotFound)
 	}
 	// Saiu em março de 2025: o mês base tem tabela do INSS (2025), mas não do IRRF (desde maio de 2025).
 	marco := criar(`{"empregador":"M","admissao":"2020-01-01","saida":"2025-03-31","salarioBruto":3000}`)
