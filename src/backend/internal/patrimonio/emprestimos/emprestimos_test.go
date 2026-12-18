@@ -378,3 +378,59 @@ func TestAtualizarContasAPagar(t *testing.T) {
 		})
 	}
 }
+
+// execQueFalha é o banco de verdade, mas a gravação de número falhaNa (a partir de 1) devolve erro.
+type execQueFalha struct {
+	banco.DBTX
+	falhaNa  int
+	gravadas *int
+}
+
+func (e execQueFalha) ExecContext(ctx context.Context, consulta string, args ...any) (sql.Result, error) {
+	*e.gravadas++
+	if *e.gravadas == e.falhaNa {
+		return nil, errDeTeste
+	}
+	return e.DBTX.ExecContext(ctx, consulta, args...)
+}
+
+// AtualizarContasAPagar (#935) devolve o erro de cada passo, embrulhado, e não um número de contas pela metade.
+func TestAtualizarContasAPagarComErro(t *testing.T) {
+	t.Parallel()
+	preparar := func(t *testing.T) *sql.DB {
+		db := testeapoio.NovoBancoVazio(t)
+		fab := testeapoio.NovaFabrica(t, db, testeapoio.RelogioDosTestes())
+		contrato := fab.Emprestimo(fab.ConexaoBancaria(), func(e *testeapoio.Emprestimo) { e.ValorParcela = new(dec("900.00")) })
+		fab.ContaAgendada(func(c *testeapoio.ContaAgendada) { c.EmprestimoId = &contrato.Id })
+		return db
+	}
+	falhaNa := func(n int) func(*sql.DB) banco.DBTX {
+		return func(db *sql.DB) banco.DBTX { return execQueFalha{db, n, new(int)} }
+	}
+	casos := []struct {
+		nome    string
+		banco   func(*sql.DB) banco.DBTX
+		estraga string
+		causa   error
+	}{
+		{"desligar as de contrato que saiu", falhaNa(1), "", errDeTeste},
+		{"ler as contas ligadas", func(db *sql.DB) banco.DBTX { return bancoQueFalha{db} }, "", errDeTeste},
+		{"gravar o valor novo", falhaNa(2), "", errDeTeste},
+		{"parcela fora do formato", func(db *sql.DB) banco.DBTX { return db }, `UPDATE Emprestimo SET ValorParcela = 'metade'`, nil},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			t.Parallel()
+			db := preparar(t)
+			if c.estraga != "" {
+				if _, err := db.ExecContext(t.Context(), c.estraga); err != nil {
+					t.Fatal(err)
+				}
+			}
+			n, err := NovoServico(c.banco(db)).AtualizarContasAPagar(t.Context())
+			if err == nil || n != 0 || (c.causa != nil && !errors.Is(err, c.causa)) {
+				t.Errorf("AtualizarContasAPagar = %d, %v; esperado 0 e o erro", n, err)
+			}
+		})
+	}
+}
