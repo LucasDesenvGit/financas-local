@@ -24,7 +24,7 @@ movimentacao/contasagendadas    84.7
 patrimonio/cotacoes             95.2
 patrimonio/cripto               86.5
 plataforma/desfazer             100.0
-patrimonio/emprestimos          93.2
+patrimonio/emprestimos          93.1
 plataforma/erros                93.3
 movimentacao/extrato            95.4
 movimentacao/faturas            94.2
