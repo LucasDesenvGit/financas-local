@@ -3,7 +3,7 @@ import { expect, test } from './base';
 /**
  * #631 (ADR 0057): o "Excluir" do card da meta pergunta pela janela do site, e não pelo confirm() do navegador.
  * A janela é um alertdialog com o nome da meta, o foco começa no Cancelar, Cancelar e Esc não apagam nada, e
- * "Excluir" (vermelho) manda o DELETE. Sem erro de console nem de CSP. Nenhum diálogo nativo do navegador pode abrir.
+ * "Excluir" manda o DELETE. O papel, o verbo e a cor do botão estão no Jest (usabilidade/confirmacao.spec.ts). Sem erro de console nem de CSP. Nenhum diálogo nativo do navegador pode abrir.
  */
 test('Metas › Excluir no card pede confirmação no modal do site', async ({ page, api, problemas }) => {
   const nativos: string[] = [];
@@ -16,7 +16,6 @@ test('Metas › Excluir no card pede confirmação no modal do site', async ({ p
   await expect(janela).toBeVisible();
   await expect(janela).toContainText('Excluir a meta “Viagem”?');
   await expect(janela.getByRole('button', { name: 'Cancelar' })).toBeFocused();
-  await expect(janela.getByRole('button', { name: 'Excluir', exact: true })).toHaveClass(/botao-perigo/);
 
   // Cancelar e Esc fecham sem apagar.
   await janela.getByRole('button', { name: 'Cancelar' }).click();
