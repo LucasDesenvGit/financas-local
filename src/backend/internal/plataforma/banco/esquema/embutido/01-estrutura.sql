@@ -420,6 +420,9 @@ CREATE TABLE IF NOT EXISTS ContaAgendada
     -- #691: o dia em que o "Pago com" foi marcado. A baixa automática só pega os vencimentos a partir dele, para não
     -- lançar despesas em meses passados ao cadastrar uma conta com o vencimento antigo. NULL = sem limite.
     ReservaDesde        TEXT    NULL,
+    -- #935: o contrato (Emprestimo) de que esta conta é a parcela. Ligada, o Valor acompanha a parcela atual do
+    -- contrato a cada sincronização. NULL = valor à mão.
+    EmprestimoId        INTEGER NULL,
     -- Preenchido pela API (ContaAgendada.CriadoEm = DateTime.UtcNow); sem DEFAULT no banco.
     CriadoEm            TEXT    NOT NULL,
     CONSTRAINT CK_ContaAgendada_Recorrencia CHECK (Recorrencia IN (0, 1, 2)),

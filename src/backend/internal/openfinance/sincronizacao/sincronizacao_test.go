@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -502,6 +503,36 @@ func TestRemoveOQueSumiuDaPluggy(t *testing.T) {
 		if n := c.valor(t, `SELECT COUNT(*) FROM "`+tabela+`"`); n != "0" {
 			t.Errorf("%s: %s linhas", tabela, n)
 		}
+	}
+}
+
+// Regra (#935): a sincronização põe a parcela atual do contrato nas contas a pagar ligadas a ele; o contrato que some
+// da Pluggy desliga a conta, que fica com o último valor.
+func TestContaAPagarLigadaFicaComAParcelaDoContrato(t *testing.T) {
+	t.Parallel()
+	c := novoCenario(t)
+	c.pluggyCompleta(t)
+	c.sincronizar(t)
+	var contrato int64
+	if err := c.db.QueryRow(`SELECT "Id" FROM "Emprestimo" WHERE "PluggyLoanId" = 'emp-1'`).Scan(&contrato); err != nil {
+		t.Fatal(err)
+	}
+	conta := c.fab.ContaAgendada(func(a *testeapoio.ContaAgendada) {
+		a.Valor, a.EmprestimoId = testeapoio.Valor("2000.00"), &contrato
+	})
+	consulta := `SELECT "Valor" || ' ' || COALESCE("EmprestimoId", 'sem contrato') FROM "ContaAgendada" WHERE "Id" = ` + strconv.FormatInt(conta.Id, 10)
+	if r := c.sincronizar(t); !r.Sucesso {
+		t.Fatalf("resultado = %+v", r)
+	}
+	if v := c.valor(t, consulta); v != "1890.13 "+strconv.FormatInt(contrato, 10) {
+		t.Errorf("depois da sincronização: %s, esperado a parcela 1890.13 do contrato %d", v, contrato)
+	}
+	c.falsa.Em("GET", "/loans", testeapoio.RespostaDeFora{Corpo: `{"totalPages":1,"results":[]}`})
+	if r := c.sincronizar(t); !r.Sucesso {
+		t.Fatalf("resultado = %+v", r)
+	}
+	if v := c.valor(t, consulta); v != "1890.13 sem contrato" {
+		t.Errorf("depois que o contrato sumiu: %s, esperado 1890.13 sem contrato", v)
 	}
 }
 

@@ -304,3 +304,77 @@ func TestDadoForaDoFormatoViraErro(t *testing.T) {
 		})
 	}
 }
+
+// Regra de AtualizarContasAPagar (#935): a conta a pagar ligada a um contrato fica com a parcela atual dele; contrato
+// sem parcela (ou com zero) deixa o valor; conta sem contrato não muda; contrato que saiu desliga a conta.
+func TestAtualizarContasAPagar(t *testing.T) {
+	t.Parallel()
+	db := testeapoio.NovoBancoVazio(t)
+	fab := testeapoio.NovaFabrica(t, db, testeapoio.RelogioDosTestes())
+	conexao := fab.ConexaoBancaria()
+	contrato := func(parcela *string) int64 {
+		return fab.Emprestimo(conexao, func(e *testeapoio.Emprestimo) {
+			e.Natureza = NaturezaFinanciamento
+			if parcela != nil {
+				e.ValorParcela = new(dec(*parcela))
+			}
+		}).Id
+	}
+	conta := func(valor string, emprestimo *int64) int64 {
+		return fab.ContaAgendada(func(c *testeapoio.ContaAgendada) {
+			c.Valor = dec(valor)
+			c.EmprestimoId = emprestimo
+		}).Id
+	}
+	habitacional := contrato(new("2789.45"))
+	semParcela := contrato(nil)
+	parcelaZero := contrato(new("0.00"))
+	saiu := contrato(new("500.00"))
+
+	ligada := conta("2800.00", &habitacional)
+	jaIgual := conta("2789.45", &habitacional)
+	ligadaSemParcela := conta("300.00", &semParcela)
+	ligadaParcelaZero := conta("300.00", &parcelaZero)
+	avulsa := conta("150.00", nil)
+	orfa := conta("480.00", &saiu)
+	if _, err := db.Exec(`DELETE FROM "Emprestimo" WHERE "Id" = ?`, saiu); err != nil {
+		t.Fatal(err)
+	}
+
+	mudaram, err := NovoServico(db).AtualizarContasAPagar(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mudaram != 1 {
+		t.Errorf("AtualizarContasAPagar = %d contas mudadas, esperado 1", mudaram)
+	}
+	esperado := []struct {
+		nome       string
+		id         int64
+		valor      string
+		emprestimo *int64
+	}{
+		{"ligada fica com a parcela", ligada, "2789.45", &habitacional},
+		{"já igual não muda", jaIgual, "2789.45", &habitacional},
+		{"contrato sem parcela deixa o valor", ligadaSemParcela, "300.00", &semParcela},
+		{"parcela zero deixa o valor", ligadaParcelaZero, "300.00", &parcelaZero},
+		{"sem contrato não muda", avulsa, "150.00", nil},
+		{"contrato que saiu desliga e deixa o valor", orfa, "480.00", nil},
+	}
+	for _, e := range esperado {
+		t.Run(e.nome, func(t *testing.T) {
+			var valor tipos.Decimal
+			var emprestimo *int64
+			if err := db.QueryRow(`SELECT "Valor", "EmprestimoId" FROM "ContaAgendada" WHERE "Id" = ?`, e.id).
+				Scan(&valor, &emprestimo); err != nil {
+				t.Fatal(err)
+			}
+			if valor.Decimal().Cmp(dec(e.valor).Decimal()) != 0 {
+				t.Errorf("valor = %s, esperado %s", valor, e.valor)
+			}
+			if !tipos.MesmoId(emprestimo, e.emprestimo) {
+				t.Errorf("emprestimoId = %v, esperado %v", emprestimo, e.emprestimo)
+			}
+		})
+	}
+}
