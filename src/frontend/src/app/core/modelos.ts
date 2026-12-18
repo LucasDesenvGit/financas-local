@@ -1017,7 +1017,11 @@ export interface ParcelaDecimo {
 export interface DecimoTerceiro {
   ano: number; avos: number; salarioBase: number; mediaVariaveis: number; total: number;
   primeira: ParcelaDecimo; inss: CalculoInss; irrf: CalculoIrrf; segunda: ParcelaDecimo; liquido: number;
-  /** A 1ª informada passou do 13º líquido: a 2ª fica zero e a empresa desconta isto. */
+  /** #941: a 2ª pela conta (líquido − 1ª), mesmo com a 2ª informada, para comparar. */
+  segundaCalculada: number;
+  /** 1ª + 2ª (com a 2ª informada, o que veio de fato). */
+  recebido: number;
+  /** A 1ª informada passou do 13º líquido: a 2ª fica zero e a empresa desconta isto (zero com a 2ª informada). */
   excedente: number;
   /** Os meses do ano com holerite calculado: os outros entram como zero na média das horas extras. */
   mesesComHolerite: number;

@@ -10,7 +10,7 @@ As pastas separam **quem roda** (#154, #655):
 | `geral/` | O que quem **instala** roda, em bash, no Linux e no macOS. No Windows, só o `2-criar-banco.sh` e o `4-backup.sh` rodam em bash (Git Bash); o `instalar.sh`, o `3-publicar-atualizar.sh` e o `parar.sh` repassam para o PowerShell. |
 | `windows/`, `linux/` | O que só funciona num dos dois. No Windows, a instalação existe só em PowerShell: o `.ps1` daqui e o `.msi` ([ADR 0012](../docs/adr/0012-instalador-do-windows-em-powershell.md), [0029](../docs/adr/0029-instalador-msi-com-wix-gerado-pela-ci.md)). |
 | `dev/` | Ferramentas de quem **desenvolve**, rodadas à mão (a CI usa algumas). |
-| `ci/` | O que a **CI** roda, por assunto: `versao/`, `go/`, `front/` e `banco/`. Cada um pode ser rodado à mão, na pasta do repositório (o cabeçalho de cada arquivo diz como). |
+| `ci/` | O que a **CI** roda, por assunto: `versao/`, `go/` e `front/`. Cada um pode ser rodado à mão, na pasta do repositório (o cabeçalho de cada arquivo diz como). |
 
 Os `.cmd` (`instalar-windows.cmd`, `parar-windows.cmd`) ficam na raiz do repositório, porque são a porta de entrada de
 quem não usa terminal.
@@ -77,15 +77,14 @@ Na raiz de `ci/`:
 
 | Script | O que faz | Quem roda |
 |---|---|---|
-| `verificar-changelog.py` | Confere o formato de cada arquivo de `changelog.d/` (um título de tipo, entradas, sem versão), exige o arquivo em PR `feat` e `fix` (com `BASE` e `TITULO_PR`); não confere o `CHANGELOG.md` (só o `cmd/versao -publicar` o escreve, #721); avisa (sem barrar) a entrada com mais de ~60 palavras fora do "Técnico" (#722). O teste é o `test_verificar_changelog.py`. | CI (job "manual do site e changelog.d"); pessoa |
-| `notas.sh` | Notas dos Releases do GitHub, no limite de 125 mil caracteres, sem o sub-item "Técnico" (#722): `--versao` (tag `vX.Y.Z`, #641, do `CHANGELOG.md`, mais as PRs da versão sem arquivo em `changelog.d/`, pelo título, do `go run ./cmd/versao -sem-changelog`, #757) e `--desenvolvimento` (pré-lançamento, #294 e #600; antes do `CHANGELOG.md`, as seções do que ainda não foi publicado, que o `go run ./cmd/versao -changelog` monta de `changelog.d/`). O teste é o `test_notas.py`, que cobre os dois modos. | CI (workflow "Versão") |
+| `verificar-changelog.py` | Confere o formato de cada arquivo de `changelog.d/` (um título de tipo, entradas, sem versão), exige o arquivo em PR `feat` e `fix` (com `BASE` e `TITULO_PR`); não confere o `CHANGELOG.md` (só o `cmd/versao -publicar` o escreve, #721); avisa (sem barrar) a entrada com mais de ~60 palavras fora do "Técnico" (#722). | CI (job "manual do site e changelog.d"); pessoa |
+| `notas.sh` | Notas dos Releases do GitHub, no limite de 125 mil caracteres, sem o sub-item "Técnico" (#722): `--versao` (tag `vX.Y.Z`, #641, do `CHANGELOG.md`, mais as PRs da versão sem arquivo em `changelog.d/`, pelo título, do `go run ./cmd/versao -sem-changelog`, #757) e `--desenvolvimento` (pré-lançamento, #294 e #600; antes do `CHANGELOG.md`, as seções do que ainda não foi publicado, que o `go run ./cmd/versao -changelog` monta de `changelog.d/`). | CI (workflow "Versão") |
 
 `ci/go/` (back-end e gerenciador em Go, [ADR 0051](../docs/adr/0051-testes-do-back-end-em-go-cada-regra-com-teste.md)):
 
 | Script | O que faz | Quem roda |
 |---|---|---|
-| `verificar-regras-go.py` | As regras de ouro (`float64`, `time.Now()`, `time.Sleep` em teste, #457), com as exceções em `regras-go-excecoes.txt`. O teste é o `test_verificar_regras_go.py`. | CI |
-| `verificar-cobertura-go.py` | Catraca da cobertura: o piso de cada pacote (`src/backend/cobertura-minima.txt`) só sobe (#370). | CI |
+| `verificar-regras-go.py` | As regras de ouro (`float64`, `time.Now()`, `time.Sleep` em teste, #457), com as exceções em `regras-go-excecoes.txt`. | CI |
 | `verificar-tempo-testes-go.py` | Trava de tempo dos testes do Go: por teste, por pacote e da suíte (#371). | CI |
 | `mutacao-go.py` | Teste de mutação (gremlins) nos pacotes das listas `mutacao-go.txt` e `mutacao-gerenciador-go.txt`, com os equivalentes (`*-equivalentes.txt`) e os fora de propósito (`mutacao-go-fora.txt`). `--conferir-lista` só confere a lista (#373, #456); `--grupos` e `--grupo` dividem a medição por área, um job por grupo no workflow (#673). O pacote novo, fora das duas listas, é medido sem piso, com o aviso da linha a pôr (#716). O teste é o `test_mutacao_go.py`. | CI (workflow "Teste de mutação (Go)"); pessoa |
 
@@ -93,12 +92,4 @@ Na raiz de `ci/`:
 
 | Script | O que faz | Quem roda |
 |---|---|---|
-| `verificar-tempo-testes.py` | Trava de tempo do Jest, por arquivo e da suíte (#204). | CI |
-| `verificar-cache-estaticos.py` | Confere que a regra do cache longo aceita o hash do build do Angular e nada além (#305). | CI |
 | `verificar-manual.py` | Avisa quando o PR mexe no que o usuário vê e não atualiza o Manual (#177). | CI |
-
-`ci/banco/` (banco):
-
-| Script | O que faz | Quem roda |
-|---|---|---|
-| `verificar-sql.py` | Confere que os scripts de `banco/` são idempotentes e sem sintaxe de T-SQL. | CI |

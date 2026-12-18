@@ -1501,8 +1501,9 @@ export const MANUAL: CapituloManual[] = [
         detalhes: [
           'O 13º conta cada mês em que você trabalhou 15 dias ou mais.',
           'Veio outra 1ª parcela (com as férias, por exemplo)? Informe em “A 1ª parcela que veio”. “Voltar ao padrão” desfaz.',
+          'A 2ª veio diferente da calculada? Informe em “A 2ª parcela que veio”: ela toma o lugar da calculada, o total vira “O que veio do 13º”, e a calculada aparece logo abaixo.',
           '“Como calculei” mostra cada passo.',
-          '“Lido do PDF × calculado”: vale o lido. A 1ª parcela lida vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
+          '“Lido do PDF × calculado”: vale o lido. A parcela lida (1ª ou 2ª) vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
           'Saiu no ano? O 13º proporcional vem na rescisão.',
           'Estágio e PJ não têm 13º.'
         ]

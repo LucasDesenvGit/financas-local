@@ -31,4 +31,4 @@ Não usamos migrations. O esquema vive em scripts SQL idempotentes, embutidos no
   - não há histórico de qual versão do esquema cada banco tem: o `user_version` diz só "mesmos scripts da última vez";
   - um erro de SQL nos scripts impede o site de subir, com o erro no log (melhor que atender com o esquema pela metade);
   - consulta e esquema podem divergir sem erro de compilação: aparece na execução e nos testes com o banco real.
-- **Na prática:** toda mudança de estrutura atualiza `banco/01-estrutura.sql` (e `ColunasNovas`, se for coluna nova), roda `go generate ./...` em `src/backend` e `scripts/ci/banco/verificar-sql.py` e usa `feat(banco)!:` no commit. Passo a passo em [BANCO-DE-DADOS.md](../BANCO-DE-DADOS.md).
+- **Na prática:** toda mudança de estrutura atualiza `banco/01-estrutura.sql` (e `ColunasNovas`, se for coluna nova), roda `go generate ./...` em `src/backend` e usa `feat(banco)!:` no commit. Passo a passo em [BANCO-DE-DADOS.md](../BANCO-DE-DADOS.md).

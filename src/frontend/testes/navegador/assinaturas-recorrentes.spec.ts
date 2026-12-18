@@ -35,10 +35,11 @@ test('o de-para por cartão e conta, a busca na URL e a linha-resumo de Contas e
 });
 
 /**
- * #242: cada conta ou cartão é uma sanfona. Espaço e Enter alternam (botão de verdade), o fechado sai do Tab, a escolha
- * fica depois de recarregar, e o cabeçalho tem alvo de pelo menos 24 px (WCAG 2.5.8) com o selo do banco.
+ * #242: cada conta ou cartão é uma sanfona. Espaço e Enter alternam (botão de verdade) e o cabeçalho tem alvo de pelo
+ * menos 24 px (WCAG 2.5.8) com o selo do banco. A escolha lembrada e o aria-expanded estão no Jest
+ * (regressao/recorrentes-sanfona.spec.ts).
  */
-test('sanfona das recorrentes: teclado, lembrada ao recarregar, alvo de 24 px e selo do banco', async ({ page }) => {
+test('sanfona das recorrentes: teclado, alvo de 24 px e selo do banco', async ({ page }) => {
   await page.goto('/contas-a-pagar?aba=recorrentes');
   const cartao = page.getByRole('button', { name: /Cartão Exemplo/ }).and(page.locator('.grupo-recorrentes-botao'));
   await expect(cartao).toHaveAttribute('aria-expanded', 'true');
@@ -53,11 +54,4 @@ test('sanfona das recorrentes: teclado, lembrada ao recarregar, alvo de 24 px e 
   await page.keyboard.press('Enter');
   await expect(cartao).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('link', { name: 'Ver as cobranças de Streaming' })).toBeVisible();
-
-  await cartao.click();
-  await page.reload();
-  await expect(page.getByRole('button', { name: /Cartão Exemplo/ }).and(page.locator('.grupo-recorrentes-botao')))
-    .toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByRole('button', { name: /Conta Exemplo/ }).and(page.locator('.grupo-recorrentes-botao')))
-    .toHaveAttribute('aria-expanded', 'true');
 });

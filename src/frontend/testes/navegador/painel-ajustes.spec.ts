@@ -5,7 +5,7 @@ import { expect, test } from './base';
 /**
  * #885: no computador, os cards de cada linha de "Situação hoje" começam o conteúdo na mesma altura (o conteúdo começa no topo do card);
  * o card de Financiamentos não tem a borda colorida; as ações do aviso de troco ficam separadas (Nielsen 5). Também no
- * celular: sem rolagem para o lado, e "ver cartões" abre Contas e cartões.
+ * celular: sem rolagem para o lado. Os links "ver contas" e "ver cartões" estão no Jest (usabilidade/painel-ajustes.spec.ts).
  */
 test('Painel: valores alinhados, sem borda nos contratos e ações do aviso de troco separadas', async ({ page, problemas }) => {
   const painel = { ...(respostas['/api/painel'] as Painel), patrimonioLiquido: -218297.48, dividaFinanciamentos: 230727.88 };
@@ -42,8 +42,5 @@ test('Painel: valores alinhados, sem borda nos contratos e ações do aviso de t
 
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(sobra).toBeLessThanOrEqual(1);
-
-  await page.getByRole('link', { name: 'ver cartões' }).click();
-  await expect(page).toHaveURL(/\/contas$/);
   expect(problemas.lista).toEqual([]);
 });

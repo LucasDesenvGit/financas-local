@@ -19,6 +19,7 @@
 - **Pasta separada para os testes:** o `go test` compila o pacote com os `*_test.go` da mesma pasta, que enxergam o não exportado. A exceção é o contrato, que testa o servidor de fora.
 - **Mutação:** o [gremlins](https://github.com/go-gremlins/gremlins) trabalha numa cópia e não entra no `go.mod`; o go-mutesting da Avito troca o arquivo original, o ooze entraria no `go.mod`, o go-mutesting original parou em 2021.
 - **Regras de ouro num analisador do `go vet`:** o `go/analysis` é do `golang.org/x/tools`, fora da 0049. Ficou um script em Python, como os outros da CI.
+- **Piso de cobertura por pacote, que só sobe:** esteve na CI de 24/10 a 18/12/2026 e saiu na #939: falhou 39 vezes, em 28 branches, sem pegar defeito; a resposta era um teste do ramo de erro ou um piso novo.
 
 ## Decisão
 
@@ -29,7 +30,7 @@
 - **Pronto quando:** a lista do guia (tabela regra → teste no PR, contrato inclusive de erro, SQLite real nas consultas, casos-limite, teste novo que falha com o código estragado de propósito).
 - **Bug corrigido ganha teste que falha antes da correção.**
 - **Proibido em teste:** `time.Now()`, `time.Sleep` para esperar, rede de verdade, dado real, biblioteca de asserção ou de mock; as exceções aceitas estão no guia e em `scripts/ci/go/regras-go-excecoes.txt`.
-- **Conferido pela CI** ([0047](0047-ci-paralela-so-testes-afetados-no-pr.md)): no PR, cobertura por pacote com piso que só sobe, trava de tempo e regras de ouro (`float64`, `time.Now`, `time.Sleep`). Toda segunda, fuzz nos tipos de dinheiro e data e mutação (gremlins) nas listas inteiras, com piso por pacote; a rodada da mutação que cai abre uma issue, e pacote novo é medido sem piso. A mutação fica fora do PR porque, nele, rodava quase tanto quanto a CI e chegava a 27 min (#940).
+- **Conferido pela CI** ([0047](0047-ci-paralela-so-testes-afetados-no-pr.md)): no PR, trava de tempo e regras de ouro (`float64`, `time.Now`, `time.Sleep`). Toda segunda, fuzz nos tipos de dinheiro e data e mutação (gremlins) nas listas inteiras, com piso por pacote; a rodada da mutação que cai abre uma issue, e pacote novo é medido sem piso. A mutação fica fora do PR porque, nele, rodava quase tanto quanto a CI e chegava a 27 min (#940).
 - **Teste de arquitetura:** só local, fora da CI.
 - Benchmark só para código quente, antes de otimizar (skill `go-no-projeto`).
 
@@ -41,12 +42,11 @@
   - sem dependência nova: quem lê o teste lê Go puro.
 - **Negativas:**
   - **mais tempo por etapa:** tabela de casos, integração e mutações;
-  - **"cada regra tem teste" depende da revisão:** cobertura e mutação são só indicadores;
+  - **"cada regra tem teste" depende da revisão:** a mutação é só um indicador;
   - **o contrato prova "igual a antes", não "certo":** um defeito que já estava no esperado fica até alguém vê-lo;
   - **a mutação não vê `case` nem remoção de comando,** e pacote novo fica sem piso até entrar em `mutacao-go.txt`;
-  - **a mutação roda só na semana:** o teste fraco é achado depois do merge, não antes, numa issue que outra pessoa pode pegar, e não no PR de quem o escreveu. No PR, valem a cobertura e a mutação à mão;
+  - **a mutação roda só na semana:** o teste fraco é achado depois do merge, não antes, numa issue que outra pessoa pode pegar, e não no PR de quem o escreveu. No PR, vale a mutação à mão;
   - **as regras de ouro são conferidas por texto:** um `import t "time"` escapa, e `time.Since`/`time.Until` não entram;
   - teste mais verboso sem asserção pronta, e sobreposição entre unitário e contrato que pede julgamento;
-  - `t.Parallel()` mal usado dá teste instável, e o `-race` só pega parte;
-  - a cobertura cai sozinha, mas não sobe sozinha: subir o piso é de quem subiu a cobertura, no mesmo PR.
+  - `t.Parallel()` mal usado dá teste instável, e o `-race` só pega parte.
 - **Na prática:** o passo a passo e como gravar um caso de contrato estão no [CONTRIBUINDO.md](../../CONTRIBUINDO.md#testes-do-back-end-go). A regra também está no `CLAUDE.md`, na skill `go-no-projeto` e no agente `dev-go`.

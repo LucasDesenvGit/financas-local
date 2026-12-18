@@ -111,7 +111,6 @@ Exemplos:
 Além do build e dos testes do back-end e do front-end, a CI confere o que dá para rodar aqui também:
 
 ```bash
-python3 scripts/ci/banco/verificar-sql.py                           # banco/01-estrutura.sql é idempotente (e é aplicado a um SQLite descartável)
 python3 scripts/dev/gerar-diagrama-banco.py --conferir         # os diagramas de docs/BANCO-DE-DADOS.md estão em dia
 python3 scripts/ci/versao/verificar-changelog.py                     # changelog.d/ no formato; no PR, o arquivo em feat e fix (ADR 0070)
 ```
@@ -119,13 +118,13 @@ python3 scripts/ci/versao/verificar-changelog.py                     # changelog
 | Workflow ou job | Quando | O que faz |
 |---|---|---|
 | **CI › o que mudou** | todo PR e push | decide quais jobs rodam: no PR, pelo que ele mudou (ADR 0047); no push do `develop`/`main`, todos |
-| **CI › API e banco** | todo PR e push | o site (Go) ligando de verdade, como o serviço (`scripts/ci/ligar-api.sh`), `verificar-sql.py`, os diagramas do banco e o cache dos arquivos do build |
+| **CI › API e banco** | todo PR e push | o site (Go) ligando de verdade, como o serviço (`scripts/ci/ligar-api.sh`), os diagramas do banco e os scripts de `banco/` aplicados num SQLite descartável |
 | **CI › front-end: Jest** e **navegador** (2 partes) | PR que mexe no front-end; todo push | Jest e Playwright inteiros (#774; [ADR 0041](docs/adr/0041-testes-no-navegador-com-playwright.md)) |
-| **CI › Go** (#231) | PR que mexe no que o Go lê (o Go, o `banco/`, a CSP); todo push | `gofmt`, `go vet`, regras de ouro (#457: `float64`, `time.Now` e `time.Sleep` de teste fora de `scripts/ci/go/regras-go-excecoes.txt`), `go test -race` com cobertura por pacote que só sobe (#370) e trava de tempo (#371), `go generate` em dia, build do Windows, govulncheck ([README do Go](src/backend/README.md)) |
+| **CI › Go** (#231) | PR que mexe no que o Go lê (o Go, o `banco/`, a CSP); todo push | `gofmt`, `go vet`, regras de ouro (#457: `float64`, `time.Now` e `time.Sleep` de teste fora de `scripts/ci/go/regras-go-excecoes.txt`), `go test -race` com trava de tempo (#371), build do Windows, govulncheck ([README do Go](src/backend/README.md)) |
 | **CI › Go (Windows)** (#459) | como o job Go | `go vet` e `go test` no `windows-latest`, para os `_windows.go` (DPAPI, serviço) |
 | **CI › gerenciador em Go** e **(Linux)** (#418, [ADR 0052](docs/adr/0052-gerenciador-em-go-com-bandeja-e-pagina-local.md)) | PR que mexe em `src/gerenciador-go/`; todo push | `go vet`, `go test`, a compilação e o govulncheck, no Windows (com `gofmt` e o ícone do `.exe`) e no Linux (com GTK e WebKitGTK) |
 | **CI › contrato** (#72) | PR que mexe no back-end ou no esquema; todo push | o contrato contra o Go sozinho, sem rede e com a Pluggy falsa (`testes/contrato/rodar.sh`); os esperados são a regressão do Go (ADR 0051) |
-| **CI › manual do site e changelog.d** (#177, [ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)) | todo PR | avisa quando o PR muda telas ou endpoints sem mexer no Manual (não bloqueia); confere o formato de `changelog.d/` e, em PR `feat` e `fix`, que o arquivo existe; roda os testes das notas dos Releases |
+| **CI › manual do site e changelog.d** (#177, [ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)) | todo PR | avisa quando o PR muda telas ou endpoints sem mexer no Manual (não bloqueia); confere o formato de `changelog.d/` e, em PR `feat` e `fix`, que o arquivo existe |
 | **CI › build** | sempre | junta os resultados (abaixo, em "Testes rápidos") |
 | **Teste de mutação (Go)** (#373, #940) | toda segunda e à mão | os pacotes de `scripts/ci/go/mutacao-go.txt` e de `mutacao-gerenciador-go.txt`, com piso; um job por grupo (a área do pacote), em paralelo (#673). Na segunda, se cai, abre uma issue; não roda no PR |
 | **Fuzz do Go** (#372) | toda segunda e à mão | o `-fuzz` dos alvos `FuzzXxx`; não roda no PR |
@@ -169,8 +168,8 @@ Não repita no Jest o que o navegador já confere, e vice-versa.
 - **Medida em px tem folga de 0,5:** com as fontes do Linux da CI, uma caixa de 24 px no CSS mede 23,99997 (#271). Alvo mínimo se confere com `toBeGreaterThanOrEqual(23.5)`, nunca `(24)`; igualdade de tamanho, com `toBeLessThan(2)` na diferença.
 - **Não leia o que vai mudar antes de esperar a mudança:** depois de um clique que troca o conteúdo, espere o sinal da troca (`await expect(titulo).not.toHaveText(antes)`) antes de ler; na CI, mais lenta, a leitura pegava o estado anterior (#271, calendário).
 
-**Limites de tempo (a CI confere):**
-- **Jest:** cada arquivo de teste até **10 s** (passou disso, a CI avisa) e no máximo **20 s** (passou, falha); a suíte inteira até **150 s** (`scripts/ci/front/verificar-tempo-testes.py`). Referência hoje: ~34 s a suíte, 6 s o arquivo mais lento, 0,7 s a mediana (2 workers, como a CI).
+**Limites de tempo:**
+- **Jest:** a CI não confere o tempo (#939); o Jest marca o arquivo acima de 5 s. Referência hoje: ~34 s a suíte, 6 s o arquivo mais lento, 0,7 s a mediana (2 workers, como a CI).
 - **Navegador:** cada teste até 30 s (padrão do Playwright); a suíte hoje leva ~30 s.
 - **Go** (#371, `scripts/ci/go/verificar-tempo-testes-go.py`, sobre o `go test -race -json` do job "Go"):
   - **teste:** aviso a partir de **5 s** e falha a partir de **20 s**;
@@ -188,7 +187,7 @@ Não repita no Jest o que o navegador já confere, e vice-versa.
 - **se pesar**, troque-a nos testes do Jest por um substituto leve em `testes/jest/apoio/`, ligado no `moduleNameMapper` do `jest.config.js`, como o `lucide-falso.js` (ícones). O build e os testes no navegador continuam com a de verdade.
 
 **Como medir quando algo ficou lento:**
-1. `npx jest --ci --json --outputFile=jest-resultado.json` e `python3 ../../scripts/ci/front/verificar-tempo-testes.py jest-resultado.json`: os arquivos mais lentos;
+1. `npx jest --ci`: o Jest mostra o tempo dos arquivos acima de 5 s (`slowTestThreshold`);
 2. **um teste vazio** mostra o custo fixo do ambiente (hoje ~3 s, contando a partida do Jest);
 3. **importar peça por peça** num teste temporário (`await import(...)` com o tempo de cada um) acha a importação que pesa. Foi assim que o #204 achou os 15 s do `@lucide/angular`.
 
@@ -231,13 +230,13 @@ O banco temporário, a fábrica de dados inventados, o relógio parado em Brasí
   - meia-noite em Brasília × UTC (23h30 em Brasília já é o dia seguinte em UTC), horário de verão antigo (até 2019);
   - virada de mês e de ano, dias 29, 30 e 31, inclusive fevereiro de ano bissexto e o "mesmo dia no mês seguinte" a partir do dia 31;
   - texto com acento e maiúsculas ("Ação" × "acao"), porque o `LIKE` do SQLite só ignora a caixa em ASCII ([sqlite.org](https://www.sqlite.org/lang_expr.html#the_like_glob_regexp_match_and_extract_operators));
-- `gofmt`, `go vet` e `go test -race` limpos, dentro dos pisos de cobertura e de tempo.
+- `gofmt`, `go vet` e `go test -race` limpos, dentro dos limites de tempo.
 
 A tabela regra → teste traz o nome do teste e do caso (*inferido: o formato*).
 
 **Teste novo prova que falha:** estrague o **código** (não o teste) de propósito (troque `RoundBank` por `Round`, tire um filtro, inverta uma comparação, devolva `nil` no lugar de `[]`), veja o teste falhar e desfaça. Liste as mutações no PR, com o teste que pegou cada uma, como no #360 (12 mutações, todas pegas): pelo menos uma por regra de cálculo (*inferido: a quantidade*). Teste que nenhuma mutação derruba é refeito; em geral, os dados dele não exercitam o caso. **Bug corrigido** ganha teste de regressão, com o número da issue no comentário, que falha antes da correção. **Bug do C# achado no porte** não se corrige em silêncio: o teste fixa o comportamento de hoje e aponta a issue aberta, e muda junto quando ela for decidida.
 
-**Teste de mutação (#373, #940):** o workflow "Teste de mutação (Go)" roda o [gremlins](https://github.com/go-gremlins/gremlins) v0.6.0 (`go run …@v0.6.0`, fora do `go.mod`, numa cópia do módulo) nos pacotes de `scripts/ci/go/mutacao-go.txt`, toda segunda e à mão, e não no PR. Falha quando um pacote fica abaixo do piso dele; na rodada da segunda, a falha abre uma issue ("Teste de mutação (Go) caiu na rodada da semana"), uma só enquanto estiver aberta. No PR, valem a cobertura e a mutação à mão (acima).
+**Teste de mutação (#373, #940):** o workflow "Teste de mutação (Go)" roda o [gremlins](https://github.com/go-gremlins/gremlins) v0.6.0 (`go run …@v0.6.0`, fora do `go.mod`, numa cópia do módulo) nos pacotes de `scripts/ci/go/mutacao-go.txt`, toda segunda e à mão, e não no PR. Falha quando um pacote fica abaixo do piso dele; na rodada da segunda, a falha abre uma issue ("Teste de mutação (Go) caiu na rodada da semana"), uma só enquanto estiver aberta. No PR, vale a mutação à mão (acima).
 - **Como mede:** todos os operadores ligados, 4 workers e folga de 30× no tempo de cada teste (no padrão de 5×, a compilação em paralelo estourava). Eficácia = mortas / (mortas + vivas), com piso por pacote que só sobe. Mudou o script, as listas ou o workflow? Rode o workflow à mão na branch (Actions → "Teste de mutação (Go)" → Run workflow).
 - **Nenhum pacote fica de fora sem ninguém perceber:** todo pacote de `internal/` com código fora de teste está em `mutacao-go.txt` ou em `scripts/ci/go/mutacao-go-fora.txt`, com o motivo (código gerado, só montagem de rotas, apoio a teste). O script confere antes de medir. **Pacote novo, que não está em nenhuma das duas, não derruba a rodada** (#716): é medido sem piso, e um aviso dá a linha a pôr em `mutacao-go.txt` (com a eficácia medida, arredondada para baixo) ou manda pô-lo em `mutacao-go-fora.txt` com o motivo. Continuam sendo erro o pacote nas duas listas, a linha de pacote que não existe e o de fora sem o motivo. O teste do script é o `scripts/ci/go/test_mutacao_go.py`.
 - **Um job por grupo (#673):** o grupo é a área do pacote (`internal/<area>/<assunto>`; sem área, "raiz"), e cada um roda em paralelo, com 30 min de limite (a lista inteira num job só passou dos 60 min). Um job escolhe os grupos (`mutacao-go.py --grupos`) e a matriz mede cada um (`--grupo`). Pacote novo entra no grupo da área sozinho. Um grupo passou dos 30 min? Dê ao pacote mais lento dele um grupo próprio, com o nome na terceira coluna de `mutacao-go.txt` (como o `carteira`). *Julgamento:* grupo pela área, e não por tempo medido, que ficaria velho; o custo é compilar o gremlins e o módulo de novo em cada grupo (~1 min).
@@ -256,7 +255,6 @@ A tabela regra → teste traz o nome do teste e do caso (*inferido: o formato*).
 - **Só o código conta:** comentário e texto entre aspas não entram. A conferência é por texto: um `import t "time"` escapa, e `time.Since`/`time.Until` não são conferidos.
 - **Exceção:** uma linha em `scripts/ci/go/regras-go-excecoes.txt` (regra, arquivo, texto da linha do código e o motivo), como o `mutacao-go-equivalentes.txt`: vale pelo texto, não pelo número da linha. Exceção que não casa mais com nenhuma linha também falha. Só entra o que foi conferido à mão.
 - **O que pode ser exceção:** `float64` só para o que o C# também calcula em double e que não é dinheiro (na primeira conferência, 1/11/2026, nenhum era: o `[Range(0.01d, ...)]` das validações, o fator da Selic, a pontuação das sugestões de categoria); `time.Now` só para hora de sistema (processo, duração, validade de certificado, limite por IP); `time.Sleep` só quando o tempo é o que se testa (o ajudante de WAL segura a trava do banco por 5 ms para quem grava junto encontrar o banco ocupado).
-- **O teste do script** (`scripts/ci/go/test_verificar_regras_go.py`, só `unittest`) roda antes dele no mesmo job.
 
 **`t.Parallel()`:**
 - **use** nos testes de banco e de HTTP que têm o próprio banco no próprio `t.TempDir()`: é onde está o tempo. Chame no começo do teste e de cada subteste da tabela. O teste paralelo espera os não paralelos do pacote terminarem ([`T.Parallel`](https://pkg.go.dev/testing#T.Parallel)), e desde o Go 1.22 cada volta do `for` tem a própria variável ([blog do Go](https://go.dev/blog/loopvar-preview));
@@ -297,24 +295,7 @@ Exceção que deixou de acontecer, pacote que sumiu e pacote novo sem grupo tamb
 
 **Antes de subir:** os comandos do [README do Go](src/backend/README.md#antes-de-subir-push), em `src/backend`.
 
-**Cobertura** (#370): o piso de cada pacote fica em `src/backend/cobertura-minima.txt` e **só sobe**.
-- **O que a CI confere** (`scripts/ci/go/verificar-cobertura-go.py`):
-  - pacote abaixo do piso falha, mostrando as funções que nenhum teste roda;
-  - pacote novo precisa de 80%;
-  - descer um piso falha, comparando com o arquivo do `develop`;
-  - subiu a cobertura 1 ponto ou mais: a CI avisa para subir o piso no mesmo PR.
-- **Como mede:** `go test -race -coverpkg=./internal/...`, em que cada pacote conta as linhas que qualquer teste roda. Os pisos começaram no valor de 24/10/2026, medido na CI; os 80% de pacote novo são *julgamento* (o que a maioria dos pacotes escritos com teste desde o começo já tinha).
-- **"fora"**, com o motivo na linha, é só para código gerado (o gerador do `go generate`).
-- **Subir o piso é de quem subiu a cobertura**, no mesmo PR: ela cai sozinha quando entra código sem teste num pacote antigo, mas não sobe sozinha.
-- **Ver localmente:** em `src/backend`,
-
-  ```bash
-  go test -coverpkg=./internal/... -coverprofile=c.out ./...
-  go tool cover -html=c.out
-  ```
-
-  O `go tool cover -func=c.out` dá a lista por função.
-- **Atenção:** cobertura mede linha executada, não regra conferida. Ela não substitui a tabela regra → teste nem as mutações.
+**Cobertura:** a CI não confere (#939). Para ver localmente, em `src/backend`: `go test -coverpkg=./internal/... -coverprofile=c.out ./...` e `go tool cover -html=c.out` (`-func=c.out` dá a lista por função). Ela mede linha executada, não regra conferida: não substitui a tabela regra → teste nem as mutações.
 
 **Benchmark** só para código quente, antes de otimizar (skill `go-no-projeto`, "Desempenho").
 
