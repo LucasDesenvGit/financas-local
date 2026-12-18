@@ -337,17 +337,16 @@ O SQLite não tem `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, então essa idempo
 
 ### Depois de qualquer mudança
 
-1. Em `src/backend`, rode `go generate ./...` e suba o que ele mudar: o site leva uma cópia dos scripts dentro do executável ([ADR 0049](adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md)). O job Go da CI falha se a cópia ficar velha. Consulta nova vai no pacote do assunto, escrita à mão e sempre parametrizada ([ADR 0074](adr/0074-consultas-escritas-a-mao-sem-o-sqlc.md)).
+1. Em `src/backend`, rode `go generate ./...` e suba o que ele mudar: o site leva uma cópia dos scripts dentro do executável ([ADR 0049](adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dotnet.md)). O `TestCopiasEmDia` falha se a cópia ficar velha. Consulta nova vai no pacote do assunto, escrita à mão e sempre parametrizada ([ADR 0074](adr/0074-consultas-escritas-a-mao-sem-o-sqlc.md)).
 2. Rode `scripts/geral/2-criar-banco.sh` (chama o Go) e depois `scripts/geral/3-publicar-atualizar.sh`.
-3. Rode `python3 scripts/ci/banco/verificar-sql.py` (o CI também aplica os scripts num banco descartável).
-4. Tabela nova: entra em `ASSUNTOS` no `scripts/dev/gerar-diagrama-banco.py`. Rode `python3 scripts/dev/gerar-diagrama-banco.py` e suba os diagramas desta página (a CI confere com `--conferir`).
-5. No commit, use `feat(banco)!:` para marcar que a estrutura mudou. Quem atualiza não precisa fazer nada: o site aplica o esquema ao iniciar ([ADR 0003](adr/0003-esquema-por-scripts-sql-idempotentes.md)).
+3. Tabela nova: entra em `ASSUNTOS` no `scripts/dev/gerar-diagrama-banco.py`. Rode `python3 scripts/dev/gerar-diagrama-banco.py` e suba os diagramas desta página (a CI confere com `--conferir`).
+4. No commit, use `feat(banco)!:` para marcar que a estrutura mudou. Quem atualiza não precisa fazer nada: o site aplica o esquema ao iniciar ([ADR 0003](adr/0003-esquema-por-scripts-sql-idempotentes.md)).
 
 **Tabela que mudou antes do merge:** o `CREATE TABLE IF NOT EXISTS` não altera uma tabela que já existe. Quem rodou em desenvolvimento um commit intermediário de um PR fica com a versão antiga dela, e o site falha com "no such column". Caso conhecido: a `HoleriteRecebimento` de um commit antigo da #703 (#751). Sem dado de produção, basta apagar a tabela no banco de desenvolvimento (`DROP TABLE "HoleriteRecebimento";`) e reiniciar o site, que a cria de novo.
 
 Regras:
 - Nunca apague ou renomeie colunas em uso sem um bloco de transição.
-- Nada de sintaxe do SQL Server (`GO`, `dbo.`, `[...]`, `IDENTITY`, `N'...'`, `OBJECT_ID`, `COL_LENGTH`): o `verificar-sql.py` recusa.
+- Nada de sintaxe do SQL Server (`GO`, `dbo.`, `[...]`, `IDENTITY`, `N'...'`, `OBJECT_ID`, `COL_LENGTH`).
 - Restrições e índices com nome explícito: `PK_`, `FK_`, `UQ_`, `CK_`, `DF_` (valor padrão), `IX_` (índice) e `UX_` (índice único, inclusive o parcial, com `WHERE`).
 - Decimais e datas são gravados como `TEXT`, no formato que o EF Core usava (`internal/plataforma/tipos`), para os bancos que já existem continuarem os mesmos.
 - Chaves estrangeiras só valem com `PRAGMA foreign_keys = ON`, que o `banco.Abrir` liga em toda conexão — não desligue isso, senão os `ON DELETE CASCADE/SET NULL` deixam de valer.
