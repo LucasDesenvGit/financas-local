@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Teste do scripts/ci/go/mutacao-go.py (#716): o pacote novo (fora da lista e de mutacao-go-fora.txt) não é erro, é
-medido sem piso quando o PR o muda, e o aviso dá a linha da lista com a eficácia medida. Os erros que continuam:
+medido sem piso, e o aviso dá a linha da lista com a eficácia medida. Os erros que continuam:
 pacote nas duas listas, linha de pacote que não existe e pacote de fora sem o motivo. Só a biblioteca padrão
 (unittest), sem Go nem gremlins.
 
@@ -40,18 +40,6 @@ class ListaTeste(unittest.TestCase):
 
     def test_sem_pacote_novo(self):
         self.assertEqual(mutacao.pacotes_novos({**LIMITES, 'internal/a/novo': 80.0}, FORA, EXISTENTES), [])
-
-
-class NoPrTeste(unittest.TestCase):
-    def test_pacote_novo_mudado_e_medido_e_o_de_fora_nao(self):
-        alvos = list(LIMITES) + ['internal/a/novo']
-        arquivos = ['src/backend/internal/a/novo/novo.go', 'src/backend/internal/a/fora/fora.go',
-                    'src/backend/internal/a/lista/lista_test.go', 'docs/README.md']
-        self.assertEqual(mutacao.pacotes_mudados(arquivos, alvos), ['internal/a/lista', 'internal/a/novo'])
-
-    def test_so_a_mutacao_mudou_mede_o_pacote_de_prova(self):
-        self.assertEqual(mutacao.escolher_no_pr(['scripts/ci/go/mutacao-go.py'], list(LIMITES)),
-                         [mutacao.PACOTE_DE_PROVA])
 
 
 class AvisoTeste(unittest.TestCase):

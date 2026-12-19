@@ -2,25 +2,14 @@ name: Teste de mutação (Go)
 
 # #373 (ADR 0051): mede se os testes do Go pegam erro de verdade. O gremlins estraga o código de propósito, numa cópia
 # (troca < por <=, && por ||, + por -...), e conta as mudanças que os testes não pegaram. É lento (~1 min por pacote).
-# #456: no PR que mexe no back-end, mede só os pacotes da lista que o PR mudou, e falha abaixo do piso; toda segunda de
-# manhã e à mão (Actions → "Teste de mutação (Go)" → Run workflow), mede a lista inteira. Pacote novo de internal/, que
-# ainda não está na lista nem em scripts/ci/go/mutacao-go-fora.txt, é medido sem piso, com um aviso da linha a pôr (#716).
-# Os pacotes e os pisos ficam em scripts/ci/go/mutacao-go.txt; o relatório sai no resumo e no artefato de cada grupo.
-# #673: um job por grupo, em paralelo (abaixo, no job "grupos").
-# #433: o do gerenciador em Go (src/gerenciador-go, scripts/ci/go/mutacao-gerenciador-go.txt) roda no PR que mexe nele,
-# para o teste pesado não rodar na máquina de quem desenvolve (chegava a 8 GB de memória).
+# #940: roda toda segunda de manhã e à mão (Actions → "Teste de mutação (Go)" → Run workflow), não no PR, como o fuzz.
+# Mede a lista inteira e falha abaixo do piso; na rodada da semana, a falha abre uma issue (job "issue", no fim).
+# Pacote novo de internal/, que ainda não está na lista nem em scripts/ci/go/mutacao-go-fora.txt, é medido sem piso,
+# com um aviso da linha a pôr (#716). Os pacotes e os pisos ficam em scripts/ci/go/mutacao-go.txt; o relatório sai no
+# resumo e no artefato de cada grupo. #673: um job por grupo, em paralelo (abaixo, no job "grupos").
+# #433: o do gerenciador em Go (src/gerenciador-go, scripts/ci/go/mutacao-gerenciador-go.txt) roda aqui, e não na
+# máquina de quem desenvolve (chegava a 8 GB de memória).
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - 'src/backend/**'
-      - 'src/gerenciador-go/**'
-      - 'scripts/ci/go/mutacao-go.py'
-      - 'scripts/ci/go/test_mutacao_go.py'
-      - 'scripts/ci/go/mutacao-go*.txt'
-      - 'scripts/ci/go/mutacao-gerenciador-go*.txt'
-      - 'scripts/ci/comum.py' # o mutacao-go.py usa o arquivos_mudados dele
-      - '.github/workflows/mutacao-go.yml'
   schedule:
     - cron: '0 9 * * 1' # segunda, 06:00 em Brasília
   workflow_dispatch:
@@ -39,8 +28,8 @@ concurrency:
 
 jobs:
   # #673: a lista inteira passou dos 60 min num job só (~62 min em 02/11). Cada grupo (a área do pacote, ou a terceira
-  # coluna da lista para um pacote pesado) vira um job da matriz, em paralelo. Este job só escolhe os grupos: no PR, os
-  # dos pacotes mudados; toda semana, todos; à mão, os dos pacotes pedidos. Pacote novo entra sem mudar o workflow.
+  # coluna da lista para um pacote pesado) vira um job da matriz, em paralelo. Este job só escolhe os grupos: toda
+  # semana, todos; à mão, os dos pacotes pedidos. Pacote novo entra sem mudar o workflow.
   grupos:
     name: Teste de mutação (Go) — grupos
     runs-on: ubuntu-latest
@@ -49,8 +38,6 @@ jobs:
       grupos: ${{ steps.escolher.outputs.grupos }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # no PR, o script compara com a base (base...HEAD)
 
       # #716: o teste do próprio script (o pacote novo não é erro, os erros que continuam), antes de usá-lo.
       - name: Teste do script da mutação
@@ -60,13 +47,8 @@ jobs:
         id: escolher
         env:
           PACOTES: ${{ inputs.pacotes }}
-          BASE: ${{ github.base_ref }}
         run: |
-          if [ -n "$BASE" ]; then
-            grupos=$(python3 scripts/ci/go/mutacao-go.py --grupos --base "origin/$BASE")   # PR: só os pacotes mudados
-          else
-            grupos=$(python3 scripts/ci/go/mutacao-go.py --grupos $PACOTES)               # semanal e à mão
-          fi
+          grupos=$(python3 scripts/ci/go/mutacao-go.py --grupos $PACOTES)
           echo "Grupos: $grupos"
           echo "grupos=$grupos" >> "$GITHUB_OUTPUT"
 
@@ -84,8 +66,6 @@ jobs:
         grupo: ${{ fromJSON(needs.grupos.outputs.grupos) }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # no PR, o script compara com a base (base...HEAD)
 
       - name: Go
         uses: actions/setup-go@v7
@@ -96,18 +76,13 @@ jobs:
       - name: Teste de mutação
         env:
           PACOTES: ${{ inputs.pacotes }}
-          BASE: ${{ github.base_ref }}
           GRUPO: ${{ matrix.grupo }}
         # #673: teto de 4 GB de memória por processo. Um mutante que faz um laço sem fim com append (o k++ que vira
         # k-- no relatorios) comia a memória toda e derrubava o runner ("shutdown signal"), sem relatório. Com o teto, o
         # teste morre por falta de memória e a mutação conta como pega. A máquina tem 16 GB e o gremlins roda 4 workers.
         run: |
           ulimit -v 4194304
-          if [ -n "$BASE" ]; then
-            python3 scripts/ci/go/mutacao-go.py --grupo "$GRUPO" --base "origin/$BASE"   # PR: só os pacotes mudados
-          else
-            python3 scripts/ci/go/mutacao-go.py --grupo "$GRUPO" $PACOTES               # semanal e à mão
-          fi
+          python3 scripts/ci/go/mutacao-go.py --grupo "$GRUPO" $PACOTES
 
       - name: Relatório e resultados
         if: always()
@@ -125,8 +100,6 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # no PR, o script compara com a base (base...HEAD)
 
       - name: Go
         uses: actions/setup-go@v7
@@ -135,10 +108,7 @@ jobs:
           cache-dependency-path: src/gerenciador-go/go.sum
 
       - name: Teste de mutação
-        env:
-          BASE: ${{ github.base_ref }}
-        # No PR, só se o gerenciador (ou a própria mutação) mudou: o workflow agora roda também nos PRs do back-end.
-        run: python3 scripts/ci/go/mutacao-go.py --gerenciador ${BASE:+--base "origin/$BASE"}
+        run: python3 scripts/ci/go/mutacao-go.py --gerenciador
 
       - name: Relatório e resultados
         if: always()
@@ -148,3 +118,30 @@ jobs:
           path: src/gerenciador-go/mutacao/
           if-no-files-found: ignore
           retention-days: 30
+
+  # #940: a rodada da semana caiu (piso, tempo ou memória): abre uma issue, como lembrete. Uma só: se a de antes ainda
+  # está aberta, não abre outra. À mão, quem rodou vê o resultado.
+  issue:
+    name: Abrir issue se a mutação caiu
+    needs: [grupos, mutacao, gerenciador]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Abrir a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          titulo='Teste de mutação (Go) caiu na rodada da semana'
+          if gh issue list --state open --search "\"$titulo\" in:title" --json title --jq '.[].title' | grep -qxF "$titulo"; then
+            echo "Já há uma issue aberta com o título \"$titulo\": não abre outra."
+            exit 0
+          fi
+          gh issue create --title "$titulo" --label bug --label 'prioridade: média' --label 'épico: Testes e CI' \
+            --body "A rodada semanal do workflow \"Teste de mutação (Go)\" caiu: $EXECUCAO
+
+          O resumo de cada grupo diz o pacote abaixo do piso e as mutações vivas. Mutação viva vira teste; a equivalente vai para \`mutacao-go-equivalentes.txt\` (CONTRIBUINDO.md, \"Teste de mutação\"). Se o job caiu por tempo ou memória, o ajuste é no workflow ou na terceira coluna de \`mutacao-go.txt\`."

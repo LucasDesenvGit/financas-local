@@ -9,10 +9,9 @@ O gremlins trabalha numa cópia do módulo (não mexe nos arquivos) e só testa 
 cobre. Ponto cego, de propósito no relatório: a condição de um "case" não é comando para a cobertura do Go, então
 mutação dentro de "case" sai como NOT COVERED e nunca é testada. Nessas regras, valem as mutações à mão no PR.
 
-No PR (#456), com --base, mede só os pacotes da lista que o PR mudou (como o testes-afetados.py, ADR 0047); toda
-semana e à mão, pelo workflow "Teste de mutação (Go)", mede a lista inteira. Pacote novo (#716), que ainda não está
-na lista nem em mutacao-go-fora.txt, é medido como os da lista, mas sem piso: não derruba a CI, e um aviso diz a linha
-a acrescentar, com a eficácia medida. É erro só o pacote nas duas listas, a linha de pacote que não existe e o de fora
+Roda toda semana e à mão, pelo workflow "Teste de mutação (Go)", na lista inteira; não roda no PR (#940). Pacote
+novo (#716), que ainda não está na lista nem em mutacao-go-fora.txt, é medido como os da lista, mas sem piso: não
+derruba a rodada, e um aviso diz a linha a acrescentar, com a eficácia medida. É erro só o pacote nas duas listas, a linha de pacote que não existe e o de fora
 sem o motivo.
 
 Por grupo (#673): a lista inteira passou dos 60 min, e o workflow mede cada grupo num job, em paralelo. O grupo de um
@@ -21,17 +20,15 @@ terceira coluna da lista, para um pacote pesado ter o job dele. --grupos diz qua
 matriz do workflow), e --grupo mede só um: pacote novo entra num grupo sem mudar o workflow.
 
 O gerenciador em Go (src/gerenciador-go, ADR 0052) é outro módulo, com a lista e as equivalentes dele
-(mutacao-gerenciador-go.txt e mutacao-gerenciador-go-equivalentes.txt). No PR que o muda, mede a lista dele inteira
-(#433), na CI, para o teste pesado não rodar na máquina de quem desenvolve.
+(mutacao-gerenciador-go.txt e mutacao-gerenciador-go-equivalentes.txt). Mede na CI (#433), para o teste pesado não
+rodar na máquina de quem desenvolve.
 
 Uso:   python3 scripts/ci/go/mutacao-go.py                        # todos os pacotes de mutacao-go.txt
        python3 scripts/ci/go/mutacao-go.py internal/ajustes/parametros    # só os dados (fora da lista: mede, sem piso)
-       python3 scripts/ci/go/mutacao-go.py --base origin/develop  # no PR: só os pacotes que mudaram desde a base
        python3 scripts/ci/go/mutacao-go.py --conferir-lista       # só confere a lista (rápido, sem medir)
-       python3 scripts/ci/go/mutacao-go.py --grupos [--base origin/develop | pacotes]  # os grupos a medir, em JSON
-       python3 scripts/ci/go/mutacao-go.py --grupo patrimonio [--base origin/develop]  # só os pacotes de um grupo
+       python3 scripts/ci/go/mutacao-go.py --grupos [pacotes]      # os grupos a medir, em JSON
+       python3 scripts/ci/go/mutacao-go.py --grupo patrimonio      # só os pacotes de um grupo
        python3 scripts/ci/go/mutacao-go.py --gerenciador          # os do gerenciador (mutacao-gerenciador-go.txt)
-       python3 scripts/ci/go/mutacao-go.py --gerenciador --base origin/develop  # no PR: se o gerenciador mudou
 Saída: <módulo>/mutacao/<pacote>.json (o do gremlins) e <módulo>/mutacao/relatorio.md (também no resumo do job,
        quando roda no GitHub Actions).
 """
@@ -41,9 +38,6 @@ import math
 import os
 import subprocess
 import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from comum import arquivos_mudados
 
 GREMLINS = 'github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0'
 # Todos os operadores do gremlins, inclusive os desligados por padrão: os pacotes medidos são poucos e pequenos.
@@ -65,10 +59,6 @@ TITULO = '## Teste de mutação (gerenciador em Go)' if GERENCIADOR else '## Tes
 # #456: os pacotes do back-end fora da mutação de propósito, com o motivo. O gerenciador não tem a conferência: a
 # lista dele deixa de fora, de propósito, os pacotes que chamam o Windows (a mutação roda no Linux).
 FORA = 'mutacao-go-fora.txt'
-# Arquivos da própria mutação: se só eles mudaram, o PR mede um pacote pequeno, para o script novo rodar de verdade.
-DA_MUTACAO = ('scripts/ci/go/mutacao-go', 'scripts/ci/go/mutacao-gerenciador-go', 'scripts/ci/go/test_mutacao_go.py',
-              'scripts/ci/comum.py', '.github/workflows/mutacao-go.yml')
-PACOTE_DE_PROVA = 'internal/plataforma/tipos'
 
 
 def ler_linhas(nome):
@@ -149,44 +139,6 @@ def conferir_lista(limites, fora, existentes=None):
     return erros
 
 
-def mudados(base):
-    """Arquivos que o PR mudou em relação à base (o que o merge leva: base...HEAD)."""
-    return arquivos_mudados(base, cwd=RAIZ)
-
-
-def pacotes_mudados(arquivos, limites):
-    """Os pacotes da lista (ou novos, #716) com arquivo .go mudado, de código ou de teste (teste mais fraco também baixa a eficácia), ou
-    com arquivo mudado no testdata/ deles (um gabarito muda o que os testes conferem)."""
-    prefixo = MODULO + '/'
-    pacotes = set()
-    for a in arquivos:
-        if not a.startswith(prefixo):
-            continue
-        caminho = a[len(prefixo):]
-        if '/testdata/' in caminho:
-            pasta = caminho.split('/testdata/')[0]
-        elif caminho.endswith('.go'):
-            pasta = os.path.dirname(caminho)
-        else:
-            continue
-        if pasta in limites:
-            pacotes.add(pasta)
-    return sorted(pacotes)
-
-
-def escolher_no_pr(arquivos, limites):
-    """O que medir no PR: no back-end, os pacotes mudados; no gerenciador, a lista dele inteira, se ele mudou. Se só a
-    mutação mudou (script, listas, workflow), um pacote pequeno, para provar que ela ainda roda."""
-    da_mutacao = any(a.startswith(DA_MUTACAO) for a in arquivos)
-    if GERENCIADOR:
-        mudou = any(a.startswith(MODULO + '/') for a in arquivos)
-        return list(limites) if mudou or da_mutacao else []
-    pacotes = pacotes_mudados(arquivos, limites)
-    if not pacotes and da_mutacao:
-        pacotes = [PACOTE_DE_PROVA]
-    return pacotes
-
-
 def equivalentes():
     """(pacote, arquivo, tipo, trecho da linha) das mutações que não mudam o resultado. Pelo texto da linha, e não
     pelo número, para não quebrar quando o arquivo muda em cima."""
@@ -257,7 +209,7 @@ def linha_para_a_lista(resultado):
     return f"{resultado['pacote']} {math.floor(resultado['eficacia'])}"
 
 
-def escrever(texto, saida=sys.stdout):
+def escrever(texto):
     """O relatório no arquivo, no resumo do job (no GitHub Actions) e na saída."""
     os.makedirs(SAIDA, exist_ok=True)
     with open(os.path.join(SAIDA, 'relatorio.md'), 'w', encoding='utf-8') as f:
@@ -265,14 +217,13 @@ def escrever(texto, saida=sys.stdout):
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
             f.write(texto)
-    print(texto, file=saida)
+    print(texto)
 
 
 def main():
-    argumentos = argparse.ArgumentParser(description='Teste de mutação do Go (#373, #456).')
+    argumentos = argparse.ArgumentParser(description='Teste de mutação do Go (#373, #940).')
     argumentos.add_argument('pacotes', nargs='*', help='pacotes a medir (vazio: a lista inteira)')
     argumentos.add_argument('--gerenciador', action='store_true', help='o módulo do gerenciador, e não o back-end')
-    argumentos.add_argument('--base', help='no PR: medir só o que mudou desde esta base (ex.: origin/develop)')
     argumentos.add_argument('--conferir-lista', action='store_true', help='só conferir a lista, sem medir')
     argumentos.add_argument('--grupos', action='store_true',
                             help='só dizer os grupos a medir, em JSON (a matriz do workflow, #673)')
@@ -293,24 +244,12 @@ def main():
     alvos = list(limites) + novos
     if opcoes.conferir_lista:
         for p in novos:
-            print(f'::warning::{p} é novo: não está em {LISTA} nem em {FORA}. É medido sem piso quando mudar; '
+            print(f'::warning::{p} é novo: não está em {LISTA} nem em {FORA}. É medido sem piso; '
                   f'ponha a linha na lista com a eficácia medida, ou em {FORA} com o motivo.', file=sys.stderr)
         print(f'Lista em dia ({len(novos)} pacote(s) novo(s), medido(s) sem piso).')
         return
 
-    if opcoes.pacotes:
-        pedidos = opcoes.pacotes
-    elif opcoes.base:
-        pedidos = escolher_no_pr(mudados(opcoes.base), alvos)
-        if not pedidos:
-            # Com --grupos, a saída é o JSON da matriz: o aviso vai só para o resumo do job e para o stderr.
-            escrever(f'{TITULO}\n\nNada a medir: o PR não mexe em pacote da lista ({MODULO}).\n',
-                     sys.stderr if opcoes.grupos else sys.stdout)
-            if opcoes.grupos:
-                print('[]')
-            return
-    else:
-        pedidos = alvos
+    pedidos = opcoes.pacotes or alvos
 
     fixos = grupos_fixos()
     if opcoes.grupos:

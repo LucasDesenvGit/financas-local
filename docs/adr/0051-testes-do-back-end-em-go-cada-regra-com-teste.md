@@ -30,7 +30,7 @@
 - **Pronto quando:** a lista do guia (tabela regra → teste no PR, contrato inclusive de erro, SQLite real nas consultas, casos-limite, teste novo que falha com o código estragado de propósito).
 - **Bug corrigido ganha teste que falha antes da correção.**
 - **Proibido em teste:** `time.Now()`, `time.Sleep` para esperar, rede de verdade, dado real, biblioteca de asserção ou de mock; as exceções aceitas estão no guia e em `scripts/ci/go/regras-go-excecoes.txt`.
-- **Conferido pela CI** ([0047](0047-ci-paralela-so-testes-afetados-no-pr.md)): trava de tempo, regras de ouro (`float64`, `time.Now`, `time.Sleep`) e mutação (gremlins) com piso por pacote nos pacotes que o PR mudou. Toda segunda, fuzz nos tipos de dinheiro e data e mutação nas listas inteiras; pacote novo é medido sem piso.
+- **Conferido pela CI** ([0047](0047-ci-paralela-so-testes-afetados-no-pr.md)): no PR, trava de tempo e regras de ouro (`float64`, `time.Now`, `time.Sleep`). Toda segunda, fuzz nos tipos de dinheiro e data e mutação (gremlins) nas listas inteiras, com piso por pacote; a rodada da mutação que cai abre uma issue, e pacote novo é medido sem piso. A mutação fica fora do PR porque, nele, rodava quase tanto quanto a CI e chegava a 27 min (#940).
 - **Teste de arquitetura:** só local, fora da CI.
 - Benchmark só para código quente, antes de otimizar (skill `go-no-projeto`).
 
@@ -44,7 +44,8 @@
   - **mais tempo por etapa:** tabela de casos, integração e mutações;
   - **"cada regra tem teste" depende da revisão:** a mutação é só um indicador;
   - **o contrato prova "igual a antes", não "certo":** um defeito que já estava no esperado fica até alguém vê-lo;
-  - **a mutação não vê `case` nem remoção de comando;** no PR mede só os pacotes mudados, e um teste fraco noutro pacote aparece só na rodada da semana; pacote novo fica sem piso até entrar em `mutacao-go.txt`. A mutação continua em todo PR por decisão do aval da #689;
+  - **a mutação não vê `case` nem remoção de comando,** e pacote novo fica sem piso até entrar em `mutacao-go.txt`;
+  - **a mutação roda só na semana:** o teste fraco é achado depois do merge, não antes, numa issue que outra pessoa pode pegar, e não no PR de quem o escreveu. No PR, vale a mutação à mão;
   - **as regras de ouro são conferidas por texto:** um `import t "time"` escapa, e `time.Since`/`time.Until` não entram;
   - teste mais verboso sem asserção pronta, e sobreposição entre unitário e contrato que pede julgamento;
   - `t.Parallel()` mal usado dá teste instável, e o `-race` só pega parte.
