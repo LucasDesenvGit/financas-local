@@ -4,9 +4,10 @@ import { abrirShell } from '../apoio/shell';
 
 /**
  * Regressão #131: o ☰ esconde e mostra o menu lateral também no computador, a escolha é lembrada no navegador
- * (financas.menuRecolhido, ADR 0017) e não vale no celular; a marca "Finanças" leva ao Painel.
+ * (financas.menuRecolhido, ADR 0017) e não vale no celular. A marca do canto é o seletor de módulos (#956,
+ * seletor-de-modulos.spec.ts).
  */
-describe('Regressão: menu lateral recolhível e marca levando ao Painel', () => {
+describe('Regressão: menu lateral recolhível', () => {
   it('no computador, o ☰ esconde e mostra o menu, com aria-expanded acompanhando', async () => {
     const t = await abrirShell();
     expect(t.app().classList).not.toContain('menu-recolhido');
@@ -161,29 +162,5 @@ describe('Regressão: menu lateral recolhível e marca levando ao Painel', () =>
       await t.atualizar();
       expect(t.app().classList).not.toContain('menu-recolhido');
     });
-  });
-
-  it('a marca do menu e o título da barra são links para /painel', async () => {
-    const t = await abrirShell();
-    expect(t.marca().tagName).toBe('A');
-    expect(t.marca().getAttribute('href')).toBe('/painel');
-    expect(t.tituloBarra().tagName).toBe('A');
-    expect(t.tituloBarra().getAttribute('href')).toBe('/painel');
-
-    t.marca().click();
-    await t.atualizar();
-    expect(t.router.url).toBe('/painel');
-  });
-
-  it('no celular, clicar na marca dentro da gaveta leva ao Painel e fecha a gaveta', async () => {
-    const t = await abrirShell({ celular: true });
-    t.botao().click();
-    await t.atualizar();
-    expect(t.app().classList).toContain('menu-aberto');
-
-    t.marca().click();
-    await t.atualizar();
-    expect(t.router.url).toBe('/painel');
-    expect(t.app().classList).not.toContain('menu-aberto');
   });
 });

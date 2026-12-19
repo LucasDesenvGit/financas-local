@@ -5,7 +5,7 @@
 import {
   LucideBell, LucideNewspaper, LucideArrowDownLeft, LucideArrowLeftRight, LucideArrowUpRight, LucideBanknote, LucideBookOpen, LucideBriefcase, LucideCalculator,
   LucideCalendar, LucideCalendarClock, LucideCalendarRange, LucideChartColumn, LucideChartLine, LucideChartNoAxesCombined,
-  LucideChartPie, LucideCheck, LucideChevronDown, LucideChevronRight, LucideCircleEllipsis, LucideCircleQuestionMark,
+  LucideChartPie, LucideCheck, LucideChevronDown, LucideChevronRight, LucideChevronsUpDown, LucideCircleEllipsis, LucideCircleQuestionMark,
   LucideCar, LucideClapperboard, LucideClipboardList, LucideCoins, LucideCreditCard, LucideEye, LucideEyeOff,
   LucideGraduationCap, LucideHandCoins, LucideHandHeart, LucideHeartPulse, LucideHouse, LucideLandmark, LucidePawPrint,
   LucidePlane, LucideShieldCheck, LucideShoppingCart, LucideSparkles, LucideTv, LucideUtensils, LucideLayoutDashboard, LucideLogOut, LucideMenu, LucideMonitor, LucideMoon, LucidePalette, LucidePercent,
@@ -50,6 +50,8 @@ export const Icones = {
   // #10: o módulo Notícias (uma tela solta no menu)
   noticias: LucideNewspaper,
   setaGrupo: LucideChevronRight,
+  /** #956: a seta do seletor de módulos (a marca do canto do menu). */
+  trocarModulo: LucideChevronsUpDown,
   // Ações e preferências
   ajuda: LucideCircleQuestionMark,
   /** #327: notificações da barra do topo. */

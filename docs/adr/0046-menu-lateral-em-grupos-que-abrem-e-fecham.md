@@ -49,7 +49,7 @@ O menu lateral é dividido em **grupos que abrem e fecham**, com **vários abert
 | Ajustes | Categorias e regras · Configurações |
 | *(solto, no rodapé)* | Manual |
 
-Trabalho (#209) entra entre Patrimônio e Análises quando existir.
+Esse é o menu do **Finanças**, o núcleo. Os módulos (#190, ADR 0064) não entram nele: cada um tem o menu dele, e a marca do canto troca de um para outro (abaixo).
 
 Como funciona:
 - **Cabeçalho do grupo é um `<button>`** com ícone, nome e seta, `aria-expanded` e `aria-controls` (APG, *Disclosure*). As telas continuam `<a routerLink>`.
@@ -58,10 +58,20 @@ Como funciona:
 - **Grupo fechado** fica fora do Tab e do leitor de tela (`inert` e `visibility: hidden`), sem sair da página, para abrir e fechar deslizando. Com `prefers-reduced-motion`, sem animação.
 - **Celular:** tocar no grupo não fecha a gaveta; tocar numa tela fecha. **Computador:** o ☰ (#131) continua escondendo o menu inteiro, e os grupos não mudam.
 
+### Seletor de módulos (#956)
+
+Trabalho e Notícias não são telas de finanças: no meio dos grupos, pesavam para quem não usa e não pareciam coisa à parte (Nielsen 8). Por isso a **marca do canto do menu é um seletor**: mostra a área atual (Finanças ou o módulo, Nielsen 1) e abre a lista do Finanças e dos módulos ligados, com "Gerenciar módulos" (Configurações › Módulos) no fim.
+- Escolher uma área troca o **menu lateral inteiro** e abre a primeira tela dela (Painel, Salário). O menu de módulo com poucas telas é uma lista simples, sem grupos. O Manual fica no rodapé de todos, e a barra de cima não muda.
+- A área vem da URL; o Manual, que é de todas, não troca o menu. Módulo desligado não aparece na lista, e a rota dele mostra o aviso do portão com o menu do Finanças.
+- Sem nenhum módulo ligado, a lista diz quais existem (Nielsen 6, para quem não abre Configurações descobrir).
+- Botão com `aria-expanded` e lista de links (WAI-ARIA APG, *Disclosure Navigation*), não `role="menu"`: cada item leva a outra página. Esc fecha e devolve o foco; clicar fora fecha. No celular, a barra de cima mostra o nome da área atual.
+- *Alternativas:* uma seção "Módulos" no fim do menu do Finanças (os módulos continuariam misturados ao núcleo) e um grupo "Módulos" na sanfona (Trabalho viraria um grupo dentro de outro).
+- *Custo:* a marca deixa de levar ao Painel (convenção da #131; o Painel continua o primeiro item do menu), e a tela de um módulo fica a um clique a mais para quem pula entre ele e o Finanças.
+
 ## Consequências
 
 - **Positivas:**
-  - o menu tem lugar para Trabalho e os módulos sem virar uma lista longa;
+  - o menu do Finanças não cresce com os módulos: cada um tem o menu dele, pelo seletor do canto;
   - quem quer um menu curto fecha o que não usa, e a escolha fica salva;
   - menu, roteiro e Manual falam a mesma língua.
 - **Negativas:**
@@ -75,6 +85,6 @@ Como funciona:
   - **Grupo novo** só quando nenhum grupo serve e ele junta pelo menos duas telas. Tela que é sozinha um assunto e serve de entrada (Painel) ou ajuda de tudo (Manual) fica solta. Grupo novo entra também no roteiro (#193) e no Manual, com o mesmo nome. *(inferido: o mínimo de duas telas não foi confirmado com o usuário.)*
   - O grupo não tem o mesmo nome de uma tela dele (por isso "Patrimônio", e não "Investimentos").
   - No código, o grupo do menu se chama `grupo`, nunca `modulo`: "módulo" é a funcionalidade que se liga e desliga (#190).
-  - **Módulos (#190):** a tela de módulo desligado sai do menu pelo `telaVisivel` do `ShellComponent` (`filtrarMenu`). O grupo que fica sem tela some.
+  - **Módulos (#190, #956):** módulo novo é uma área em `AREAS` (`layout/shell.component.ts`), com o menu dele; não entra no `MENU` do Finanças.
   - **Roteiro (#194):** os elementos do menu têm `data-roteiro` estável (`menu`, `menu-grupo-<id>`, `menu-tela-<rota>`), e `mostrarTelaNoMenu(rota)` abre o grupo da tela e, no celular, a gaveta, antes de destacar.
   - *Não validado com uso real:* a divisão dos grupos (a mesma do #193) e o padrão "todos abertos" podem mudar depois de usar.

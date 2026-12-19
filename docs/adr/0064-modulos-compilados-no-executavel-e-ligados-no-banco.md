@@ -42,7 +42,7 @@ type Modulo interface {
 ### No front-end
 
 - `ModulosService` (`core/modulos.service.ts`) lê `GET /api/modulos` uma vez, guarda num signal e o atualiza quando a pessoa liga ou desliga: o menu e as telas mudam **sem recarregar a página**.
-- **Menu:** a tela ou o grupo do módulo leva `modulo: '<id>'` no `MENU`; o `filtrarMenu` (#227, ADR 0046) já tira a tela e o grupo que fica vazio.
+- **Menu:** cada módulo é uma área em `AREAS` (`layout/shell.component.ts`), com o menu lateral dele, e só aparece no seletor do canto do menu (#956, ADR 0046) com ele ligado. O menu do Finanças não tem tela de módulo.
 - **Rota:** a rota do módulo fica dentro do `PortaoModuloComponent` (`compartilhado/modulos/`), que mostra a tela só com o módulo ligado. Desligado, mostra "Este módulo está desligado", o que ele faz e o que acessa na internet, com o botão para ligar ali mesmo e o link para Configurações › Módulos. Como a tela nem é criada, ela não chama a API.
 - **Painel:** um card de módulo pergunta ao `ModulosService` se ele está ligado (nenhum módulo tem card ainda).
 - **Código:** a tela do módulo é compilada no build, com `loadComponent` (só baixa quando abre). Carregar código de fora no navegador a CSP já proíbe.
@@ -55,7 +55,7 @@ O núcleo financeiro: transações, contas, cartões, contas a pagar, orçamento
 ## Consequências
 
 - **Positivas:**
-  - Visualização nova entra sem mexer no núcleo: um pacote, uma linha no `internal/api`, uma entrada no `MENU` e a seção do Manual.
+  - Visualização nova entra sem mexer no núcleo: um pacote, uma linha no `internal/api`, uma área em `AREAS` e a seção do Manual.
   - Desligado vale de verdade: sem rota, sem tarefa, sem saída de rede, em qualquer navegador.
   - Um executável só, sem pasta de plugins para proteger nem processo a mais.
 - **Negativas:**
@@ -67,6 +67,6 @@ O núcleo financeiro: transações, contas, cartões, contas a pagar, orçamento
   - pacote em `internal/modulos/<id>` que implementa `modulos.Modulo`, montado no `internal/api` (`catalogo.Adicionar`), e o caminho no grupo `modulos` do teste de arquitetura;
   - rotas só em `/api/<id>/`, pelo `Rotas`; tarefas pelo `Tarefas()`, nunca uma goroutine própria;
   - acessa a internet: `Destinos` preenchido, nasce desligado, ADR da saída de rede e a tabela "O que sai para a internet" (`docs/SEGURANCA.md`, README);
-  - front-end: `modulo: '<id>'` no `MENU` e a rota dentro do `PortaoModuloComponent`;
+  - front-end: uma área em `AREAS`, com `modulo: '<id>'` e o menu do módulo, e a rota dentro do `PortaoModuloComponent`;
   - Manual: a seção do módulo diz como ligar;
-  - testes: desligado, a rota da API responde 409 e a tarefa não roda; no navegador, some do menu e a rota mostra o aviso.
+  - testes: desligado, a rota da API responde 409 e a tarefa não roda; no navegador, some do seletor de módulos e a rota mostra o aviso.

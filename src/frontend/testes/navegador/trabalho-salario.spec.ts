@@ -28,7 +28,7 @@ async function json(page: Page, padrao: string, corpo: unknown, pedidos?: string
   });
 }
 
-test('Trabalho desligado: fora do menu, o aviso na rota e ligar ali mesmo', async ({ page }) => {
+test('Trabalho desligado: fora do seletor de módulos, o aviso na rota e ligar ali mesmo', async ({ page }) => {
   let ligado = false;
   await page.route('**/api/modulos', (rota) => rota.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify([{ ...trabalho, ligado }]) }));
@@ -42,13 +42,17 @@ test('Trabalho desligado: fora do menu, o aviso na rota e ligar ali mesmo', asyn
   await page.goto('/trabalho/salario');
   await expect(page.getByRole('heading', { name: 'Este módulo está desligado' })).toBeVisible();
   await expect(page.getByText('Ele não acessa a internet')).toBeVisible();
-  await expect(page.locator('nav.menu')).not.toContainText('Trabalho');
+  // Desligado, o menu é o do Finanças (#956).
+  await expect(page.locator('aside .marca')).toContainText('Finanças');
+  await expect(page.locator('nav.menu')).not.toContainText('Holerites');
   expect(pedidos, 'desligado, a tela não chama a API do módulo').toEqual([]);
 
   await page.getByRole('button', { name: 'Ligar Trabalho' }).click();
   // A tela aparece sem recarregar: sem emprego, já abre o cadastro.
   await expect(page.getByRole('heading', { name: 'Cadastrar emprego' })).toBeVisible();
-  await expect(page.locator('nav.menu')).toContainText('Trabalho');
+  // Ligado, o menu passa a ser o do Trabalho, sem recarregar.
+  await expect(page.locator('aside .marca')).toContainText('Trabalho');
+  await expect(page.locator('nav.menu')).toContainText('Holerites');
   expect(pedidos).toEqual(['GET /api/trabalho/empregos']);
 });
 
