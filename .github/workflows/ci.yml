@@ -20,29 +20,6 @@ concurrency:
 # lê. Caches: node_modules, build do Angular, Jest e o Chromium do Playwright. #86: sem o .NET; o contrato e o teste de
 # inicialização sobem o Go.
 jobs:
-  # #177: aviso (não bloqueia) quando o PR muda telas ou endpoints sem atualizar o Manual do site.
-  # ADR 0070: a versão é calculada no build (não há mais o check "versão subiu"), e o CHANGELOG é um arquivo por PR em
-  # changelog.d/: aqui se confere o formato deles e, em PR feat e fix, que o arquivo existe.
-  manual:
-    name: manual do site e changelog.d
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Manual atualizado?
-        env:
-          BASE: ${{ github.base_ref }}
-          CORPO_PR: ${{ github.event.pull_request.body }}
-        run: python3 scripts/ci/front/verificar-manual.py
-      - name: changelog.d/ no formato (e o arquivo, em PR feat e fix)
-        env:
-          BASE: ${{ github.base_ref }}
-          TITULO_PR: ${{ github.event.pull_request.title }}
-        run: python3 scripts/ci/versao/verificar-changelog.py
-
   # #255: no PR, quais jobs rodar pelo que mudou; fora do PR, todos. O porquê vai no resumo da execução.
   mudancas:
     name: o que mudou

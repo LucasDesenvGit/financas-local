@@ -87,40 +87,48 @@ import { anoDaUrl, camposDaParcela } from './decimo-terceiro';
           </details>
         </section>
 
-        <div class="coluna-blocos">
-          <section class="painel-bloco" aria-labelledby="titulo-primeira">
-            <h2 id="titulo-primeira">A 1ª parcela que veio</h2>
-            <p class="texto-suave">Se a 1ª parcela veio antes (com as férias) ou num valor diferente, informe: a 2ª é recalculada.</p>
-            <form class="formulario" (ngSubmit)="salvarPrimeira()">
-              <label>Recebida em <app-campo-data name="em" [(ngModel)]="primeiraEm" /></label>
-              <label>Valor recebido <app-campo-valor name="valor" [(ngModel)]="primeiraValor" [minimo]="0" /></label>
-              <div class="rodape-form">
-                @if (d.primeira.informada) {
-                  <button type="button" class="botao" [disabled]="ocupado()" (click)="limparPrimeira()">Voltar ao padrão</button>
-                }
-                <span class="cresce"></span>
-                <button class="botao botao-primario" [disabled]="ocupado() || (!primeiraEm && primeiraValor === null)">Gravar</button>
-              </div>
-            </form>
-          </section>
-
-          <section class="painel-bloco" aria-labelledby="titulo-segunda">
-            <h2 id="titulo-segunda">A 2ª parcela que veio</h2>
-            <p class="texto-suave">Se a 2ª veio num valor diferente do calculado, informe: ela toma o lugar da calculada. O PDF do 13º
-              lido em Trabalho › Holerites também preenche aqui.</p>
-            <form class="formulario" (ngSubmit)="salvarSegunda()">
-              <label>Recebida em <app-campo-data name="em2" [(ngModel)]="segundaEm" /></label>
-              <label>Valor recebido <app-campo-valor name="valor2" [(ngModel)]="segundaValor" [minimo]="0" /></label>
-              <div class="rodape-form">
-                @if (d.segunda.informada) {
-                  <button type="button" class="botao" [disabled]="ocupado()" (click)="limparSegunda()">Voltar ao padrão</button>
-                }
-                <span class="cresce"></span>
-                <button class="botao botao-primario" [disabled]="ocupado() || (!segundaEm && segundaValor === null)">Gravar</button>
-              </div>
-            </form>
-          </section>
-        </div>
+        <section class="painel-bloco" aria-roledescription="carrossel" aria-label="As parcelas que vieram">
+          <div class="bloco-titulo">
+            <h2 aria-live="polite">A {{ parcela() }}ª parcela que veio</h2>
+            <div class="seletor-ano" role="group" aria-label="Parcela">
+              <button type="button" class="botao-icone" aria-label="Parcela anterior" (click)="trocarParcela()">‹</button>
+              <span class="texto-suave">{{ parcela() }} de 2</span>
+              <button type="button" class="botao-icone" aria-label="Próxima parcela" (click)="trocarParcela()">›</button>
+            </div>
+          </div>
+          @if (parcela() === 1) {
+            <div role="group" aria-roledescription="slide" aria-label="1 de 2">
+              <p class="texto-suave">Se a 1ª parcela veio antes (com as férias) ou num valor diferente, informe: a 2ª é recalculada.</p>
+              <form class="formulario" (ngSubmit)="salvarPrimeira()">
+                <label>Recebida em <app-campo-data name="em" [(ngModel)]="primeiraEm" /></label>
+                <label>Valor recebido <app-campo-valor name="valor" [(ngModel)]="primeiraValor" [minimo]="0" /></label>
+                <div class="rodape-form">
+                  @if (d.primeira.informada) {
+                    <button type="button" class="botao" [disabled]="ocupado()" (click)="limparPrimeira()">Voltar ao padrão</button>
+                  }
+                  <span class="cresce"></span>
+                  <button class="botao botao-primario" [disabled]="ocupado() || (!primeiraEm && primeiraValor === null)">Gravar</button>
+                </div>
+              </form>
+            </div>
+          } @else {
+            <div role="group" aria-roledescription="slide" aria-label="2 de 2">
+              <p class="texto-suave">Se a 2ª veio num valor diferente do calculado, informe: ela toma o lugar da calculada. O PDF do 13º
+                lido em Trabalho › Holerites também preenche aqui.</p>
+              <form class="formulario" (ngSubmit)="salvarSegunda()">
+                <label>Recebida em <app-campo-data name="em2" [(ngModel)]="segundaEm" /></label>
+                <label>Valor recebido <app-campo-valor name="valor2" [(ngModel)]="segundaValor" [minimo]="0" /></label>
+                <div class="rodape-form">
+                  @if (d.segunda.informada) {
+                    <button type="button" class="botao" [disabled]="ocupado()" (click)="limparSegunda()">Voltar ao padrão</button>
+                  }
+                  <span class="cresce"></span>
+                  <button class="botao botao-primario" [disabled]="ocupado() || (!segundaEm && segundaValor === null)">Gravar</button>
+                </div>
+              </form>
+            </div>
+          }
+        </section>
       </div>
       @if (d.lidoDoPdf.length) {
         <section class="painel-bloco" aria-labelledby="titulo-lido">
@@ -146,6 +154,7 @@ import { anoDaUrl, camposDaParcela } from './decimo-terceiro';
   `,
   styles: [`
     .seletor-ano { display: inline-flex; align-items: center; gap: 8px; }
+    .bloco-titulo .seletor-ano { flex-shrink: 0; }
     .resumo { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; margin: 0; }
     .resumo dt { padding-right: 16px; }
     .resumo dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -169,6 +178,8 @@ export class TrabalhoDecimoTerceiroComponent implements OnInit {
   readonly ano = signal(anoDaUrl(this.rota.snapshot.queryParamMap.get('ano'), new Date().getFullYear()));
   readonly decimo = signal<DecimoTerceiro | null>(null);
   readonly erro = signal<string | null>(null);
+  /** #949: a parcela que o carrossel mostra; abre na 2ª quando a 1ª já foi informada. */
+  readonly parcela = signal<1 | 2>(1);
   primeiraEm: string | null = null;
   primeiraValor: number | null = null;
   segundaEm: string | null = null;
@@ -187,6 +198,11 @@ export class TrabalhoDecimoTerceiroComponent implements OnInit {
     this.carregar();
   }
 
+  /** Com duas parcelas, as duas setas trocam de uma para a outra (e nunca ficam desabilitadas, para o foco não se perder). */
+  trocarParcela(): void {
+    this.parcela.update((p) => (p === 1 ? 2 : 1));
+  }
+
   private mostrar(d: DecimoTerceiro): void {
     this.decimo.set(d);
     this.erro.set(null);
@@ -199,7 +215,7 @@ export class TrabalhoDecimoTerceiroComponent implements OnInit {
     if (!e) return;
     this.decimo.set(null);
     this.api.decimoTerceiro(e.id, this.ano()).subscribe({
-      next: (d) => this.mostrar(d),
+      next: (d) => { this.parcela.set(d.primeira.informada ? 2 : 1); this.mostrar(d); },
       error: (err) => { this.decimo.set(null); this.erro.set(mensagemDeErro(err)); }
     });
   }

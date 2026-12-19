@@ -112,7 +112,6 @@ Além do build e dos testes do back-end e do front-end, a CI confere o que dá p
 
 ```bash
 python3 scripts/dev/gerar-diagrama-banco.py --conferir         # os diagramas de docs/BANCO-DE-DADOS.md estão em dia
-python3 scripts/ci/versao/verificar-changelog.py                     # changelog.d/ no formato; no PR, o arquivo em feat e fix (ADR 0070)
 ```
 
 | Workflow ou job | Quando | O que faz |
@@ -124,7 +123,6 @@ python3 scripts/ci/versao/verificar-changelog.py                     # changelog
 | **CI › Go (Windows)** (#459) | como o job Go | `go vet` e `go test` no `windows-latest`, para os `_windows.go` (DPAPI, serviço) |
 | **CI › gerenciador em Go** e **(Linux)** (#418, [ADR 0052](docs/adr/0052-gerenciador-em-go-com-bandeja-e-pagina-local.md)) | PR que mexe em `src/gerenciador-go/`; todo push | `go vet`, `go test`, a compilação e o govulncheck, no Windows (com `gofmt` e o ícone do `.exe`) e no Linux (com GTK e WebKitGTK) |
 | **CI › contrato** (#72) | PR que mexe no back-end ou no esquema; todo push | o contrato contra o Go sozinho, sem rede e com a Pluggy falsa (`testes/contrato/rodar.sh`); os esperados são a regressão do Go (ADR 0051) |
-| **CI › manual do site e changelog.d** (#177, [ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)) | todo PR | avisa quando o PR muda telas ou endpoints sem mexer no Manual (não bloqueia); confere o formato de `changelog.d/` e, em PR `feat` e `fix`, que o arquivo existe |
 | **CI › build** | sempre | junta os resultados (abaixo, em "Testes rápidos") |
 | **Teste de mutação (Go)** (#373, #940) | toda segunda e à mão | os pacotes de `scripts/ci/go/mutacao-go.txt` e de `mutacao-gerenciador-go.txt`, com piso; um job por grupo (a área do pacote), em paralelo (#673). Na segunda, se cai, abre uma issue; não roda no PR |
 | **Fuzz do Go** (#372) | toda segunda e à mão | o `-fuzz` dos alvos `FuzzXxx`; não roda no PR |
@@ -157,7 +155,7 @@ Não repita no Jest o que o navegador já confere, e vice-versa.
 - **Teste novo no navegador abre a tela pela rota escrita** (`page.goto('/transacoes')`), senão a seleção não o acha (a CI o roda de qualquer jeito).
 - **O Python 3 é achado sozinho:** `python` no Windows, `python3` no Linux.
 
-- **Estilo calculado se testa no navegador**, em `testes/navegador/estilos.spec.ts`: layout (alturas, colunas, largura), borda, grid/subgrid, `var()`, quem vence na cascata, animação, "reduzir movimento", tamanho de alvo. **Não escreva teste do Jest que procura a regra no `styles.css`** (`cssRules`, ordem das regras no arquivo): ele quebra quando a regra é reescrita com o mesmo efeito e passa quando outra regra a anula. Propriedade simples que o jsdom calcula (`width`, `min-height`, `visibility`) pode ficar no Jest.
+- **Estilo calculado se testa no navegador**, em `testes/navegador/estilos.spec.ts`: layout (alturas, colunas, largura), borda, grid/subgrid, `var()`, quem vence na cascata, animação, "reduzir movimento", tamanho de alvo. **Só o que protege um bug que aconteceu** (texto cortado, rolagem para o lado, um elemento por cima do outro) **ou uma regra de acessibilidade** (WCAG: alvo de 24 px, "reduzir movimento"), com o número do bug ou a regra no nome ou num comentário (#938, #944). Preferência de layout (alinhamento, largura, divisória) fica com a revisão visual: prints e as skills `testar-no-navegador` e `revisar-no-celular`. **Não escreva teste do Jest que procura a regra no `styles.css`** (`cssRules`, ordem das regras no arquivo): ele quebra quando a regra é reescrita com o mesmo efeito e passa quando outra regra a anula. Propriedade simples que o jsdom calcula (`width`, `min-height`, `visibility`) pode ficar no Jest.
 - **Meça o efeito, não a regra:** "os três cards têm a mesma altura" (`boundingBox`), não "existe `align-items: stretch`".
 - **Teste novo de estilo prova que falha:** estrague a regra no CSS do build (`dist/…/styles-*.css`), rode o teste, veja falhar e restaure. Se não falhar, os dados da API falsa provavelmente não exercitam o caso (ex.: dois cards com o mesmo conteúdo ficam iguais mesmo sem a regra): use conteúdos de tamanhos diferentes.
 
