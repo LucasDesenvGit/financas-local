@@ -27,7 +27,7 @@ flowchart TB
     sistema -- "só o código do ativo" --> cotacoes
     sistema -- "só os pares fixos, como BTC-BRL" --> mercado
     sistema -- "só o gerenciador: procura e baixa a versão nova" --> github
-    sistema -.->|"só o pedido do feed (módulo Notícias, ADR 0067)"| noticias
+    sistema -.->|"só o pedido do feed e das imagens (módulo Notícias, ADR 0067)"| noticias
 ```
 
 ## Contêineres

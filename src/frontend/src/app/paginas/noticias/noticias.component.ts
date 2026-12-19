@@ -6,9 +6,10 @@ import { ListaNoticias } from '../../core/modelos';
 import { filtrarPorFonte, quandoFoiPublicada, situacaoDaFonte } from './noticias';
 
 /**
- * #10 (ADR 0067): Notícias, um módulo (ADR 0064). As notícias guardadas do G1, da BBC News Brasil e do TabNews: o
- * título (o link abre no site da notícia, fora daqui), a fonte e quando saiu. A situação de cada fonte em palavras,
- * com a que falhou sem esconder as outras (Nielsen 1). Fica dentro do portão do módulo: desligado, nem é criada.
+ * #10 (ADR 0067): Notícias, um módulo (ADR 0064). As notícias guardadas do G1, da BBC News Brasil e do TabNews, em cards
+ * (#958): a imagem, o título, o resumo, a fonte e quando saiu; o card inteiro abre a notícia no site dela, fora daqui. A
+ * situação de cada fonte em palavras, com a que falhou sem esconder as outras (Nielsen 1). Fica dentro do portão do
+ * módulo: desligado, nem é criada.
  */
 @Component({
   selector: 'app-noticias',
@@ -34,11 +35,22 @@ import { filtrarPorFonte, quandoFoiPublicada, situacaoDaFonte } from './noticias
         }
       </ul>
       @if (lista().length) {
+        <!-- #958: um link só por card, no título, esticado sobre o card inteiro (alvo grande, Fitts e WCAG 2.5.8; uma
+             parada só no Tab). A imagem é decorativa (alt vazio, WCAG 1.1.1): o título diz o assunto, e a fonte não dá
+             a descrição da foto. A imagem que não carrega some, e o card fica como o do TabNews, sem imagem. -->
         <ul class="noticias">
           @for (n of lista(); track n.link) {
             <li class="noticia">
-              <a [href]="n.link" target="_blank" rel="noopener noreferrer">{{ n.titulo }}<span class="so-leitor"> (abre o site {{ n.fonteNome }} em outra aba)</span></a>
-              <span class="texto-suave meta">{{ n.fonteNome }}@if (quando(n); as q) { · {{ q }}}</span>
+              @if (n.imagem && !semImagem().has(n.imagem)) {
+                <img class="foto" [src]="n.imagem" alt="" loading="lazy" decoding="async" (error)="imagemFalhou(n.imagem)">
+              }
+              <div class="corpo">
+                <h2 class="titulo"><a [href]="n.link" target="_blank" rel="noopener noreferrer">{{ n.titulo }}<span class="so-leitor"> (abre o site {{ n.fonteNome }} em outra aba)</span></a></h2>
+                @if (n.resumo) {
+                  <p class="resumo">{{ n.resumo }}</p>
+                }
+                <p class="texto-suave meta">{{ n.fonteNome }}@if (quando(n); as q) { · {{ q }}}</p>
+              </div>
             </li>
           }
         </ul>
@@ -58,11 +70,18 @@ import { filtrarPorFonte, quandoFoiPublicada, situacaoDaFonte } from './noticias
   styles: [`
     .situacao-fontes { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; }
     .situacao-fontes .falhou { color: var(--negativo); }
-    .noticias { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-    .noticia { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--superficie); }
-    .noticia a { font-weight: 600; color: inherit; text-decoration: none; }
-    .noticia a:hover, .noticia a:focus-visible { text-decoration: underline; }
-    .meta { font-size: 0.82rem; }
+    .noticias { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+    .noticia { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: var(--superficie); }
+    .noticia:has(a:focus-visible) { outline: 2px solid var(--primaria); outline-offset: 2px; }
+    .foto { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--fundo); }
+    .corpo { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
+    .titulo { margin: 0; font-size: 1rem; line-height: 1.35; }
+    .titulo a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+    .titulo a::after { content: ''; position: absolute; inset: 0; }
+    .titulo a:focus-visible { outline: none; }
+    .noticia:hover .titulo a { text-decoration: underline; }
+    .resumo { margin: 0; font-size: 0.9rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .meta { margin: auto 0 0; font-size: 0.82rem; }
   `]
 })
 export class NoticiasComponent implements OnInit {
@@ -75,9 +94,15 @@ export class NoticiasComponent implements OnInit {
   readonly lista = computed(() => filtrarPorFonte(this.dados()?.noticias ?? [], this.fonte()));
   readonly situacao = situacaoDaFonte;
   readonly quando = quandoFoiPublicada;
+  /** As imagens que não carregaram (a fonte falhou): o card fica sem a imagem, em vez do ícone de imagem quebrada. */
+  readonly semImagem = signal<ReadonlySet<string>>(new Set());
 
   ngOnInit(): void {
     this.carregar();
+  }
+
+  imagemFalhou(imagem: string): void {
+    this.semImagem.update((s) => new Set(s).add(imagem));
   }
 
   carregar(): void {

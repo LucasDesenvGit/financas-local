@@ -40,14 +40,18 @@ func novo(t *testing.T) ambiente {
 	t.Helper()
 	db := testeapoio.NovoBancoVazio(t)
 	srv := testeapoio.NovoServicoDeFora(t)
+	// O resumo do TabNews (e a imagem) sem rota própria: falha, e a notícia fica sem ele.
+	srv.Em("GET", "*", testeapoio.ErroDoServidor)
 	lista := []fontes.Fonte{
-		{ID: "g1", Nome: "G1", URL: srv.URL() + "/g1", Ler: fontes.LerRSS, Dominios: []string{"g1.globo.com"}},
-		{ID: "bbc", Nome: "BBC News Brasil", URL: srv.URL() + "/bbc", Ler: fontes.LerRSS, Dominios: []string{"www.bbc.com"}},
-		{ID: "tabnews", Nome: "TabNews", URL: srv.URL() + "/tabnews", Ler: fontes.LerTabNews, Dominios: []string{"www.tabnews.com.br"}},
+		{ID: "g1", Nome: "G1", URL: srv.URL() + "/g1", Ler: fontes.LerRSS, Dominios: []string{"g1.globo.com"}, Imagens: []string{"s2-g1.glbimg.com"}},
+		{ID: "bbc", Nome: "BBC News Brasil", URL: srv.URL() + "/bbc", Ler: fontes.LerRSS, Dominios: []string{"www.bbc.com"}, Imagens: []string{"ichef.bbci.co.uk"}},
+		{ID: "tabnews", Nome: "TabNews", URL: srv.URL() + "/tabnews", Ler: fontes.LerTabNews, Dominios: []string{"www.tabnews.com.br"},
+			URLDoResumo: fontes.URLDoResumoTabNews, LerResumo: fontes.LerResumoTabNews},
 	}
 	rel := &relogioMovel{t: time.Date(2026, 11, 14, 15, 0, 0, 0, time.UTC)}
 	log := slog.New(slog.DiscardHandler)
-	m := NovoCom(db, fontes.NovoCliente(srv.Cliente()), lista, rel, log)
+	// O cliente de host fixo leva à fonte falsa também os pedidos do resumo e da imagem, que vão aos hosts de verdade.
+	m := NovoCom(db, fontes.NovoCliente(srv.ClienteDeHostFixo()), lista, rel, log)
 	cat := modulos.NovoCatalogo(db, rel, log)
 	cat.Adicionar(m)
 	mux := http.NewServeMux()
@@ -55,8 +59,9 @@ func novo(t *testing.T) ambiente {
 	return ambiente{t: t, m: m, mux: mux, srv: srv, rel: rel}
 }
 
-const bbcFicticio = `<rss><channel><item><title>BBC fictícia</title><link>https://www.bbc.com/portuguese/articles/ficticio</link>
-	<pubDate>Sat, 14 Nov 2026 11:00:00 GMT</pubDate></item></channel></rss>`
+const bbcFicticio = `<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>BBC fictícia</title>
+	<link>https://www.bbc.com/portuguese/articles/ficticio</link><pubDate>Sat, 14 Nov 2026 11:00:00 GMT</pubDate>
+	<media:thumbnail url="https://ichef.bbci.co.uk/bbc-ficticia.jpg"/></item></channel></rss>`
 
 func (a ambiente) lista() Lista {
 	a.t.Helper()
@@ -71,7 +76,7 @@ func TestModuloNasceDesligado(t *testing.T) {
 	t.Parallel()
 	a := novo(t)
 	i := a.m.Info()
-	if i.ID != ID || !i.AcessaInternet() || i.LigadoPorPadrao || strings.Join(i.Destinos, ",") != "g1.globo.com,feeds.bbci.co.uk,www.tabnews.com.br" {
+	if i.ID != ID || !i.AcessaInternet() || i.LigadoPorPadrao || strings.Join(i.Destinos, ",") != "g1.globo.com,s2-g1.glbimg.com,feeds.bbci.co.uk,ichef.bbci.co.uk,www.tabnews.com.br" {
 		t.Fatalf("info = %+v", i)
 	}
 	if ts := a.m.Tarefas(); len(ts) != 1 || ts[0].Intervalo != 45*time.Minute {
@@ -80,6 +85,7 @@ func TestModuloNasceDesligado(t *testing.T) {
 	// Desligado, nem a lista nem o "Atualizar agora" passam, e nada sai.
 	testeapoio.Chamar(t, a.mux, "GET", "/api/noticias", "").ConferirStatus(t, http.StatusConflict)
 	testeapoio.Chamar(t, a.mux, "POST", "/api/noticias/atualizar", "").ConferirStatus(t, http.StatusConflict)
+	testeapoio.Chamar(t, a.mux, "GET", "/api/noticias/imagens/"+chaveDaImagem("https://s2-g1.glbimg.com/x.jpg"), "").ConferirStatus(t, http.StatusConflict)
 	if n := len(a.srv.Pedidos()); n != 0 {
 		t.Fatalf("saíram %d pedidos com o módulo desligado", n)
 	}
@@ -223,5 +229,124 @@ func TestAtualizarAgoraSemEngolirNemEsperar(t *testing.T) {
 	var fontes *FalhaDasFontes
 	if err := a.m.Atualizar(t.Context()); err == nil || errors.As(err, &fontes) {
 		t.Fatalf("erro do banco = %v", err)
+	}
+}
+
+// pngMinimo é o começo de um PNG: o bastante para o tipo ser reconhecido pelo conteúdo.
+const pngMinimo = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+
+// #958: o resumo e a imagem chegam à tela; o resumo do TabNews é pedido só para a notícia nova, e a imagem é repassada
+// sem ser guardada, com o cache do navegador no lugar do no-store da API.
+func TestResumoEImagem(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	a.srv.Em("GET", "/g1", testeapoio.RespostaDeFora{Arquivo: "../fontes/testdata/g1.xml", TipoConteudo: "application/xml"})
+	a.srv.Em("GET", "/bbc", testeapoio.RespostaDeFora{Corpo: bbcFicticio, TipoConteudo: "application/xml"})
+	a.srv.Em("GET", "/tabnews", testeapoio.RespostaDeFora{Arquivo: "../fontes/testdata/tabnews.json"})
+	resumoTabNews := "/api/v1/contents/autorficticio/artigo-ficticio-sobre-go"
+	// O resumo do primeiro artigo falha na primeira vez; o do outro falha sempre (o "*" do ambiente).
+	a.srv.Em("GET", resumoTabNews, testeapoio.ErroDoServidor, testeapoio.RespostaDeFora{Corpo: `{"body":"Texto **fictício** do artigo."}`})
+	a.srv.Em("GET", "/ficticio=/foto.jpeg", testeapoio.RespostaDeFora{Corpo: pngMinimo, TipoConteudo: "image/jpeg"}, testeapoio.ErroDoServidor)
+	testeapoio.Chamar(t, a.mux, "PUT", "/api/modulos/noticias", `{"ligado":true}`).ConferirStatus(t, http.StatusOK)
+
+	contar := func(caminho string) (n int) {
+		for _, u := range a.srv.URIs() {
+			if u == caminho {
+				n++
+			}
+		}
+		return n
+	}
+	porTitulo := func() map[string]Noticia {
+		mapa := map[string]Noticia{}
+		for _, n := range a.lista().Noticias {
+			mapa[n.Titulo] = n
+		}
+		return mapa
+	}
+	if err := a.m.Atualizar(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	// O resumo que falha fica de fora, sem erro na fonte, e não para os outros.
+	if tab := porTitulo()["Artigo fictício sobre Go"]; tab.Resumo != nil || contar(resumoTabNews) != 1 {
+		t.Fatalf("resumo que falhou = %+v", tab)
+	}
+	a.rel.andar(Intervalo)
+	if err := a.m.Atualizar(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	n := porTitulo()
+	hoje, ontem, tab, outro := n["Notícia fictícia de hoje com espaços"], n["Notícia fictícia de ontem"], n["Artigo fictício sobre Go"], n["Outro artigo fictício"]
+	caminho := "/api/noticias/imagens/" + chaveDaImagem("https://s2-g1.glbimg.com/ficticio=/foto.jpeg")
+	if hoje.Resumo == nil || *hoje.Resumo != "Subtítulo fictício da notícia de hoje." || hoje.Imagem == nil || *hoje.Imagem != caminho {
+		t.Fatalf("G1 = %+v", hoje)
+	}
+	if ontem.Imagem != nil || n["BBC fictícia"].Resumo != nil || n["BBC fictícia"].Imagem == nil {
+		t.Fatalf("sem imagem e sem resumo: %+v, %+v", ontem, n["BBC fictícia"])
+	}
+	if tab.Resumo == nil || *tab.Resumo != "Texto fictício do artigo." || outro.Resumo != nil || tab.Imagem != nil {
+		t.Fatalf("TabNews = %+v, %+v", tab, outro)
+	}
+	if l := a.lista(); l.Fontes[2].Erro != nil {
+		t.Fatalf("o resumo virou erro da fonte: %v", *l.Fontes[2].Erro)
+	}
+
+	// Na próxima atualização, o resumo guardado vale para o mesmo link: não é pedido de novo.
+	a.rel.andar(Intervalo)
+	if err := a.m.Atualizar(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	// O que falhou é pedido de novo.
+	outros := 0
+	for _, u := range a.srv.URIs() {
+		if strings.Contains(u, "outro") {
+			outros++
+		}
+	}
+	if got := contar(resumoTabNews); got != 2 || outros != 3 {
+		t.Fatalf("o resumo foi pedido %d vezes; o que falhou, %d", got, outros)
+	}
+	if tab = porTitulo()["Artigo fictício sobre Go"]; tab.Resumo == nil || *tab.Resumo != "Texto fictício do artigo." {
+		t.Fatalf("o resumo guardado sumiu: %+v", tab)
+	}
+
+	// A imagem: repassada com o tipo do conteúdo e o cache do navegador, no lugar do no-store que a API põe.
+	comNoStore := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Pragma", "no-cache")
+		a.mux.ServeHTTP(w, r)
+	})
+	r := testeapoio.Chamar(t, comNoStore, "GET", caminho, "")
+	r.ConferirStatus(t, http.StatusOK)
+	if r.Cabecalho.Get("Content-Type") != "image/png" || r.Cabecalho.Get("Cache-Control") != CacheDaImagem ||
+		r.Cabecalho.Get("Pragma") != "" || string(r.Corpo) != pngMinimo {
+		t.Fatalf("imagem: %v", r.Cabecalho)
+	}
+	// A imagem da BBC, a segunda guardada: a busca passa pela primeira até achar a dela.
+	a.srv.Em("GET", "/bbc-ficticia.jpg", testeapoio.RespostaDeFora{Corpo: pngMinimo, TipoConteudo: "image/jpeg"})
+	testeapoio.Chamar(t, a.mux, "GET", *n["BBC fictícia"].Imagem, "").ConferirStatus(t, http.StatusOK)
+	// A fonte da imagem falha: 502, e a imagem não ficou guardada em lugar nenhum.
+	testeapoio.Chamar(t, a.mux, "GET", caminho, "").ConferirStatus(t, http.StatusBadGateway)
+	// Chave que não é de imagem guardada: 404, sem pedir nada.
+	antes := len(a.srv.Pedidos())
+	testeapoio.Chamar(t, a.mux, "GET", "/api/noticias/imagens/"+chaveDaImagem("https://s2-g1.glbimg.com/outra.jpeg"), "").ConferirStatus(t, http.StatusNotFound)
+	testeapoio.Chamar(t, a.mux, "GET", "/api/noticias/imagens/qualquer", "").ConferirStatus(t, http.StatusNotFound)
+	if len(a.srv.Pedidos()) != antes {
+		t.Fatal("a chave desconhecida pediu à fonte")
+	}
+}
+
+// #958: a imagem de uma fonte que saiu da lista não é buscada.
+func TestImagemDeFonteQueSaiu(t *testing.T) {
+	t.Parallel()
+	a := novo(t)
+	testeapoio.Chamar(t, a.mux, "PUT", "/api/modulos/noticias", `{"ligado":true}`).ConferirStatus(t, http.StatusOK)
+	if _, err := a.m.db.ExecContext(t.Context(), `INSERT INTO "Noticia" ("Fonte", "Titulo", "Link", "AtualizadoEm", "Imagem")
+		VALUES ('antiga', 'Fonte que saiu', 'https://exemplo.invalid', '2026-11-14 10:00:00', 'https://exemplo.invalid/a.png')`); err != nil {
+		t.Fatal(err)
+	}
+	testeapoio.Chamar(t, a.mux, "GET", "/api/noticias/imagens/"+chaveDaImagem("https://exemplo.invalid/a.png"), "").ConferirStatus(t, http.StatusNotFound)
+	if len(a.srv.Pedidos()) != 0 {
+		t.Fatal("buscou a imagem da fonte que saiu")
 	}
 }

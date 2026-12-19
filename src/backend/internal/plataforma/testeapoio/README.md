@@ -23,7 +23,7 @@ O detalhe de cada função, com os valores padrão da fábrica, está no coment�
 | `ChamarComo(t, h, id, ...)` | o mesmo com outro usuário; `0` = ninguém logado |
 | `resposta.ConferirStatus(t, 200)` | status, mostrando o corpo quando erra |
 | ``resposta.ConferirJSON(t, `{"valor":10.50}`)`` | o JSON pelo comparador do contrato: número pelo texto (`10.50` ≠ `10.5`), `[]` ≠ `null`, `null` ≠ ausente; a ordem das chaves não importa, a dos itens importa |
-| `NovoServicoDeFora(t, segredos...)` | serviço de fora (PTAX, Binance, Yahoo, BCB, Pluggy) num servidor HTTPS de teste. `URL()` e `Cliente()` vão para o construtor do cliente; `Em(...)` cadastra as respostas; `Exigir(...)` confere um cabeçalho; `Pedidos()` e `URIs()` devolvem o que chegou, sem o valor dos segredos. Pedido sem rota é erro do teste |
+| `NovoServicoDeFora(t, segredos...)` | serviço de fora (PTAX, Binance, Yahoo, BCB, Pluggy) num servidor HTTPS de teste. `URL()` e `Cliente()` vão para o construtor do cliente (`ClienteDeHostFixo()`, quando o código confere o host: todo host chega ao serviço falso); `Em(...)` cadastra as respostas; `Exigir(...)` confere um cabeçalho; `Pedidos()` e `URIs()` devolvem o que chegou, sem o valor dos segredos. Pedido sem rota é erro do teste |
 | `RespostaDeFora{Arquivo: "x.json"}` | a resposta, de `testdata/` do pacote ou do `Corpo`. Prontas: `TempoEsgotado`, `NaoAutorizado`, `MuitosPedidos`, `ErroDoServidor`, `JSONQuebrado`, `PaginaVazia("results")`. **Fictícias**, no formato real do serviço: nunca de uma conta de verdade |
 
 Campo da fábrica que aceita `NULL` é ponteiro; preencha com o `new` do Go 1.26: `c.Banco = new("nubank")`, `c.LimiteCredito = new(testeapoio.Valor("5000"))`. Os enums são `int64`, com os valores no comentário de cada campo.

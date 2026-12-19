@@ -24,10 +24,12 @@
       },
       {
         "acessaInternet": true,
-        "descricao": "As notícias do dia do G1, da BBC News Brasil e do TabNews: o título, a fonte e o link, que abre no site da notícia. Busca as fontes a cada 45 minutos.",
+        "descricao": "As notícias do dia do G1, da BBC News Brasil e do TabNews, em cards com a imagem, o título e um resumo; o card abre a notícia no site dela. Busca as fontes a cada 45 minutos.",
         "destinos": [
           "g1.globo.com",
+          "s2-g1.glbimg.com",
           "feeds.bbci.co.uk",
+          "ichef.bbci.co.uk",
           "www.tabnews.com.br"
         ],
         "id": "noticias",

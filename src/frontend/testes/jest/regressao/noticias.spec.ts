@@ -5,7 +5,7 @@ import { dataUtc, filtrarPorFonte, quandoFoiPublicada, situacaoDaFonte } from '.
 describe('Notícias (#10)', () => {
   const agora = new Date('2026-11-14T15:00:00Z');
   const noticia = (fonte: string, publicadaEm: string | null): Noticia =>
-    ({ fonte, fonteNome: fonte.toUpperCase(), titulo: 't', link: 'https://g1.globo.com/x', publicadaEm });
+    ({ fonte, fonteNome: fonte.toUpperCase(), titulo: 't', link: 'https://g1.globo.com/x', publicadaEm, resumo: null, imagem: null });
 
   it('a data da API é UTC, com ou sem o Z', () => {
     expect(dataUtc('2026-11-14T12:30:00').toISOString()).toBe('2026-11-14T12:30:00.000Z');
