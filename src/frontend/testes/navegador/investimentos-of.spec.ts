@@ -25,7 +25,7 @@ test('Investimentos › Open Finance: a grade recolhe e continua recolhida ao re
   await page.goto('/investimentos?aba=of');
   const botao = page.getByRole('button', { name: 'Investimentos do Open Finance', exact: true });
   await expect(botao).toHaveAttribute('aria-expanded', 'true');
-  expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(23.5);
+  expect((await botao.boundingBox())!.height).toBeGreaterThanOrEqual(23.5); // alvo de 24 px (WCAG 2.5.8)
   await expect(page.locator('#grade-of table')).toBeVisible();
   await botao.click();
   await expect(botao).toHaveAttribute('aria-expanded', 'false');
