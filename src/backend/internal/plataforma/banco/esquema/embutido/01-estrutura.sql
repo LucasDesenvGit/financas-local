@@ -420,6 +420,9 @@ CREATE TABLE IF NOT EXISTS ContaAgendada
     -- #691: o dia em que o "Pago com" foi marcado. A baixa automática só pega os vencimentos a partir dele, para não
     -- lançar despesas em meses passados ao cadastrar uma conta com o vencimento antigo. NULL = sem limite.
     ReservaDesde        TEXT    NULL,
+    -- #935: o contrato (Emprestimo) de que esta conta é a parcela. Ligada, o Valor acompanha a parcela atual do
+    -- contrato a cada sincronização. NULL = valor à mão.
+    EmprestimoId        INTEGER NULL,
     -- Preenchido pela API (ContaAgendada.CriadoEm = DateTime.UtcNow); sem DEFAULT no banco.
     CriadoEm            TEXT    NOT NULL,
     CONSTRAINT CK_ContaAgendada_Recorrencia CHECK (Recorrencia IN (0, 1, 2)),
@@ -813,7 +816,8 @@ CREATE INDEX IF NOT EXISTS IX_HoleriteLancamento_Holerite ON HoleriteLancamento 
 /* Trabalho: 13º salário (#214, ADR 0065)                              */
 /* ------------------------------------------------------------------ */
 /* O 13º é calculado (salário, média das horas extras dos holerites do ano e os avos). Aqui fica só o que a pessoa
-   informa: quando e quanto recebeu da 1ª parcela (até 30/11, ou adiantada nas férias). Sem linha, vale o padrão.
+   informa: quando e quanto recebeu de cada parcela (a 1ª até 30/11, ou adiantada nas férias; a 2ª até 20/12, #941).
+   Sem linha, vale o padrão.
    As colunas "Lida" são o que o holerite do 13º em PDF trouxe (#766), para o lido × calculado e o FGTS. */
 CREATE TABLE IF NOT EXISTS DecimoTerceiro
 (
@@ -828,6 +832,8 @@ CREATE TABLE IF NOT EXISTS DecimoTerceiro
     SegundaLidaIrrf      TEXT    NULL,
     SegundaLidaLiquido   TEXT    NULL,
     SegundaLidaFgts      TEXT    NULL,
+    SegundaParcelaEm     TEXT    NULL,
+    SegundaParcelaValor  TEXT    NULL,
     CONSTRAINT PK_DecimoTerceiro PRIMARY KEY (EmpregoId, Ano),
     CONSTRAINT FK_DecimoTerceiro_Emprego FOREIGN KEY (EmpregoId) REFERENCES Emprego (Id) ON DELETE CASCADE
 );

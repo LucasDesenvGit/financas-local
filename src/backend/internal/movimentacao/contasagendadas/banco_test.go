@@ -103,6 +103,46 @@ func TestSalvar(t *testing.T) {
 
 func itoa(n int64) string { b, _ := json.Marshal(n); return string(b) }
 
+// Regra (#935): a conta a pagar ligada a um empréstimo ou financiamento fica com a parcela atual do contrato, e não
+// com o valor enviado; o contrato que não existe é 400; a lista diz de qual contrato a conta é a parcela; desligar
+// volta ao valor à mão.
+func TestSalvarLigadaAoEmprestimo(t *testing.T) {
+	t.Parallel()
+	db, fab, mux := ambiente(t)
+	contrato := fab.Emprestimo(fab.ConexaoBancaria(), func(e *testeapoio.Emprestimo) {
+		e.Natureza, e.Produto, e.ValorParcela = 2, "Financiamento habitacional", ptr(testeapoio.Valor("2789.45"))
+	})
+	corpo := func(valor string, emprestimo string) string {
+		return `{"descricao":"DEBITO PRESTACAO HAB","valor":` + valor + `,"proximoVencimento":"2026-11-05","recorrencia":1,` +
+			`"categoriaId":null,"contaId":null,"emprestimoId":` + emprestimo + `}`
+	}
+	r := testeapoio.Chamar(t, mux, "POST", "/api/contas-agendadas", corpo("2800", "999"))
+	if r.Status != 400 || lerJSON[map[string]string](t, r.Corpo)["mensagem"] != "Empréstimo ou financiamento inválido." {
+		t.Fatalf("contrato inválido: %d %s", r.Status, r.Corpo)
+	}
+	if r := testeapoio.Chamar(t, mux, "POST", "/api/contas-agendadas", corpo("2800", itoa(contrato.Id))); r.Status != 204 {
+		t.Fatalf("criar ligada: %d %s", r.Status, r.Corpo)
+	}
+	lista := lerJSON[[]contaAgendadaDto](t, testeapoio.Chamar(t, mux, "GET", "/api/contas-agendadas", "").Corpo)
+	if len(lista) != 1 || lista[0].Valor.Decimal().Cmp(testeapoio.Valor("2789.45").Decimal()) != 0 ||
+		!tipos.MesmoId(lista[0].EmprestimoId, &contrato.Id) || lista[0].EmprestimoNome == nil ||
+		*lista[0].EmprestimoNome != "Financiamento habitacional" {
+		t.Fatalf("lista = %+v, esperado o valor 2789.45 e o contrato %d", lista, contrato.Id)
+	}
+	id := lista[0].Id
+	if r := testeapoio.Chamar(t, mux, "PUT", "/api/contas-agendadas/"+itoa(id), corpo("2800", "null")); r.Status != 204 {
+		t.Fatalf("desligar: %d %s", r.Status, r.Corpo)
+	}
+	var valor tipos.Decimal
+	var emprestimo *int64
+	if err := db.QueryRow(`SELECT "Valor", "EmprestimoId" FROM "ContaAgendada" WHERE "Id" = ?`, id).Scan(&valor, &emprestimo); err != nil {
+		t.Fatal(err)
+	}
+	if valor.Decimal().Cmp(testeapoio.Valor("2800").Decimal()) != 0 || emprestimo != nil {
+		t.Errorf("desligada = %s, %v; esperado 2800 sem contrato", valor, emprestimo)
+	}
+}
+
 // Regra (#69): pagar avança o vencimento (a única é desativada; passou da data limite, encerrada) e, se pedido, lança
 // a despesa na conta manual, com a categoria (manual) e o tipo; na conta do Open Finance ou sem conta, não lança.
 func TestPagar(t *testing.T) {

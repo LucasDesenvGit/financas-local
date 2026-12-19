@@ -4,7 +4,7 @@ Use ao avaliar uma tela, ao revisar um PR com front-end e no fim do seu próprio
 
 ## O que a CI já pega (não gaste a revisão nisso)
 
-`npm run test:tipos`, Jest, tempo dos testes, build, telas do menu sem erro de console, exceção ou bloqueio de CSP (computador e celular), o arquivo de `changelog.d/` em `feat` e `fix`, aviso do Manual (job "manual do site e changelog.d"), seção do Manual por tela (`manual.spec.ts`), contraste das cores do tema (`contraste-tema.spec.ts`), CodeQL. Se um destes falhou, a revisão aponta o job; não reexplica a regra.
+`npm run test:tipos`, Jest, tempo dos testes, build, telas do menu sem erro de console, exceção ou bloqueio de CSP (computador e celular), seção do Manual por tela (`manual.spec.ts`), contraste das cores do tema (`contraste-tema.spec.ts`), CodeQL. Se um destes falhou, a revisão aponta o job; não reexplica a regra.
 
 ## Avaliar uma tela (UI/UX)
 
@@ -44,6 +44,7 @@ Separe o que viu no print do que leu no código, e diga o que não deu para ver 
 
 **Junto, no mesmo PR** (`CLAUDE.md`)
 - [ ] Manual: a seção da tela, os passos e os termos; tela nova em `AJUDA_POR_ROTA`. Ou "Manual: não se aplica".
+- [ ] PR `feat` ou `fix`: o arquivo de `changelog.d/`, no formato do `changelog.d/LEIA-ME.md` (a CI não confere, #954).
 - [ ] Tela nova no grupo certo do `MENU` (ADR 0046).
 - [ ] Cada decisão de desenho no PR cita o princípio de UI/UX, separando fonte de julgamento, e diz o que não foi validado com uso real.
 - [ ] Padrão novo de UI: na lista de padrões de `docs/UI-UX.md` e, se mudar decisão, ADR.

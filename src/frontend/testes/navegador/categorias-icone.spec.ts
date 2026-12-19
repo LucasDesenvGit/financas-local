@@ -1,16 +1,15 @@
 import { expect, test } from './base';
 
 /**
- * #336: as categorias com o ícone na cor delas no lugar da bolinha, e a rosca do Painel com o total no centro. Sem erro
- * de console nem de CSP, e sem rolagem para o lado no celular.
+ * #336: as categorias com o ícone na cor delas no lugar da bolinha, e a rosca do Painel com o total no centro. O que
+ * aparece na lista e na rosca está no Jest (regressao/categorias-icone.spec.ts); aqui, o que só o navegador mede: o
+ * total no meio da rosca, o tamanho do ícone, sem erro de console nem de CSP e sem rolagem para o lado no celular.
  */
-test('Painel: rosca com o total no centro e a lista de categorias com o ícone', async ({ page, problemas }) => {
+test('Painel: rosca com o total no centro e ícone do tamanho combinado', async ({ page, problemas }) => {
   await page.goto('/painel');
   const lista = page.locator('.lista-categorias li');
-  await expect(lista.first().locator('app-icone-categoria svg')).toBeVisible();
-  await expect(page.locator('.lista-categorias .ponto')).toHaveCount(0);
   const centro = page.locator('.rosca-centro');
-  await expect(centro).toContainText('em despesas');
+  await expect(centro).toBeVisible();
   const [caixaCentro, caixaGrafico] = [(await centro.locator('strong').boundingBox())!, (await page.locator('.rosca canvas').boundingBox())!];
   // O total fica no meio da rosca (folga de alguns px pela altura da linha de baixo).
   expect(Math.abs((caixaCentro.x + caixaCentro.width / 2) - (caixaGrafico.x + caixaGrafico.width / 2))).toBeLessThan(2);

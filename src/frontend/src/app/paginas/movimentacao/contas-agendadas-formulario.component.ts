@@ -4,9 +4,11 @@ import { CampoDataComponent } from '../../compartilhado/ui/campo-data.component'
 import { CampoValorComponent } from '../../compartilhado/ui/campo-valor.component';
 import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.directive';
 import { ModalComponent } from '../../compartilhado/ui/modal.component';
-import { Categoria, Conta, FormaCobranca, Recorrencia, Reserva, SalvarContaAgendada } from '../../core/modelos';
+import { CurrencyPipe } from '@angular/common';
+import { Categoria, Conta, Emprestimo, FormaCobranca, Recorrencia, Reserva, SalvarContaAgendada } from '../../core/modelos';
 import {
-  FORMAS_DE_COBRANCA, dataLimitePelosRestantes, limiteInvalido, nomeForma, restantesDoForm
+  FORMAS_DE_COBRANCA, contratosParaConta, dataLimitePelosRestantes, ligarContrato, limiteInvalido, nomeContrato, nomeForma,
+  restantesDoForm
 } from './contas-agendadas';
 import { OpcaoCofrinho, formAceitaCofrinho, opcoesCofrinho, textoOpcaoCofrinho } from './pago-com-cofrinho';
 
@@ -17,15 +19,33 @@ import { OpcaoCofrinho, formAceitaCofrinho, opcoesCofrinho, textoOpcaoCofrinho }
  */
 @Component({
   selector: 'app-contas-agendadas-formulario',
-  imports: [ListaSuspensaDirective, FormsModule, ModalComponent, CampoValorComponent, CampoDataComponent],
+  imports: [ListaSuspensaDirective, FormsModule, ModalComponent, CampoValorComponent, CampoDataComponent, CurrencyPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-modal [aberto]="formulario() !== null" [titulo]="editando() ? 'Editar conta' : 'Nova conta a pagar'" (fechar)="fechar.emit()">
       @if (edicao(); as fm) {
         <form (ngSubmit)="salvar.emit(fm)" #f="ngForm" class="formulario">
           <label>Descrição <input name="descricao" [(ngModel)]="fm.descricao" required maxlength="150"></label>
+          <!-- #935: a prestação de um empréstimo ou financiamento muda todo mês; ligada ao contrato, o valor vem dele
+               (Nielsen 5: sem redigitar o valor e errar). Só aparece quando há contrato (divulgação progressiva). -->
+          @if (contratosDaConta(fm).length) {
+            <label>Parcela de empréstimo ou financiamento (opcional)
+              <select name="emprestimo" [ngModel]="fm.emprestimoId" (ngModelChange)="ligarContrato(fm, $event)"
+                aria-describedby="ajuda-emprestimo">
+                <option [ngValue]="null">Nenhum (valor à mão)</option>
+                @for (e of contratosDaConta(fm); track e.id) {
+                  <option [ngValue]="e.id">{{ nomeContrato(e) }}@if (e.valorParcela) { · {{ e.valorParcela | currency }}}</option>
+                }
+              </select>
+            </label>
+            @if (fm.emprestimoId !== null) {
+              <p class="texto-suave pequeno-texto" id="ajuda-emprestimo">
+                O valor é a parcela atual do contrato e se atualiza sozinho a cada sincronização.</p>
+            }
+          }
           <div class="grade-campos">
-            <label>Valor <app-campo-valor name="valor" [(ngModel)]="fm.valor" obrigatorio [minimo]="0.01" /></label>
+            <label>Valor <app-campo-valor name="valor" [(ngModel)]="fm.valor" obrigatorio [minimo]="0.01"
+              [disabled]="fm.emprestimoId !== null" /></label>
             <label>Próximo vencimento <app-campo-data name="venc" [(ngModel)]="fm.proximoVencimento" obrigatorio /></label>
             <label>Recorrência
               <select name="rec" [(ngModel)]="fm.recorrencia">
@@ -133,6 +153,8 @@ export class ContasAgendadasFormularioComponent {
   readonly categorias = input<Categoria[]>([]);
   /** #691: os cofrinhos das contas, para o "Pago com". */
   readonly reservas = input<Reserva[]>([]);
+  /** #935: os empréstimos e financiamentos, para ligar a conta à parcela de um deles. */
+  readonly contratos = input<Emprestimo[]>([]);
 
   /** "Salvar", com a cópia editada. */
   readonly salvar = output<SalvarContaAgendada>();
@@ -147,6 +169,7 @@ export class ContasAgendadasFormularioComponent {
   readonly restantesDoForm = restantesDoForm;
   readonly dataLimitePelosRestantes = dataLimitePelosRestantes;
   readonly textoOpcaoCofrinho = textoOpcaoCofrinho;
+  readonly nomeContrato = nomeContrato;
   readonly OUTRO = '__outro__';
 
   /** A cópia que a janela edita: refeita a cada conta nova que chega (fechar sem salvar não muda a da tela). */
@@ -159,6 +182,14 @@ export class ContasAgendadasFormularioComponent {
     this.formulario();
     return false;
   });
+
+  contratosDaConta(fm: SalvarContaAgendada): Emprestimo[] {
+    return contratosParaConta(this.contratos(), fm.emprestimoId);
+  }
+
+  ligarContrato(fm: SalvarContaAgendada, id: number | null): void {
+    ligarContrato(fm, id, this.contratos());
+  }
 
   aceitaCofrinho(fm: SalvarContaAgendada): boolean {
     return formAceitaCofrinho(fm, this.contas());

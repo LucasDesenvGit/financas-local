@@ -18,7 +18,7 @@ import { ApiService } from '../../core/api.service';
 import { AvisosService } from '../../core/avisos.service';
 import { mensagemDeErro } from '../../core/erro.interceptor';
 import {
-  AvisoContaAgendada, Categoria, Conta, ContaAgendada, FormaCobranca, Reserva, SalvarContaAgendada, SugestaoContaAgendada
+  AvisoContaAgendada, Categoria, Conta, ContaAgendada, Emprestimo, FormaCobranca, Reserva, SalvarContaAgendada, SugestaoContaAgendada
 } from '../../core/modelos';
 import {
   bancoDe, categoriasDeDespesa, corpoDoAviso, corpoParaSalvar, chavesIgnoradasDe, chavesParaGuardar, ehCartao, formularioDaConta,
@@ -124,6 +124,10 @@ import {
                     @if (c.reservaNome) { · cofrinho {{ c.reservaNome }}@if (c.contaNome) { ({{ c.contaNome }})} }
                     @if (c.reservaNome && c.formaCobranca === FormaCobranca.DebitoAutomatico) { · o app lança a despesa no vencimento }
                     @else if (baixaSozinha(c)) { · baixa sozinha quando a cobrança com “{{ c.textoCobranca }}” chega }</small>
+                  <!-- #935: o valor que muda sozinho diz de onde vem (Nielsen 1). -->
+                  @if (c.emprestimoNome) {
+                    <small class="texto-suave">valor da parcela atual de {{ c.emprestimoNome }}</small>
+                  }
                   @if (!cofrinhoEncontrado(c)) {
                     <small class="texto-alerta">Cofrinho “{{ c.reservaNome }}” não encontrado nas reservas de {{ c.contaNome }}:
                       a despesa continua sendo lançada com esse nome.</small>
@@ -175,7 +179,7 @@ import {
     }
 
     <app-contas-agendadas-formulario [formulario]="form" [editando]="editandoId !== null" [contas]="contas()"
-      [categorias]="categoriasDespesa()" [reservas]="reservas()" (salvar)="salvar($event)" (excluir)="excluir()"
+      [categorias]="categoriasDespesa()" [reservas]="reservas()" [contratos]="contratos()" (salvar)="salvar($event)" (excluir)="excluir()"
       (fechar)="form = null" />
 
     <app-contas-agendadas-pagamento [abertura]="pagando" [contas]="contas()" [reservas]="reservas()"
@@ -227,6 +231,8 @@ export class ContasAgendadasComponent implements OnInit {
   readonly categorias = signal<Categoria[]>([]);
   /** #691: as reservas (cofrinhos) das contas, para o "Pago com". */
   readonly reservas = signal<Reserva[]>([]);
+  /** #935: os empréstimos e financiamentos, para ligar a conta à parcela de um deles. */
+  readonly contratos = signal<Emprestimo[]>([]);
   readonly sugestoes = signal<SugestaoContaAgendada[]>([]);
   /** #158: avisos das recorrentes. */
   readonly avisosRecorrentes = signal<AvisoContaAgendada[]>([]);
@@ -260,6 +266,8 @@ export class ContasAgendadasComponent implements OnInit {
     this.api.categorias().subscribe((c) => this.categorias.set(c));
     // Complementar: sem as reservas, o "Pago com o cofrinho" mostra só o "Nenhum" e o "Outro…".
     this.api.reservas().subscribe({ next: (r) => this.reservas.set(r), error: () => this.reservas.set([]) });
+    // #935: complementar também: sem os contratos, o formulário não oferece ligar a conta a uma parcela.
+    this.api.emprestimos().subscribe({ next: (p) => this.contratos.set(p.contratos), error: () => this.contratos.set([]) });
   }
 
   /** #242 (ADR 0024): o banco que vale para a conta (null = selo neutro). */

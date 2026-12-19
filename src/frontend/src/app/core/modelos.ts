@@ -305,6 +305,8 @@ export interface ContaAgendada {
   ultimoPeloCofrinho: PagamentoCofrinho | null;
   /** #691: o último pagamento (recente) que ficou sem despesa, para lançar pelo cofrinho. */
   ultimoSemDespesa?: string | null;
+  /** #935: o empréstimo ou financiamento de que a conta é a parcela; o valor acompanha a parcela atual dele. */
+  emprestimoId: number | null; emprestimoNome: string | null;
 }
 
 /** #691: gasto pago direto de um cofrinho (POST /reservas/saida). */
@@ -328,6 +330,8 @@ export interface SalvarContaAgendada {
   chaveExtrato?: string | null;
   /** #691: "Pago com" este cofrinho da conta (null = o saldo da conta). */
   reservaNome: string | null;
+  /** #935: o empréstimo ou financiamento de que a conta é a parcela (null = valor à mão). */
+  emprestimoId: number | null;
 }
 
 /** Pagamento mensal achado no extrato que ainda não está em Contas a pagar. */
@@ -1013,7 +1017,11 @@ export interface ParcelaDecimo {
 export interface DecimoTerceiro {
   ano: number; avos: number; salarioBase: number; mediaVariaveis: number; total: number;
   primeira: ParcelaDecimo; inss: CalculoInss; irrf: CalculoIrrf; segunda: ParcelaDecimo; liquido: number;
-  /** A 1ª informada passou do 13º líquido: a 2ª fica zero e a empresa desconta isto. */
+  /** #941: a 2ª pela conta (líquido − 1ª), mesmo com a 2ª informada, para comparar. */
+  segundaCalculada: number;
+  /** 1ª + 2ª (com a 2ª informada, o que veio de fato). */
+  recebido: number;
+  /** A 1ª informada passou do 13º líquido: a 2ª fica zero e a empresa desconta isto (zero com a 2ª informada). */
   excedente: number;
   /** Os meses do ano com holerite calculado: os outros entram como zero na média das horas extras. */
   mesesComHolerite: number;

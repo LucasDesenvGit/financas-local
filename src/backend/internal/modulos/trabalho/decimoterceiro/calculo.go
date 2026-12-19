@@ -1,7 +1,7 @@
 // Pacote decimoterceiro é o 13º salário do módulo Trabalho (#214, ADR 0065): quanto, quando e quanto já foi
 // adiantado. Proporcional aos meses do ano (15 dias ou mais contam o mês), com a média das horas extras dos holerites.
 // A 1ª parcela (até 30/11, ou nas férias) é metade, sem desconto; a 2ª (até 20/12) leva o INSS e o IRRF sobre o total,
-// menos a 1ª.
+// menos a 1ª. A 2ª que veio (informada ou lida do PDF, #941) toma o lugar da calculada.
 //
 // É estimativa, não holerite. Não é receita: a receita é a transação de cada parcela (#212).
 package decimoterceiro
@@ -74,6 +74,8 @@ type Entrada struct {
 	PrimeiraComFerias bool
 	// ValorDasFerias: o que as férias pagaram de 1ª parcela (revisão do #701); nil, a metade do 13º.
 	ValorDasFerias *tipos.Decimal
+	SegundaEm      *tipos.Data    // informada: quando veio a 2ª parcela (#941)
+	SegundaValor   *tipos.Decimal // informada: quanto veio
 	Inss           encargos.TabelaInss
 	Irrf           encargos.TabelaIrrf
 }
@@ -102,10 +104,14 @@ type Calculo struct {
 	Primeira       Parcela       `json:"primeira"`
 	Inss           encargos.Inss `json:"inss"`
 	Irrf           encargos.Irrf `json:"irrf"`
-	Segunda        Parcela       `json:"segunda"` // o líquido da 2ª, nunca negativo
-	// Excedente: a 1ª parcela informada passou do 13º líquido; a 2ª fica zero e a empresa desconta a diferença.
+	Segunda        Parcela       `json:"segunda"` // a 2ª que veio, ou o líquido calculado dela (nunca negativo)
+	// SegundaCalculada: a 2ª pela conta (líquido − 1ª, nunca negativa), mesmo com a 2ª informada, para comparar.
+	SegundaCalculada tipos.Decimal `json:"segundaCalculada"`
+	// Excedente: a 1ª parcela informada passou do 13º líquido; a 2ª fica zero e a empresa desconta a diferença. Com a
+	// 2ª informada, é zero: o que veio já diz como ficou.
 	Excedente tipos.Decimal `json:"excedente"`
-	Liquido   tipos.Decimal `json:"liquido"` // o 13º líquido: total − INSS − IRRF
+	Liquido   tipos.Decimal `json:"liquido"`  // o 13º líquido: total − INSS − IRRF
+	Recebido  tipos.Decimal `json:"recebido"` // 1ª + 2ª, como a tela mostra (com a 2ª informada, o que veio de fato)
 	// MesesComHolerite: os meses do ano com holerite calculado; menos que os avos, a média das horas extras sai menor.
 	MesesComHolerite int `json:"mesesComHolerite"`
 }
@@ -143,8 +149,17 @@ func Calcular(e Entrada) Calculo {
 	c.Irrf = encargos.CalcularIrrf(semSimplificado, c.Total, c.Inss.Valor, int(e.Dependentes), tipos.DeDecimal(decimal.Zero))
 	liquido := total.Sub(c.Inss.Valor.Decimal()).Sub(c.Irrf.Valor.Decimal())
 	segunda := liquido.Sub(c.Primeira.Valor.Decimal())
-	c.Segunda = Parcela{Valor: tipos.Centavos(decimal.Max(segunda, decimal.Zero)), Data: tipos.NovaData(e.Ano, 12, 20)}
+	c.SegundaCalculada = tipos.Centavos(decimal.Max(segunda, decimal.Zero))
+	c.Segunda = Parcela{Valor: c.SegundaCalculada, Data: tipos.NovaData(e.Ano, 12, 20)}
 	c.Excedente = tipos.Centavos(decimal.Max(segunda.Neg(), decimal.Zero))
+	if e.SegundaValor != nil {
+		c.Segunda.Valor, c.Segunda.Informada, c.Segunda.ValorInformado = tipos.Centavos(e.SegundaValor.Decimal()), true, true
+		c.Excedente = tipos.Centavos(decimal.Zero)
+	}
+	if e.SegundaEm != nil {
+		c.Segunda.Data, c.Segunda.Informada, c.Segunda.DataInformada = *e.SegundaEm, true, true
+	}
 	c.Liquido = tipos.Centavos(liquido)
+	c.Recebido = tipos.Centavos(c.Primeira.Valor.Decimal().Add(c.Segunda.Valor.Decimal()))
 	return c
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Trava de tempo dos testes do Go (#371), como a do Jest (#204, verificar-tempo-testes.py). Lê a saída do go test -json e:
+Trava de tempo dos testes do Go (#371). Lê a saída do go test -json e:
 - mostra a saída dos testes e pacotes que falharam (com -json, o go test não a mostra como texto);
 - avisa (::warning) quando um teste passa de AVISO_POR_TESTE segundos;
 - falha quando um teste passa de LIMITE_POR_TESTE, um pacote passa de LIMITE_POR_PACOTE ou a suíte (do primeiro ao

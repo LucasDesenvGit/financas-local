@@ -1008,6 +1008,23 @@ export const MANUAL: CapituloManual[] = [
         ]
       },
       {
+        id: 'parcela-emprestimo',
+        titulo: 'Prestação de empréstimo ou financiamento',
+        paraQueServe: 'Manter o valor da prestação igual à parcela atual do contrato, que muda todo mês.',
+        topicos: [
+          'Editar a conta da prestação → escolha o contrato em “Parcela de empréstimo ou financiamento”.',
+          'O valor passa a ser a parcela atual do contrato e não se edita à mão.',
+          'A cada sincronização, o valor acompanha a parcela nova.'
+        ],
+        abrir: [{ rotulo: 'Abrir Contas a pagar', rota: '/contas-a-pagar' }],
+        detalhes: [
+          'A lista aparece só com contratos do Open Finance em Empréstimos e financiamentos.',
+          'A parcela atual é a mesma da aba Empréstimos e financiamentos: a última parcela paga.',
+          'Contrato que some da conexão: a conta fica com o último valor e volta a ser editável.',
+          'Para voltar ao valor à mão, escolha “Nenhum”.'
+        ]
+      },
+      {
         id: 'assinaturas-recorrentes',
         titulo: 'Assinaturas e recorrentes: onde cada cobrança cai',
         paraQueServe: 'Ver qual assinatura cai em qual cartão e quanto vai por mês.',
@@ -1482,9 +1499,11 @@ export const MANUAL: CapituloManual[] = [
         abrir: [{ rotulo: 'Abrir o 13º salário', rota: '/trabalho/decimo-terceiro' }],
         detalhes: [
           'O 13º conta cada mês em que você trabalhou 15 dias ou mais.',
-          'Veio outra 1ª parcela (com as férias, por exemplo)? Informe em “A 1ª parcela que veio”. “Voltar ao padrão” desfaz.',
+          'O que veio de cada parcela fica no cartão ao lado: as setas ‹ › trocam entre a 1ª e a 2ª. “Voltar ao padrão” desfaz.',
+          'Veio outra 1ª parcela (com as férias, por exemplo)? Informe na 1ª: a 2ª é recalculada.',
+          'A 2ª veio diferente da calculada? Informe na 2ª: ela toma o lugar da calculada, o total vira “O que veio do 13º”, e a calculada aparece logo abaixo.',
           '“Como calculei” mostra cada passo.',
-          '“Lido do PDF × calculado”: vale o lido. A 1ª parcela lida vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
+          '“Lido do PDF × calculado”: vale o lido. A parcela lida (1ª ou 2ª) vale como a informada, e o FGTS do 13º usa o FGTS lido, sem contar duas vezes.',
           'Saiu no ano? O 13º proporcional vem na rescisão.',
           'Estágio e PJ não têm 13º.'
         ]

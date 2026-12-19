@@ -29,35 +29,19 @@ const janela = (campos: object = {}) => ({ inicio: '2026-11-23', fim: '2026-12-0
 const JANELAS = [janela(), janela({ inicio: '2026-12-14', fim: '2026-12-23', folgaInicio: '2026-12-12', folgaFim: '2026-12-23', folgaTotal: 12,
   ganho: 2, feriados: [] })];
 
-/** Liga as rotas das melhores datas e dos feriados locais; devolve o que a tela pediu e gravou. */
-async function ligarDatas(page: Page, locaisIniciais: object[] = []) {
-  const pedidos = { recomendacoes: [] as string[], locais: [] as string[] };
-  let locais = locaisIniciais as { id: number; data: string; nome: string; repeteTodoAno: boolean }[];
+/** Liga as rotas das melhores datas e dos feriados (sem feriado local cadastrado). */
+async function ligarDatas(page: Page) {
   await page.route('**/api/trabalho/empregos/1/ferias/recomendacoes**', (r) => {
     const dias = new URL(r.request().url()).searchParams.get('dias');
-    pedidos.recomendacoes.push(`${dias}`);
     // O período vencido não tem data (o prazo passou): a tela começa no primeiro que tem.
     return r.fulfill(json(periodos.map((p) => ({ periodoInicio: p.inicio, fim: p.fim, fimConcessivo: p.fimConcessivo, saldo: 30,
       tamanhos: p.vencida ? [] : [{ dias: Number(dias), janelas: JANELAS }] }))));
   });
   await page.route('**/api/trabalho/feriados?**', (r) => {
     const ano = new URL(r.request().url()).searchParams.get('ano');
-    return r.fulfill(json([feriado(`${ano}-11-20`, 'Consciência Negra'), feriado(`${ano}-12-25`, 'Natal'),
-      ...locais.filter((l) => l.data.startsWith(`${ano}-`)).map((l) => feriado(l.data, l.nome, 'local', l.id))]));
+    return r.fulfill(json([feriado(`${ano}-11-20`, 'Consciência Negra'), feriado(`${ano}-12-25`, 'Natal')]));
   });
-  await page.route('**/api/trabalho/feriados/locais**', (r) => {
-    const m = r.request().method();
-    pedidos.locais.push(`${m} ${r.request().postData() ?? ''}`.trim());
-    if (m === 'POST') {
-      const novo = { id: 20, ...JSON.parse(r.request().postData()!) };
-      if (novo.nome === 'Duplicado') return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ mensagem: 'Esse feriado já está cadastrado.' }) });
-      locais = [...locais, novo];
-      return r.fulfill({ ...json(novo), status: 201 });
-    }
-    if (m === 'DELETE') { locais = locais.filter((l) => !r.request().url().endsWith(`/${l.id}`)); return r.fulfill({ status: 204 }); }
-    return r.fulfill(json(locais));
-  });
-  return pedidos;
+  await page.route('**/api/trabalho/feriados/locais**', (r) => r.fulfill(json([])));
 }
 
 test('Trabalho › Férias: períodos, a conta, 30 × vender 10 e agendar', async ({ page }) => {
@@ -114,17 +98,21 @@ test('Trabalho › Férias: períodos, a conta, 30 × vender 10 e agendar', asyn
   await expect(lista.locator('.periodo').nth(1)).toContainText('Recebe R$ 7.329,37 até 29/11');
 });
 
-/** #851 (ADR 0065): Trabalho › Férias, melhores datas. A lista, o calendário (teclado e legenda) e "Agendar" que só preenche. */
+/**
+ * #851 (ADR 0065): Trabalho › Férias, melhores datas: o calendário (nomes dos dias, legenda e teclado) e o layout. A lista,
+ * o filtro de tamanho, "Agendar" que só preenche e os feriados locais estão no Jest
+ * (regressao/trabalho-ferias-datas.spec.ts e regressao/ferias-datas.spec.ts).
+ */
 test.describe('Trabalho › Férias: melhores datas', () => {
-  async function abrir(page: Page, locais: object[] = []) {
-    const pedidos = await ligarDatas(page, locais);
+  async function abrir(page: Page) {
+    await ligarDatas(page);
     await page.route('**/api/modulos', (r) => r.fulfill(json([trabalho])));
     await page.route('**/api/trabalho/empregos', (r) => r.fulfill(json([emprego])));
     await page.route('**/api/trabalho/empregos/1/ferias', (r) => r.fulfill(json(periodos)));
     await page.goto('/trabalho/ferias');
     const secao = page.locator('section', { has: page.getByRole('heading', { name: 'Melhores datas' }) });
     await expect(secao.locator('.md-lista li')).toHaveCount(2);
-    return { pedidos, secao };
+    return { secao };
   }
 
   async function foto(page: Page, nome: string, so?: import('@playwright/test').Locator) {
@@ -138,14 +126,8 @@ test.describe('Trabalho › Férias: melhores datas', () => {
     }
   }
 
-  test('a lista, o calendário com a opção marcada e a legenda em texto', async ({ page }) => {
-    const { pedidos, secao } = await abrir(page);
-    expect(pedidos.recomendacoes).toEqual(['30']); // o tamanho já vem com o saldo inteiro
-    const primeira = secao.locator('.md-lista li').first();
-    await expect(primeira).toContainText('10 dias de férias → 13 de folga (20/11 a 02/12), emenda o feriado de 20/11 (Consciência Negra)');
-    await expect(primeira).toContainText('Férias de seg 23/11 a qua 02/12');
-    await expect(primeira.locator('.md-opcao')).toHaveAttribute('aria-pressed', 'true');
-    await expect(secao.locator('.cal-topo strong')).toHaveText('novembro de 2026');
+  test('o calendário com a opção marcada e a legenda em texto', async ({ page }) => {
+    const { secao } = await abrir(page);
     // A folga emendada e as férias da opção aparecem no nome do dia, em texto, e a legenda os explica.
     await expect(secao.getByRole('gridcell', { name: /20 de novembro de 2026, feriado nacional: Consciência Negra, folga emendada/ })).toBeVisible();
     await expect(secao.getByRole('gridcell', { name: /25 de novembro de 2026, férias da opção escolhida/ })).toBeVisible();
@@ -156,17 +138,9 @@ test.describe('Trabalho › Férias: melhores datas', () => {
 
     // A segunda opção leva o calendário ao mês dela.
     await secao.locator('.md-lista li').nth(1).locator('.md-opcao').click();
-    await expect(secao.locator('.cal-topo strong')).toHaveText('dezembro de 2026');
     await expect(secao.getByRole('gridcell', { name: /14 de dezembro de 2026, férias da opção escolhida/ })).toBeVisible();
     await expect(secao.getByRole('gridcell', { name: /25 de dezembro de 2026, feriado nacional: Natal/ })).toBeVisible();
     await foto(page, 'segunda-opcao');
-  });
-
-  test('o filtro de tamanho pede só aquele tamanho', async ({ page }) => {
-    const { pedidos, secao } = await abrir(page);
-    await secao.getByLabel('Dias de férias').selectOption({ label: '14 dias' });
-    await expect(secao.locator('.md-resumo')).toContainText('para 14 dias');
-    expect(pedidos.recomendacoes).toEqual(['30', '14']);
   });
 
   test('o calendário anda pelo teclado: setas, mudança de mês e Home/End', async ({ page }) => {
@@ -184,46 +158,6 @@ test.describe('Trabalho › Férias: melhores datas', () => {
     await page.keyboard.press('PageDown');
     await expect(secao.locator('.cal-topo strong')).toHaveText('dezembro de 2026');
     await expect(dia(/, 29 de dezembro de 2026/)).toBeFocused();
-  });
-
-  test('"Agendar" preenche o formulário e não grava; quem grava é o botão dele', async ({ page }) => {
-    const { secao } = await abrir(page);
-    const posts: string[] = [];
-    await page.route('**/api/trabalho/empregos/1/ferias', (r) => {
-      if (r.request().method() === 'POST') posts.push(r.request().postData() ?? '');
-      return r.fulfill(json(periodos));
-    });
-    await secao.locator('.md-lista li').nth(1).getByRole('button', { name: /^Agendar/ }).click();
-    const form = page.locator('section', { has: page.getByRole('heading', { name: 'Agendar', exact: true }) });
-    await expect(form.getByLabel('Começa em')).toHaveValue('14/12/2026');
-    await expect(form.getByLabel('Dias de férias')).toHaveValue('10');
-    await expect(page.getByText('Formulário preenchido: 10 dias a partir de 14/12/2026.')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Agendar', exact: true })).toBeFocused();
-    expect(posts).toEqual([]);
-    await form.getByRole('button', { name: 'Agendar', exact: true }).click();
-    await expect(page.getByText('Férias agendadas.')).toBeVisible();
-    expect(JSON.parse(posts[0])).toMatchObject({ inicio: '2026-12-14', dias: 10 });
-  });
-
-  test('feriados locais: cadastrar, o erro em texto e apagar', async ({ page, problemas }) => {
-    problemas.ignorar('status of 400'); // o "já cadastrado" de propósito
-    const { pedidos } = await abrir(page, [{ id: 7, data: '2026-12-08', nome: 'Aniversário da cidade', repeteTodoAno: true }]);
-    const secao = page.locator('section', { has: page.getByRole('heading', { name: 'Feriados locais' }) });
-    await expect(secao.locator('.fl-lista')).toContainText('08/12/2026 Aniversário da cidade (todo ano)');
-    await secao.getByLabel('Data', { exact: true }).fill('15/12/2026');
-    await secao.getByLabel('Nome', { exact: true }).fill('Duplicado');
-    await secao.getByRole('button', { name: 'Adicionar o feriado' }).click();
-    await expect(secao.getByRole('alert')).toHaveText('Esse feriado já está cadastrado.');
-    await secao.getByLabel('Nome', { exact: true }).fill('Padroeiro');
-    await secao.getByRole('button', { name: 'Adicionar o feriado' }).click();
-    await expect(secao.locator('.fl-lista')).toContainText('15/12/2026 Padroeiro (todo ano)');
-    expect(pedidos.locais.filter((p) => p.startsWith('POST')).pop()).toBe('POST {"data":"2026-12-15","nome":"Padroeiro","repeteTodoAno":true}');
-    await foto(page, 'feriados-locais');
-
-    await secao.getByRole('button', { name: 'Apagar o feriado Aniversário da cidade' }).click();
-    await page.getByRole('alertdialog', { name: 'Apagar feriado' }).getByRole('button', { name: 'Apagar' }).click();
-    await expect(secao.locator('.fl-lista')).not.toContainText('Aniversário da cidade');
-    expect(pedidos.locais).toContain('DELETE');
   });
 
   /** #857: os três botões do fim do formulário "Agendar" não quebram o texto; no celular, ficam um embaixo do outro, com espaço de toque. */

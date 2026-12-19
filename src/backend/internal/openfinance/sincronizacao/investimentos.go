@@ -182,7 +182,8 @@ func lerChaves(ctx context.Context, tx *sql.Tx, consulta string, argumentos ...a
 	return chaves, linhas.Err()
 }
 
-// sincronizarEmprestimos: contratos de crédito e os pagamentos feitos. Complementar: se a instituição não compartilha
+// sincronizarEmprestimos: contratos de crédito e os pagamentos feitos, e o valor das contas a pagar ligadas a eles
+// (#935). Complementar: se a instituição não compartilha
 // "operações de crédito", ou a leitura falha, a sincronização segue sem eles.
 func (r *rodada) sincronizarEmprestimos(ctx context.Context, conexao int64, itemId string) error {
 	lista, err := r.pluggy.ListarEmprestimos(ctx, r.sessao, itemId)
@@ -219,7 +220,9 @@ func (r *rodada) sincronizarEmprestimos(ctx context.Context, conexao int64, item
 				}
 			}
 		}
-		return nil
+		// #935: as contas a pagar ligadas a um contrato ficam com a parcela atual dele.
+		_, err = emprestimos.NovoServico(tx).AtualizarContasAPagar(ctx)
+		return err
 	})
 }
 

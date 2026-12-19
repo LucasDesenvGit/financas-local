@@ -30,9 +30,11 @@ func TestMontar(t *testing.T) {
 	})
 	t.Run("os assuntos respondem", func(t *testing.T) {
 		// Uma rota de cada parte do api.go: a resposta não importa aqui, só que a rota existe (não é o 404 sem corpo).
+		// Só rota que não sai para a rede: o Montar usa os clientes de verdade, e o GET /api/carteira busca as cotações
+		// (30 s com a rede travada, #947).
 		for _, caminho := range []string{
 			"/api/parametros", "/api/cambio/cotacoes", "/api/cripto/cotacoes", "/api/categorias", "/api/contas",
-			"/api/transacoes", "/api/orcamentos", "/api/metas", "/api/contas-agendadas", "/api/carteira",
+			"/api/transacoes", "/api/orcamentos", "/api/metas", "/api/contas-agendadas", "/api/carteira/extrato/sugestoes",
 			"/api/reservas", "/api/investimentos", "/api/painel", "/api/open-finance/configuracao",
 		} {
 			r := testeapoio.Chamar(t, montado.Rotas, "GET", caminho, "")

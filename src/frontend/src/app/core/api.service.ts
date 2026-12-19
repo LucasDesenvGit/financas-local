@@ -405,6 +405,11 @@ export class ApiService {
     return this.http.put<DecimoTerceiro>(`${this.base}/trabalho/empregos/${empregoId}/decimo-terceiro/${ano}`,
       { primeiraParcelaEm: em, primeiraParcelaValor: valor });
   }
+  /** #941: a 2ª parcela recebida (quando e quanto); os dois nulos voltam à calculada. */
+  definirSegundaParcela(empregoId: number, ano: number, em: string | null, valor: number | null): Observable<DecimoTerceiro> {
+    return this.http.put<DecimoTerceiro>(`${this.base}/trabalho/empregos/${empregoId}/decimo-terceiro/${ano}/segunda`,
+      { segundaParcelaEm: em, segundaParcelaValor: valor });
+  }
   /** #213: as férias. */
   ferias(empregoId: number): Observable<PeriodoFerias[]> {
     return this.http.get<PeriodoFerias[]>(`${this.base}/trabalho/empregos/${empregoId}/ferias`);

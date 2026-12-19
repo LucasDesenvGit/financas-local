@@ -1,6 +1,6 @@
 import { dataIso, dataIsoValida, paramsTransacoes, paraData, primeiroDiaMes, ultimoDiaMes } from '../../compartilhado/utilidades';
 import {
-  AvisoContaAgendada, Categoria, Conta, ContaAgendada, FormaCobranca, NOMES_FORMA_COBRANCA, NOMES_RECORRENCIA, Recorrencia,
+  AvisoContaAgendada, Categoria, Conta, ContaAgendada, Emprestimo, FormaCobranca, NOMES_FORMA_COBRANCA, NOMES_RECORRENCIA, Recorrencia,
   SalvarContaAgendada, SugestaoContaAgendada, TipoCategoria, TipoConta
 } from '../../core/modelos';
 import { formAceitaCofrinho } from './pago-com-cofrinho';
@@ -56,7 +56,7 @@ export function ehCartao(contas: Conta[], contaId: number | null): boolean {
 
 export function formularioVazio(hoje = dataIso()): SalvarContaAgendada {
   return { descricao: '', valor: 0, proximoVencimento: hoje, recorrencia: Recorrencia.Mensal, categoriaId: null, contaId: null, ativa: true,
-    dataLimite: null, formaCobranca: FormaCobranca.AMao, textoCobranca: null, observacao: null, reservaNome: null };
+    dataLimite: null, formaCobranca: FormaCobranca.AMao, textoCobranca: null, observacao: null, reservaNome: null, emprestimoId: null };
 }
 
 export function formularioDaConta(c: ContaAgendada): SalvarContaAgendada {
@@ -64,7 +64,7 @@ export function formularioDaConta(c: ContaAgendada): SalvarContaAgendada {
     descricao: c.descricao, valor: c.valor, proximoVencimento: c.proximoVencimento, recorrencia: c.recorrencia,
     categoriaId: c.categoriaId, contaId: c.contaId, ativa: c.ativa, dataLimite: c.dataLimite,
     formaCobranca: c.formaCobranca ?? FormaCobranca.AMao, textoCobranca: c.textoCobranca, observacao: c.observacao,
-    reservaNome: c.reservaNome
+    reservaNome: c.reservaNome, emprestimoId: c.emprestimoId ?? null
   };
 }
 
@@ -74,7 +74,7 @@ export function formularioDaSugestao(s: SugestaoContaAgendada): SalvarContaAgend
     categoriaId: s.categoriaId, contaId: s.contaId, ativa: true, dataLimite: null,
     formaCobranca: s.formaCobranca ?? FormaCobranca.AMao, textoCobranca: s.textoCobranca ?? null, observacao: null,
     // #205: a conta a pagar guarda de que sugestão veio; renomear não a traz de volta.
-    chaveExtrato: s.chaveExtrato ?? null, reservaNome: null
+    chaveExtrato: s.chaveExtrato ?? null, reservaNome: null, emprestimoId: null
   };
 }
 
@@ -124,6 +124,27 @@ export function corpoParaSalvar(fm: SalvarContaAgendada, contas: Conta[]): Salva
     // #691: o cofrinho só vale em conta do Open Finance, fora do cartão.
     reservaNome: formAceitaCofrinho(fm, contas) ? fm.reservaNome?.trim() || null : null
   };
+}
+
+/* ------------------------------------------------------------ parcela de empréstimo ou financiamento (#935) */
+
+/** Os contratos que o formulário oferece: os em aberto com parcela, e o já ligado à conta mesmo que tenha quitado. */
+export function contratosParaConta(contratos: Emprestimo[], ligado: number | null): Emprestimo[] {
+  return contratos.filter((e) => e.id === ligado || (!e.quitado && (e.valorParcela ?? 0) > 0));
+}
+
+/** O nome do contrato na lista: o produto e, se houver, a instituição. */
+export function nomeContrato(e: Emprestimo): string {
+  return e.nomeInstituicao ? `${e.produto} · ${e.nomeInstituicao}` : e.produto;
+}
+
+/** Ligar a conta a um contrato traz a parcela atual dele para o valor; desligar deixa o valor como está, para editar. */
+export function ligarContrato(fm: SalvarContaAgendada, id: number | null, contratos: Emprestimo[]): void {
+  fm.emprestimoId = id;
+  const parcela = contratos.find((e) => e.id === id)?.valorParcela;
+  if (parcela && parcela > 0) {
+    fm.valor = parcela;
+  }
 }
 
 /** #158: "Atualizar o valor" ou "Atualizar o catálogo": a conta a pagar fica como a última cobrança. */

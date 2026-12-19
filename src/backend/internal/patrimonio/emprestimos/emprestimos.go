@@ -1,6 +1,7 @@
 // Pacote emprestimos tem os totais (#447): o saldo devedor e a parcela mensal
 // de financiamentos e de empréstimos, separados por natureza (ADR 0014). O painel (#80), a sugestão de orçamentos
-// (#79) e a visão anual usam. O painel de empréstimos (a lista dos contratos, os pagamentos por mês e a
+// (#79) e a visão anual usam; as contas a pagar ligadas a um contrato ficam com a parcela dele (#935). O painel de
+// empréstimos (a lista dos contratos, os pagamentos por mês e a
 // classificação por modalidade) vem em outra história.
 //
 // O dinheiro é somado e comparado em Go, com decimal: no SQLite ele é texto (CLAUDE.md, "Código Go").
@@ -146,4 +147,47 @@ func ParcelaMensal(parcela *tipos.Decimal, periodicidade *string) (tipos.Decimal
 		return tipos.Zero, fmt.Errorf("dividir a parcela em %d: %w", divisor, err)
 	}
 	return mensal, nil
+}
+
+// AtualizarContasAPagar (#935) põe nas contas a pagar ligadas a um contrato (ContaAgendada.EmprestimoId) o valor da
+// parcela atual dele (Emprestimo.ValorParcela). Contrato sem parcela, ou com parcela zero ou negativa, deixa o valor
+// como está; contrato que não existe mais desliga a conta, que fica com o último valor. Devolve quantas mudaram de
+// valor. Quem chama passa a transação: a sincronização, depois de gravar os contratos, e o salvar da conta a pagar.
+func (s *Servico) AtualizarContasAPagar(ctx context.Context) (int, error) {
+	if _, err := s.db.ExecContext(ctx, `UPDATE "ContaAgendada" SET "EmprestimoId" = NULL WHERE "EmprestimoId" IS NOT NULL
+		AND NOT EXISTS (SELECT 1 FROM "Emprestimo" e WHERE e."Id" = "ContaAgendada"."EmprestimoId")`); err != nil {
+		return 0, fmt.Errorf("desligar as contas a pagar de contratos que saíram: %w", err)
+	}
+	linhas, err := s.db.QueryContext(ctx, `SELECT a."Id", a."Valor", e."ValorParcela" FROM "ContaAgendada" a
+		JOIN "Emprestimo" e ON e."Id" = a."EmprestimoId" ORDER BY a."Id"`)
+	if err != nil {
+		return 0, fmt.Errorf("ler as contas a pagar ligadas a contratos: %w", err)
+	}
+	type mudanca struct {
+		id    int64
+		valor tipos.Decimal
+	}
+	var mudancas []mudanca
+	for linhas.Next() {
+		var id int64
+		var valor tipos.Decimal
+		var parcela *tipos.Decimal
+		if err := linhas.Scan(&id, &valor, &parcela); err != nil {
+			linhas.Close()
+			return 0, fmt.Errorf("ler conta a pagar ligada a contrato: %w", err)
+		}
+		if parcela != nil && parcela.Decimal().IsPositive() && parcela.Decimal().Cmp(valor.Decimal()) != 0 {
+			mudancas = append(mudancas, mudanca{id, *parcela})
+		}
+	}
+	linhas.Close()
+	if err := linhas.Err(); err != nil {
+		return 0, fmt.Errorf("ler as contas a pagar ligadas a contratos: %w", err)
+	}
+	for _, m := range mudancas {
+		if _, err := s.db.ExecContext(ctx, `UPDATE "ContaAgendada" SET "Valor" = ? WHERE "Id" = ?`, m.valor, m.id); err != nil {
+			return 0, fmt.Errorf("atualizar o valor da conta a pagar %d: %w", m.id, err)
+		}
+	}
+	return len(mudancas), nil
 }

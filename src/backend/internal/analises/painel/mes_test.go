@@ -371,6 +371,19 @@ func TestPainelSemTabela(t *testing.T) {
 	}
 }
 
+// A falha de ler os contratos em atraso também chega aos avisos: a lista das contas a pagar lê a tabela Emprestimo
+// (#935), então só a coluna do atraso some, e o erro vem dela.
+func TestAvisosSemAColunaDoAtraso(t *testing.T) {
+	t.Parallel()
+	c := cenaPadraoDoMes(t)
+	if _, err := c.db.Exec(`ALTER TABLE "Emprestimo" DROP COLUMN "ParcelasEmAtraso"`); err != nil {
+		t.Fatal(err)
+	}
+	if r := testeapoio.Chamar(t, c.mux, "GET", "/api/painel/avisos", ""); r.Status != 500 {
+		t.Errorf("avisos: %d %s, esperado 500", r.Status, r.Corpo)
+	}
+}
+
 // Regra (#532): a conexão que espera uma ação ou um dado no Meu Pluggy gera o aviso, nos mesmos estados que
 // Configurações chama de "Precisa de ação sua"; com o estado em dia, não.
 func TestAvisoDaConexaoQuePedeAcao(t *testing.T) {

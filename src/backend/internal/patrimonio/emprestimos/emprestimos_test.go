@@ -304,3 +304,133 @@ func TestDadoForaDoFormatoViraErro(t *testing.T) {
 		})
 	}
 }
+
+// Regra de AtualizarContasAPagar (#935): a conta a pagar ligada a um contrato fica com a parcela atual dele; contrato
+// sem parcela (ou com zero) deixa o valor; conta sem contrato não muda; contrato que saiu desliga a conta.
+func TestAtualizarContasAPagar(t *testing.T) {
+	t.Parallel()
+	db := testeapoio.NovoBancoVazio(t)
+	fab := testeapoio.NovaFabrica(t, db, testeapoio.RelogioDosTestes())
+	conexao := fab.ConexaoBancaria()
+	contrato := func(parcela *string) int64 {
+		return fab.Emprestimo(conexao, func(e *testeapoio.Emprestimo) {
+			e.Natureza = NaturezaFinanciamento
+			if parcela != nil {
+				e.ValorParcela = new(dec(*parcela))
+			}
+		}).Id
+	}
+	conta := func(valor string, emprestimo *int64) int64 {
+		return fab.ContaAgendada(func(c *testeapoio.ContaAgendada) {
+			c.Valor = dec(valor)
+			c.EmprestimoId = emprestimo
+		}).Id
+	}
+	habitacional := contrato(new("2789.45"))
+	semParcela := contrato(nil)
+	parcelaZero := contrato(new("0.00"))
+	saiu := contrato(new("500.00"))
+
+	ligada := conta("2800.00", &habitacional)
+	jaIgual := conta("2789.45", &habitacional)
+	ligadaSemParcela := conta("300.00", &semParcela)
+	ligadaParcelaZero := conta("300.00", &parcelaZero)
+	avulsa := conta("150.00", nil)
+	orfa := conta("480.00", &saiu)
+	if _, err := db.Exec(`DELETE FROM "Emprestimo" WHERE "Id" = ?`, saiu); err != nil {
+		t.Fatal(err)
+	}
+
+	mudaram, err := NovoServico(db).AtualizarContasAPagar(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mudaram != 1 {
+		t.Errorf("AtualizarContasAPagar = %d contas mudadas, esperado 1", mudaram)
+	}
+	esperado := []struct {
+		nome       string
+		id         int64
+		valor      string
+		emprestimo *int64
+	}{
+		{"ligada fica com a parcela", ligada, "2789.45", &habitacional},
+		{"já igual não muda", jaIgual, "2789.45", &habitacional},
+		{"contrato sem parcela deixa o valor", ligadaSemParcela, "300.00", &semParcela},
+		{"parcela zero deixa o valor", ligadaParcelaZero, "300.00", &parcelaZero},
+		{"sem contrato não muda", avulsa, "150.00", nil},
+		{"contrato que saiu desliga e deixa o valor", orfa, "480.00", nil},
+	}
+	for _, e := range esperado {
+		t.Run(e.nome, func(t *testing.T) {
+			var valor tipos.Decimal
+			var emprestimo *int64
+			if err := db.QueryRow(`SELECT "Valor", "EmprestimoId" FROM "ContaAgendada" WHERE "Id" = ?`, e.id).
+				Scan(&valor, &emprestimo); err != nil {
+				t.Fatal(err)
+			}
+			if valor.Decimal().Cmp(dec(e.valor).Decimal()) != 0 {
+				t.Errorf("valor = %s, esperado %s", valor, e.valor)
+			}
+			if !tipos.MesmoId(emprestimo, e.emprestimo) {
+				t.Errorf("emprestimoId = %v, esperado %v", emprestimo, e.emprestimo)
+			}
+		})
+	}
+}
+
+// execQueFalha é o banco de verdade, mas a gravação de número falhaNa (a partir de 1) devolve erro.
+type execQueFalha struct {
+	banco.DBTX
+	falhaNa  int
+	gravadas *int
+}
+
+func (e execQueFalha) ExecContext(ctx context.Context, consulta string, args ...any) (sql.Result, error) {
+	*e.gravadas++
+	if *e.gravadas == e.falhaNa {
+		return nil, errDeTeste
+	}
+	return e.DBTX.ExecContext(ctx, consulta, args...)
+}
+
+// AtualizarContasAPagar (#935) devolve o erro de cada passo, embrulhado, e não um número de contas pela metade.
+func TestAtualizarContasAPagarComErro(t *testing.T) {
+	t.Parallel()
+	preparar := func(t *testing.T) *sql.DB {
+		db := testeapoio.NovoBancoVazio(t)
+		fab := testeapoio.NovaFabrica(t, db, testeapoio.RelogioDosTestes())
+		contrato := fab.Emprestimo(fab.ConexaoBancaria(), func(e *testeapoio.Emprestimo) { e.ValorParcela = new(dec("900.00")) })
+		fab.ContaAgendada(func(c *testeapoio.ContaAgendada) { c.EmprestimoId = &contrato.Id })
+		return db
+	}
+	falhaNa := func(n int) func(*sql.DB) banco.DBTX {
+		return func(db *sql.DB) banco.DBTX { return execQueFalha{db, n, new(int)} }
+	}
+	casos := []struct {
+		nome    string
+		banco   func(*sql.DB) banco.DBTX
+		estraga string
+		causa   error
+	}{
+		{"desligar as de contrato que saiu", falhaNa(1), "", errDeTeste},
+		{"ler as contas ligadas", func(db *sql.DB) banco.DBTX { return bancoQueFalha{db} }, "", errDeTeste},
+		{"gravar o valor novo", falhaNa(2), "", errDeTeste},
+		{"parcela fora do formato", func(db *sql.DB) banco.DBTX { return db }, `UPDATE Emprestimo SET ValorParcela = 'metade'`, nil},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			t.Parallel()
+			db := preparar(t)
+			if c.estraga != "" {
+				if _, err := db.ExecContext(t.Context(), c.estraga); err != nil {
+					t.Fatal(err)
+				}
+			}
+			n, err := NovoServico(c.banco(db)).AtualizarContasAPagar(t.Context())
+			if err == nil || n != 0 || (c.causa != nil && !errors.Is(err, c.causa)) {
+				t.Errorf("AtualizarContasAPagar = %d, %v; esperado 0 e o erro", n, err)
+			}
+		})
+	}
+}

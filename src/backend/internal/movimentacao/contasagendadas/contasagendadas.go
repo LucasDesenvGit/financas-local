@@ -15,6 +15,7 @@ import (
 
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/analises/relatorios"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/movimentacao/cobrancas"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/emprestimos"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/banco"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/relogio"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
@@ -278,6 +279,7 @@ type salvarDto struct {
 	Observacao        *string
 	ChaveExtrato      *string
 	ReservaNome       *string
+	EmprestimoId      *int64 // #935
 }
 
 // lerSalvar lê o corpo como o model binding do record: Ativa ausente vale true e a forma de cobrança, "à mão" (os
@@ -299,14 +301,15 @@ func lerSalvar(w http.ResponseWriter, r *http.Request) (salvarDto, bool) {
 	chave := respostas.CampoTexto{Propriedade: "ChaveExtrato", Maximo: 150, Opcional: true}
 	reserva := respostas.CampoTexto{Propriedade: "ReservaNome", Maximo: tamanhoMaximoReserva, Opcional: true,
 		MensagemDoTamanho: "O nome do cofrinho pode ter até 100 caracteres."}
+	emprestimo := respostas.CampoInteiroOpcional{Propriedade: "EmprestimoId"}
 	if !respostas.LerObjeto(w, r, &descricao, &valor, &vencimento,
-		&recorrencia, &categoria, &conta, &ativa, &limite, &forma, &textoCobranca, &observacao, &chave, &reserva) {
+		&recorrencia, &categoria, &conta, &ativa, &limite, &forma, &textoCobranca, &observacao, &chave, &reserva, &emprestimo) {
 		return salvarDto{}, false
 	}
 	return salvarDto{Descricao: *descricao.Valor, Valor: valor.Valor, ProximoVencimento: vencimento.Valor,
 		Recorrencia: recorrencia.Ou(0), CategoriaId: categoria.Valor, ContaId: conta.Valor, Ativa: ativa.Valor,
 		DataLimite: limite.Valor, FormaCobranca: forma.Ou(cobrancas.FormaAMao), TextoCobranca: textoCobranca.Valor,
-		Observacao: observacao.Valor, ChaveExtrato: chave.Valor, ReservaNome: reserva.Valor}, true
+		Observacao: observacao.Valor, ChaveExtrato: chave.Valor, ReservaNome: reserva.Valor, EmprestimoId: emprestimo.Valor}, true
 }
 
 // tamanhoMaximoReserva é o tamanho do nome do cofrinho, o mesmo da meta (Meta.ReservaNome).
@@ -323,6 +326,11 @@ func (s *Servico) validar(ctx context.Context, d salvarDto) (string, error) {
 	if d.ContaId != nil {
 		if ok, err := s.existe(ctx, `SELECT 1 FROM "Conta" WHERE "Id" = ?`, *d.ContaId); err != nil || !ok {
 			return "Conta inválida.", err
+		}
+	}
+	if d.EmprestimoId != nil {
+		if ok, err := s.existe(ctx, `SELECT 1 FROM "Emprestimo" WHERE "Id" = ?`, *d.EmprestimoId); err != nil || !ok {
+			return "Empréstimo ou financiamento inválido.", err
 		}
 	}
 	if aparado(d.ReservaNome) != nil {
@@ -372,6 +380,7 @@ type conta struct {
 	ChaveExtrato      *string
 	ReservaNome       *string
 	ReservaDesde      *tipos.Data // #691: de quando a baixa automática pelo cofrinho vale (o reservaDesde)
+	EmprestimoId      *int64      // #935: o contrato de que a conta é a parcela
 	UltimoPagamentoEm *tipos.Data // só para ler (o pagamento pelo cofrinho guarda o de antes)
 }
 
@@ -403,6 +412,7 @@ func aplicar(c *conta, d salvarDto) {
 	c.Observacao = aparado(d.Observacao)
 	// #691: "Pago com" um cofrinho (o nome aparado; vazio é o saldo da conta).
 	c.ReservaNome = aparado(d.ReservaNome)
+	c.EmprestimoId = d.EmprestimoId
 	if chave := aparado(d.ChaveExtrato); chave != nil {
 		c.ChaveExtrato = chave
 	}
@@ -488,22 +498,28 @@ func (s *Servico) salvar(w http.ResponseWriter, r *http.Request, id int64, d sal
 		if id == 0 {
 			_, err := tx.ExecContext(ctx, `INSERT INTO "ContaAgendada" ("Descricao", "Valor", "ProximoVencimento",
 				"Recorrencia", "CategoriaId", "ContaId", "Ativa", "UltimoPagamentoEm", "DataLimite", "FormaCobranca",
-				"TextoCobranca", "Observacao", "ChaveExtrato", "ReservaNome", "ReservaDesde", "CriadoEm")
-				VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
+				"TextoCobranca", "Observacao", "ChaveExtrato", "ReservaNome", "ReservaDesde", "EmprestimoId", "CriadoEm")
+				VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 				c.Descricao, c.Valor, c.ProximoVencimento, c.Recorrencia, c.CategoriaId, c.ContaId, c.Ativa, c.DataLimite,
-				c.FormaCobranca, c.TextoCobranca, c.Observacao, c.ChaveExtrato, c.ReservaNome, c.ReservaDesde, s.agora())
+				c.FormaCobranca, c.TextoCobranca, c.Observacao, c.ChaveExtrato, c.ReservaNome, c.ReservaDesde, c.EmprestimoId,
+				s.agora())
 			if err != nil {
 				return fmt.Errorf("criar a conta a pagar: %w", err)
 			}
 		} else {
 			_, err := tx.ExecContext(ctx, `UPDATE "ContaAgendada" SET "Descricao" = ?, "Valor" = ?, "ProximoVencimento" = ?,
 				"Recorrencia" = ?, "CategoriaId" = ?, "ContaId" = ?, "Ativa" = ?, "DataLimite" = ?, "FormaCobranca" = ?,
-				"TextoCobranca" = ?, "Observacao" = ?, "ChaveExtrato" = ?, "ReservaNome" = ?, "ReservaDesde" = ? WHERE "Id" = ?`,
+				"TextoCobranca" = ?, "Observacao" = ?, "ChaveExtrato" = ?, "ReservaNome" = ?, "ReservaDesde" = ?,
+				"EmprestimoId" = ? WHERE "Id" = ?`,
 				c.Descricao, c.Valor, c.ProximoVencimento, c.Recorrencia, c.CategoriaId, c.ContaId, c.Ativa, c.DataLimite,
-				c.FormaCobranca, c.TextoCobranca, c.Observacao, c.ChaveExtrato, c.ReservaNome, c.ReservaDesde, id)
+				c.FormaCobranca, c.TextoCobranca, c.Observacao, c.ChaveExtrato, c.ReservaNome, c.ReservaDesde, c.EmprestimoId, id)
 			if err != nil {
 				return fmt.Errorf("atualizar a conta a pagar %d: %w", id, err)
 			}
+		}
+		// #935: ligada a um contrato, o valor é a parcela atual dele.
+		if _, err := emprestimos.NovoServico(tx).AtualizarContasAPagar(ctx); err != nil {
+			return err
 		}
 		_, err := cobrancas.Conciliar(ctx, tx, s.hoje(), s.agora())
 		return err
