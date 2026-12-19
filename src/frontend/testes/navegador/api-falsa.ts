@@ -412,7 +412,7 @@ export const respostas: Record<string, unknown> = {
   // #191: os módulos desligados (não aparecem no menu); o teste dos módulos põe os dele. O Notícias desligado deixa a
   // regressão das telas abrir /noticias no portão do módulo (revisão do #705).
   '/api/modulos': [{ id: 'noticias', nome: 'Notícias', descricao: 'As notícias do dia.', acessaInternet: true,
-    destinos: ['g1.globo.com', 'feeds.bbci.co.uk', 'www.tabnews.com.br'], ligado: false }],
+    destinos: ['g1.globo.com', 's2-g1.glbimg.com', 'feeds.bbci.co.uk', 'ichef.bbci.co.uk', 'www.tabnews.com.br'], ligado: false }],
   // #328: o acesso pelo celular, desligado, com dois IPs fictícios da rede de casa para escolher.
   '/api/celular': { ligado: false, ip: null, endereco: null, ipIndisponivel: false, impressaoDigital: null, avisos: [],
     enderecos: [{ ip: '192.168.0.10', interface: 'Wi-Fi', rede: '192.168.0.0/24' },

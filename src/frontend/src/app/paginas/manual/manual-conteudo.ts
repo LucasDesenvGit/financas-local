@@ -1591,16 +1591,16 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'Ver as principais notícias do dia no mesmo lugar das finanças.',
         topicos: [
           'Ligar → Configurações › Módulos, interruptor “Notícias”; abrir → “Finanças”, no canto do menu, e “Notícias”.',
-          'Ler → clique no título; abre o site da notícia em outra aba.',
+          'Ler → cada card tem a imagem, o título e um resumo; clique nele para abrir a notícia em outra aba.',
           'Filtrar → os botões do topo escolhem a fonte; “Atualizar agora” busca na hora.'
         ],
         abrir: [{ rotulo: 'Abrir as Notícias', rota: '/noticias' }, { rotulo: 'Abrir os módulos', rota: '/configuracoes', params: { aba: 'modulos' } }],
         detalhes: [
-          'Ligado, o site acessa g1.globo.com, feeds.bbci.co.uk e www.tabnews.com.br. Desligado, nada sai do computador.',
+          'Ligado, o site acessa g1.globo.com, feeds.bbci.co.uk e www.tabnews.com.br, e as imagens em s2-g1.glbimg.com e ichef.bbci.co.uk. Desligado, nada sai do computador.',
           'Ele busca a cada 45 minutos e guarda as 20 mais novas de cada fonte.',
           '“Atualizar agora” funciona no máximo uma vez a cada 5 minutos.',
           'Só o pedido sai do computador, sem dado seu. As fontes veem o endereço de internet da sua casa, como em qualquer site.',
-          'As imagens das notícias não aparecem.',
+          'As imagens não ficam guardadas: o site as busca na fonte quando a tela pede, e o navegador as guarda por um dia. O TabNews não tem imagem, só o resumo; a imagem que não carrega some do card.',
           '“a última tentativa falhou”: a fonte não respondeu. As outras continuam. Os detalhes ficam em Configurações › Erros.',
           '“Não deu para ler as notícias”: clique em “Tentar de novo”.'
         ]

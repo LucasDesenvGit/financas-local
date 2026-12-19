@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>G1 (fictício)</title>
     <item>
       <title><![CDATA[Notícia fictícia de hoje   com espaços]]></title>
+      <atom:subtitle>Subtítulo fictício   da notícia de hoje.</atom:subtitle>
+      <description><![CDATA[ <img src="https://s2-g1.glbimg.com/ficticio=/foto.jpeg" /><br /> Texto longo fictício que não vira resumo, porque há subtítulo. ]]></description>
       <link>https://g1.globo.com/economia/noticia/2026/11/14/noticia-ficticia.ghtml</link>
       <pubDate>Sat, 14 Nov 2026 09:30:00 -0300</pubDate>
     </item>
     <item>
       <title>Notícia fictícia de ontem</title>
+      <description><![CDATA[ <img src="https://exemplo.invalid/foto.jpeg" /><br /> Sem subtítulo, o resumo vem do <b>texto</b> &amp; a imagem de outro site fica de fora. ]]></description>
       <link>https://g1.globo.com/politica/noticia/2026/11/13/outra.ghtml</link>
       <pubDate>Fri, 13 Nov 2026 22:00:00 GMT</pubDate>
     </item>

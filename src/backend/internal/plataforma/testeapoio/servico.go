@@ -1,7 +1,9 @@
 package testeapoio
 
 import (
+	"context"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -79,6 +81,21 @@ func (s *ServicoDeFora) URL() string { return s.srv.URL }
 
 // Cliente é um http.Client que confia no certificado do serviço falso. Mexer nele (o Timeout) não muda os outros.
 func (s *ServicoDeFora) Cliente() *http.Client { return s.srv.Client() }
+
+// ClienteDeHostFixo é o Cliente que manda todo pedido ao serviço falso, qualquer que seja o host (https://g1.globo.com/x
+// chega como /x), para o código que confere o host do endereço, sem porta. O certificado é conferido como example.com.
+func (s *ServicoDeFora) ClienteDeHostFixo() *http.Client {
+	c := s.srv.Client()
+	transporte := c.Transport.(*http.Transport).Clone()
+	transporte.TLSClientConfig.ServerName = "example.com"
+	endereco := s.srv.Listener.Addr().String()
+	discador := &net.Dialer{}
+	transporte.DialContext = func(ctx context.Context, rede, _ string) (net.Conn, error) {
+		return discador.DialContext(ctx, rede, endereco)
+	}
+	c.Transport = transporte
+	return c
+}
 
 // Em cadastra as respostas de uma rota ("GET", "/api/v4/tickers"), em sequência: o primeiro pedido recebe a primeira,
 // o segundo a segunda, e a última se repete. O caminho "*" vale para todo caminho do método que não tem rota própria

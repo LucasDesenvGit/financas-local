@@ -1106,5 +1106,9 @@ export interface ComparacaoRescisao {
 
 /** #10 (ADR 0067): o módulo Notícias. Datas em UTC ("2026-11-14T12:30:00"). */
 export interface FonteNoticias { id: string; nome: string; atualizadoEm: string | null; erro: string | null; }
-export interface Noticia { fonte: string; fonteNome: string; titulo: string; link: string; publicadaEm: string | null; }
+/** #958: resumo em texto (sem HTML); imagem é o caminho dela neste site (/api/noticias/imagens/…), ou null. */
+export interface Noticia {
+  fonte: string; fonteNome: string; titulo: string; link: string; publicadaEm: string | null;
+  resumo: string | null; imagem: string | null;
+}
 export interface ListaNoticias { fontes: FonteNoticias[]; noticias: Noticia[]; }
