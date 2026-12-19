@@ -63,7 +63,7 @@ As decisões ficam em `docs/adr/` (índice por assunto, regras e ciclo de vida e
 
 ## Convenções de código
 
-- **Manual do site sempre junto (#177):** toda mudança que o usuário vê (tela nova ou alterada, fluxo, cálculo que muda um número, texto de botão) atualiza o Manual (`src/frontend/src/app/paginas/manual/manual-conteudo.ts`) **no mesmo PR**: a seção da tela, os passos e os termos. Se a mudança não aparece para o usuário (refatoração, bug interno), escrever "Manual: não se aplica" na descrição do PR. A CI (job "manual do site") avisa quando falta.
+- **Manual do site sempre junto (#177):** toda mudança que o usuário vê (tela nova ou alterada, fluxo, cálculo que muda um número, texto de botão) atualiza o Manual (`src/frontend/src/app/paginas/manual/manual-conteudo.ts`) **no mesmo PR**: a seção da tela, os passos e os termos. Se a mudança não aparece para o usuário (refatoração, bug interno), escrever "Manual: não se aplica" na descrição do PR. Quem confere é a revisão do PR, não a CI (#954).
 - Nomes em português em todo o código (`XxxService` no Angular, `Servico` e `NovoServico` no Go, `XxxDto`, `SalvarXxxDto`).
 - Consultas ao banco **só parametrizadas** (com `?`), nunca SQL montado a partir de texto do usuário.
 - **Código Go:** **dinheiro nunca em `float64`**, nem `SUM`/`ORDER BY`/`<`/`>` no SQL em coluna de dinheiro (é `TEXT`): somar e comparar em Go, com decimal. **Funcionalidade nova fora do núcleo financeiro é módulo** ([ADR 0064](docs/adr/0064-modulos-compilados-no-executavel-e-ligados-no-banco.md)): implementa o contrato do `internal/plataforma/modulos`, fica em `internal/modulos/<id>` e segue o checklist do épico #190. O resto: skill `go-no-projeto`.

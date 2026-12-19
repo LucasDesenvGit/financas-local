@@ -112,7 +112,6 @@ Além do build e dos testes do back-end e do front-end, a CI confere o que dá p
 
 ```bash
 python3 scripts/dev/gerar-diagrama-banco.py --conferir         # os diagramas de docs/BANCO-DE-DADOS.md estão em dia
-python3 scripts/ci/versao/verificar-changelog.py                     # changelog.d/ no formato; no PR, o arquivo em feat e fix (ADR 0070)
 ```
 
 | Workflow ou job | Quando | O que faz |
@@ -124,7 +123,6 @@ python3 scripts/ci/versao/verificar-changelog.py                     # changelog
 | **CI › Go (Windows)** (#459) | como o job Go | `go vet` e `go test` no `windows-latest`, para os `_windows.go` (DPAPI, serviço) |
 | **CI › gerenciador em Go** e **(Linux)** (#418, [ADR 0052](docs/adr/0052-gerenciador-em-go-com-bandeja-e-pagina-local.md)) | PR que mexe em `src/gerenciador-go/`; todo push | `go vet`, `go test`, a compilação e o govulncheck, no Windows (com `gofmt` e o ícone do `.exe`) e no Linux (com GTK e WebKitGTK) |
 | **CI › contrato** (#72) | PR que mexe no back-end ou no esquema; todo push | o contrato contra o Go sozinho, sem rede e com a Pluggy falsa (`testes/contrato/rodar.sh`); os esperados são a regressão do Go (ADR 0051) |
-| **CI › manual do site e changelog.d** (#177, [ADR 0070](docs/adr/0070-versao-calculada-no-build-e-changelog-um-arquivo-por-pr.md)) | todo PR | avisa quando o PR muda telas ou endpoints sem mexer no Manual (não bloqueia); confere o formato de `changelog.d/` e, em PR `feat` e `fix`, que o arquivo existe |
 | **CI › build** | sempre | junta os resultados (abaixo, em "Testes rápidos") |
 | **Teste de mutação (Go)** (#373, #456) | PR que mexe no Go ou no gerenciador em Go, toda segunda e à mão | no PR, os pacotes de `scripts/ci/go/mutacao-go.txt` (e os do gerenciador, em `mutacao-gerenciador-go.txt`) que ele mudou, com piso; no agendamento, as listas inteiras. Um job por grupo (a área do pacote), em paralelo (#673) |
 | **Fuzz do Go** (#372) | toda segunda e à mão | o `-fuzz` dos alvos `FuzzXxx`; não roda no PR |
