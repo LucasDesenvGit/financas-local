@@ -53,7 +53,7 @@ PNG pesa ~3× o WebP; AVIF pede o `avifenc` (não vem no Windows) ou o `sharp` (
   - nenhum dado pessoal nos prints, só os inventados da API falsa;
   - o build continua sem navegador, e os PRs não ganham check nem tempo de CI; nenhuma saída de rede nem dependência nova.
 - **Negativas:**
-  - **O texto não é verificado por teste:** se um botão muda de nome, o Manual só fica certo se alguém atualizar. A CI (job "manual do site") avisa o PR que muda tela sem mexer no Manual.
+  - **O texto não é verificado por teste:** se um botão muda de nome, o Manual só fica certo se alguém atualizar. Só a revisão do PR confere: o aviso da CI saiu na #954, porque em 423 PRs não fez nenhum mudar o Manual.
   - **Entre duas versões, um print pode ficar velho** no `develop`; só regerar pega. Mais um passo na versão estável, e uma tabela no gerador que acompanha a tela.
   - **O repositório, o `.msi` e a pasta publicada crescem** até ~1 MiB cada vez que todos os prints mudam (o WebP não comprime de novo, *inferido*); o bundle JS não muda.
   - **O print mostra a paleta padrão:** com uma cor personalizada, fica diferente da tela. No celular, aparece reduzido, com o texto pequeno.
