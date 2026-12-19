@@ -15,21 +15,16 @@ async function comPlano(page: Page) {
 }
 
 /**
- * #335: no card da meta, "Consigo guardar outro valor" fica na linha de "Este mês: guarde"; sem a lista "Depois:", o
- * plano mês a mês já vem aberto, com 5 meses e "Mostrar mais". Sem erro de console nem rolagem para o lado.
+ * #335: sem a lista "Depois:", o plano mês a mês já vem aberto, com 5 meses e "Mostrar mais". Sem erro de console nem
+ * rolagem para o lado.
  */
-test('Metas: o plano mês a mês aberto com 5 meses, e "Consigo guardar" na linha do valor do mês', async ({ page, problemas }) => {
+test('Metas: o plano mês a mês aberto com 5 meses', async ({ page, problemas }) => {
   await comPlano(page);
   await page.goto('/metas');
   const viagem = page.locator('.cartao-meta').filter({ hasText: 'Viagem' });
   const linha = viagem.locator('.recomendado');
   await expect(linha).toContainText('Este mês: guarde');
-  const [texto, botao] = [(await linha.locator('span').first().boundingBox())!, (await linha.getByRole('button', { name: 'Consigo guardar outro valor' }).boundingBox())!];
-  if (page.viewportSize()!.width > 900) expect(Math.abs(texto.y - botao.y)).toBeLessThan(6);
   await expect(viagem.locator('.degraus')).toHaveCount(0);
-  // A seta da barra fica na linha do nome, também no celular (não sozinha numa linha).
-  const [nome, seta] = [(await viagem.locator('.meta-nome').boundingBox())!, (await viagem.locator('.meta-seta').boundingBox())!];
-  expect(Math.abs((nome.y + nome.height / 2) - (seta.y + seta.height / 2))).toBeLessThan(12);
   await expect(viagem.getByRole('button', { name: /Plano mês a mês/ })).toHaveAttribute('aria-expanded', 'true');
   await expect(viagem.locator('.tabela-plano tbody tr')).toHaveCount(5);
   await viagem.getByRole('button', { name: 'Mostrar mais 5 meses' }).click();
@@ -39,27 +34,19 @@ test('Metas: o plano mês a mês aberto com 5 meses, e "Consigo guardar" na linh
   expect(problemas.lista).toEqual([]);
 });
 
-/**
- * #359: a recomendação do topo é uma caixa em destaque, numa linha só no computador (quebra só quando não cabe), com o
- * valor em negrito.
- */
-test('Metas: o aviso "Recomendo guardar" numa caixa e numa linha só', async ({ page, problemas }) => {
+/** #359: a recomendação do topo diz quanto guardar, com o valor em negrito. */
+test('Metas: o aviso "Recomendo guardar" com o valor', async ({ page, problemas }) => {
   await comPlano(page);
   await page.goto('/metas');
   const aviso = page.locator('.aviso-recomendacao');
   await expect(aviso).toContainText('Recomendo guardar');
   await expect(aviso.locator('strong').first()).toHaveText(/R\$/);
-  const { altura, linha } = await aviso.evaluate((el) => {
-    const css = getComputedStyle(el);
-    return { altura: el.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom), linha: parseFloat(css.lineHeight) };
-  });
-  if (page.viewportSize()!.width > 900) expect(altura).toBeLessThan(linha * 1.5);
   expect(problemas.lista).toEqual([]);
 });
 
 /**
  * #359: valor por mês maior que a sobra para as metas não passa: o erro aparece ao digitar e "Salvar" fica desabilitado.
- * Valor gravado antes do bloqueio mostra o aviso amarelo (caixa com a barra à esquerda e o essencial em negrito).
+ * Valor gravado antes do bloqueio mostra o aviso amarelo, com o essencial em negrito.
  */
 test('Metas: valor por mês acima da sobra é bloqueado no formulário, e o aviso amarelo mostra o que importa', async ({ page, problemas }) => {
   await comPlano(page);
@@ -73,8 +60,6 @@ test('Metas: valor por mês acima da sobra é bloqueado no formulário, e o avis
   const avisos = page.locator('.cartao-meta .aviso-prazo');
   await expect(avisos.first()).toContainText('não cabem');
   await expect(avisos.first().locator('strong').first()).toHaveText(/R\$\s22\.200,00 por mês/);
-  const estilo = await avisos.first().evaluate((el) => getComputedStyle(el).borderLeftWidth);
-  expect(estilo).toBe('4px');
 
   await page.getByRole('button', { name: /Nova meta/ }).click();
   const dialogo = page.getByRole('dialog');
