@@ -45,7 +45,7 @@ Separe o que viu no print do que leu no código, e diga o que não deu para ver 
 **Junto, no mesmo PR** (`CLAUDE.md`)
 - [ ] Manual: a seção da tela, os passos e os termos; tela nova em `AJUDA_POR_ROTA`. Ou "Manual: não se aplica".
 - [ ] PR `feat` ou `fix`: o arquivo de `changelog.d/`, no formato do `changelog.d/LEIA-ME.md` (a CI não confere, #954).
-- [ ] Tela nova no grupo certo do `MENU` (ADR 0046).
+- [ ] Tela nova no grupo certo do `MENU`, ou na área do módulo em `AREAS` (ADR 0046).
 - [ ] Cada decisão de desenho no PR cita o princípio de UI/UX, separando fonte de julgamento, e diz o que não foi validado com uso real.
 - [ ] Padrão novo de UI: na lista de padrões de `docs/UI-UX.md` e, se mudar decisão, ADR.
 - [ ] Termo novo do domínio em `docs/arquitetura/dominio.md`; dado pessoal novo em `docs/DADOS-PESSOAIS.md`.

@@ -69,7 +69,7 @@ test('Configurações › Módulos: a lista que não veio, e tentar de novo', as
 
 /**
  * #750: a lista que não veio aparece também no menu, para quem não abre Configurações › Módulos nem a tela de um
- * módulo, e o grupo do módulo volta ao menu quando o "Tentar de novo" de lá dá certo. O "Tentando…" enquanto lê está
+ * módulo, e o módulo volta ao seletor do canto (#956) quando o "Tentar de novo" de lá dá certo. O "Tentando…" enquanto lê está
  * no Jest (regressao/menu-em-grupos.spec.ts e regressao/modulos.spec.ts).
  */
 test('Menu: a lista de módulos que não veio, e tentar de novo ali', async ({ page, problemas, isMobile }) => {
@@ -83,10 +83,16 @@ test('Menu: a lista de módulos que não veio, e tentar de novo ali', async ({ p
   if (isMobile) await page.getByRole('button', { name: 'Menu de navegação' }).click(); // o aviso vai na gaveta
   const menu = page.getByRole('navigation', { name: 'Menu principal' });
   const aviso = menu.getByRole('status');
-  await expect(aviso).toContainText('Não deu para ler os módulos: as telas deles estão fora do menu.');
-  await expect(menu.getByRole('button', { name: 'Trabalho' })).toHaveCount(0);
+  await expect(aviso).toContainText('Não deu para ler os módulos: eles estão fora da lista do canto.');
+  const seletor = page.getByRole('button', { name: /trocar de módulo/ });
+  const trabalhoNaLista = page.locator('#lista-modulos').getByRole('link', { name: /Trabalho/ });
+  await seletor.click();
+  await expect(page.locator('#lista-modulos')).toBeVisible();
+  await expect(trabalhoNaLista).toHaveCount(0);
+  await seletor.click();
   falhar = false;
   await aviso.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(aviso).toHaveCount(0);
-  await expect(menu.getByRole('button', { name: 'Trabalho' })).toBeVisible();
+  await seletor.click();
+  await expect(trabalhoNaLista).toBeVisible();
 });

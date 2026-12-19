@@ -4,6 +4,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet, provideRouter } fro
 import { IconeComponent } from '../../../src/app/compartilhado/ui/icone.component';
 import { ShellComponent } from '../../../src/app/layout/shell.component';
 import { ApiService } from '../../../src/app/core/api.service';
+import { Modulo } from '../../../src/app/core/modelos';
 import { of } from 'rxjs';
 
 @Component({ template: '<p>tela</p>' })
@@ -29,13 +30,14 @@ function instalarMidia(celular: boolean) {
  * API (sincronização, menu do usuário, calculadora…) ficam de fora: aqui só interessa a navegação.
  */
 export async function abrirShell(
-  opcoes: { celular?: boolean; recolhidoSalvo?: boolean; gruposFechados?: string[]; url?: string } = {}) {
+  opcoes: { celular?: boolean; recolhidoSalvo?: boolean; gruposFechados?: string[]; url?: string; modulos?: Modulo[] } = {}) {
   if (opcoes.recolhidoSalvo) localStorage.setItem(ShellComponent.CHAVE_RECOLHIDO, '1');
   if (opcoes.gruposFechados) localStorage.setItem(ShellComponent.CHAVE_GRUPOS, JSON.stringify(opcoes.gruposFechados));
   const girar = instalarMidia(opcoes.celular ?? false);
   TestBed.configureTestingModule({
-    // A lista de módulos (#191) vem vazia; o teste dos módulos troca o ModulosService.lista.
-    providers: [provideRouter([{ path: '**', component: TelaFalsaComponent }]), { provide: ApiService, useValue: { modulos: () => of([]) } }]
+    // A lista de módulos (#191) vem vazia, a não ser que o teste passe outra.
+    providers: [provideRouter([{ path: '**', component: TelaFalsaComponent }]),
+      { provide: ApiService, useValue: { modulos: () => of(opcoes.modulos ?? []) } }]
   });
   TestBed.overrideComponent(ShellComponent, {
     set: { imports: [RouterOutlet, RouterLink, RouterLinkActive, IconeComponent], schemas: [NO_ERRORS_SCHEMA] }
@@ -57,7 +59,11 @@ export async function abrirShell(
     app: () => raiz.querySelector<HTMLElement>('.app')!,
     lateral: () => raiz.querySelector<HTMLElement>('aside.lateral')!,
     botao: () => raiz.querySelector<HTMLButtonElement>('.barra-superior button.botao-menu')!,
-    marca: () => raiz.querySelector<HTMLAnchorElement>('aside .marca')!,
+    /** A marca do canto do menu: o botão do seletor de módulos (#956). */
+    marca: () => raiz.querySelector<HTMLButtonElement>('aside button.marca')!,
+    /** Os links da lista do seletor de módulos, quando aberta. */
+    areas: () => Array.from(raiz.querySelectorAll<HTMLAnchorElement>('#lista-modulos li a')),
+    listaModulos: () => raiz.querySelector<HTMLElement>('#lista-modulos'),
     tituloBarra: () => raiz.querySelector<HTMLAnchorElement>('.barra-superior .barra-titulo')!,
     botaoFechar: () => raiz.querySelector<HTMLButtonElement>('aside .botao-fechar-menu')!,
     fundo: () => raiz.querySelector<HTMLElement>('.fundo-gaveta')!,

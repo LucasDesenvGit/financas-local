@@ -4,10 +4,9 @@ import { abrirShell } from '../apoio/shell';
 
 /**
  * Usabilidade do menu lateral recolhível (#131).
- * - Nielsen 3 (User Control and Freedom): a pessoa esconde o menu e volta com um clique; a marca é a "saída" para
- *   o começo, de qualquer tela.
- * - Nielsen 4 (Consistency and Standards): o mesmo ☰ no mesmo lugar no computador e no celular; logotipo leva à
- *   tela inicial.
+ * - Nielsen 3 (User Control and Freedom): a pessoa esconde o menu e volta com um clique.
+ * - Nielsen 4 (Consistency and Standards): o mesmo ☰ no mesmo lugar no computador e no celular.
+ * - Nielsen 1 (Visibility of System Status): a marca do canto mostra a área atual (Finanças ou o módulo, #956).
  * - WCAG 4.1.2 (Name, Role, Value): nome fixo e o estado em aria-expanded, com aria-controls para o menu.
  * - WCAG 2.1.1 (Keyboard): o Tab não para em link escondido (inert).
  * - WCAG 2.5.8 (Target Size), a marca na largura toda e a animação de entrada da tela: no navegador, com o
@@ -86,11 +85,13 @@ describe('Usabilidade: menu lateral recolhível', () => {
     botao.querySelectorAll('svg').forEach((svg) => expect(svg.getAttribute('aria-hidden')).toBe('true'));
   });
 
-  it('a marca se chama "Finanças, ir para o Painel" e o ícone é decorativo', async () => {
+  it('a marca é o botão "Finanças …, trocar de módulo" (#956), e o ícone é decorativo', async () => {
     const t = await abrirShell();
-    expect(t.marca().getAttribute('aria-label')).toBe('Finanças, ir para o Painel');
+    // O nome vem do texto visível (WCAG 2.5.3, Label in Name), mais o que o botão faz, só para o leitor de tela.
+    expect(t.marca().getAttribute('aria-label')).toBeNull();
+    expect(t.marca().textContent!.replace(/\s+/g, ' ').trim()).toBe('Finanças local e privado, trocar de módulo');
     expect(t.marca().querySelector('.marca-simbolo')!.getAttribute('aria-hidden')).toBe('true');
-    expect(t.tituloBarra().getAttribute('aria-label')).toBe('Finanças, ir para o Painel');
+    expect(t.tituloBarra().getAttribute('aria-label')).toBe('Finanças, ir para Painel');
     expect(t.tituloBarra().querySelector('.barra-titulo-simbolo')!.getAttribute('aria-hidden')).toBe('true');
   });
 

@@ -11,11 +11,10 @@ import { ConfirmacaoComponent } from '../compartilhado/ui/confirmacao.component'
 import { IconeComponent } from '../compartilhado/ui/icone.component';
 import { Icones } from '../compartilhado/ui/icones';
 import { MenuUsuarioComponent } from './menu-usuario.component';
-import { ModulosService } from '../core/modulos.service';
+import { ModulosService, listarDestinos } from '../core/modulos.service';
 import { LucideIcon } from '@lucide/angular';
 
-/** `modulo`: a tela é de um módulo (#191, ADR 0064) e só aparece com ele ligado. */
-export interface ItemMenu { rota: string; rotulo: string; icone: LucideIcon; modulo?: string; }
+export interface ItemMenu { rota: string; rotulo: string; icone: LucideIcon; }
 
 /**
  * Grupo do menu (#227, ADR 0046): telas do mesmo assunto, atrás de um cabeçalho que abre e fecha. São os mesmos
@@ -32,9 +31,9 @@ export function ehGrupo(entrada: EntradaMenu): entrada is GrupoMenu {
 }
 
 /**
- * Menu lateral. Toda tela daqui precisa de seção no manual (AJUDA_POR_ROTA; teste de regressão). Tela nova entra no
- * grupo do assunto dela; grupo novo só quando nenhum serve e ele junta duas telas ou mais (ADR 0046). O Manual fica
- * fora, solto no rodapé do menu: é a ajuda de tudo.
+ * Menu lateral do Finanças, o núcleo. Toda tela daqui precisa de seção no manual (AJUDA_POR_ROTA; teste de
+ * regressão). Tela nova entra no grupo do assunto dela; grupo novo só quando nenhum serve e ele junta duas telas ou
+ * mais (ADR 0046). O Manual fica fora, solto no rodapé do menu: é a ajuda de tudo.
  */
 export const MENU: EntradaMenu[] = [
   { rota: '/painel', rotulo: 'Painel', icone: Icones.painel },
@@ -69,25 +68,45 @@ export const MENU: EntradaMenu[] = [
       { rota: '/categorias', rotulo: 'Categorias e regras', icone: Icones.categorias },
       { rota: '/configuracoes', rotulo: 'Configurações', icone: Icones.configuracoes }
     ]
-  },
-  {
-    // #209, #210: o módulo Trabalho (ADR 0064). Só aparece com ele ligado em Configurações › Módulos.
-    id: 'trabalho', rotulo: 'Trabalho', icone: Icones.grupoTrabalho, telas: [
-      { rota: '/trabalho/salario', rotulo: 'Salário', icone: Icones.trabalhoSalario, modulo: 'trabalho' },
-      { rota: '/trabalho/holerites', rotulo: 'Holerites', icone: Icones.trabalhoHolerites, modulo: 'trabalho' },
-      { rota: '/trabalho/decimo-terceiro', rotulo: '13º salário', icone: Icones.trabalhoDecimo, modulo: 'trabalho' },
-      { rota: '/trabalho/ferias', rotulo: 'Férias', icone: Icones.trabalhoFerias, modulo: 'trabalho' },
-      { rota: '/trabalho/fgts', rotulo: 'FGTS', icone: Icones.trabalhoFgts, modulo: 'trabalho' },
-      { rota: '/trabalho/rescisao', rotulo: 'Rescisão', icone: Icones.trabalhoRescisao, modulo: 'trabalho' }
-    ]
-  },
-  // #10: o módulo Notícias (ADR 0064), uma tela solta: só aparece com ele ligado em Configurações › Módulos.
-  { rota: '/noticias', rotulo: 'Notícias', icone: Icones.noticias, modulo: 'noticias' }
+  }
 ];
 
-/** Todas as telas do menu, na ordem em que aparecem (as soltas e as de dentro dos grupos). */
-export function telasDoMenu(menu: EntradaMenu[] = MENU): ItemMenu[] {
+/**
+ * Uma área do site no seletor do canto do menu (#956, ADR 0046): o Finanças (o núcleo) ou um módulo (#190, ADR 0064).
+ * Cada uma tem o menu lateral dele; escolher uma abre a primeira tela do menu. Área de módulo (`modulo`) só aparece
+ * com ele ligado.
+ */
+export interface AreaDoSite { id: string; rotulo: string; subtitulo: string; icone: LucideIcon; menu: EntradaMenu[]; modulo?: string; }
+
+/** O Finanças primeiro; depois os módulos, na ordem em que entraram (Trabalho é o primeiro, #190). */
+export const AREAS: AreaDoSite[] = [
+  { id: 'financas', rotulo: 'Finanças', subtitulo: 'local e privado', icone: Icones.marca, menu: MENU },
+  {
+    // #209, #210: o módulo Trabalho. Seis telas: uma lista simples, sem grupos.
+    id: 'trabalho', rotulo: 'Trabalho', subtitulo: 'salário e emprego', icone: Icones.grupoTrabalho, modulo: 'trabalho', menu: [
+      { rota: '/trabalho/salario', rotulo: 'Salário', icone: Icones.trabalhoSalario },
+      { rota: '/trabalho/holerites', rotulo: 'Holerites', icone: Icones.trabalhoHolerites },
+      { rota: '/trabalho/decimo-terceiro', rotulo: '13º salário', icone: Icones.trabalhoDecimo },
+      { rota: '/trabalho/ferias', rotulo: 'Férias', icone: Icones.trabalhoFerias },
+      { rota: '/trabalho/fgts', rotulo: 'FGTS', icone: Icones.trabalhoFgts },
+      { rota: '/trabalho/rescisao', rotulo: 'Rescisão', icone: Icones.trabalhoRescisao }
+    ]
+  },
+  // #10: o módulo Notícias, uma tela só.
+  { id: 'noticias', rotulo: 'Notícias', subtitulo: 'as do dia', icone: Icones.noticias, modulo: 'noticias', menu: [
+    { rota: '/noticias', rotulo: 'Notícias', icone: Icones.noticias }
+  ] }
+];
+
+/** Todas as telas de um menu, na ordem em que aparecem (as soltas e as de dentro dos grupos); sem menu, as de todas as áreas. */
+export function telasDoMenu(menu?: EntradaMenu[]): ItemMenu[] {
+  if (!menu) return AREAS.flatMap((a) => telasDoMenu(a.menu));
   return menu.flatMap((e) => (ehGrupo(e) ? e.telas : [e]));
+}
+
+/** A primeira tela da área: onde se chega ao escolhê-la no seletor (Painel no Finanças, Salário no Trabalho). */
+export function inicioDaArea(area: AreaDoSite): string {
+  return telasDoMenu(area.menu)[0].rota;
 }
 
 /** Caminho da URL, sem filtros nem âncora ("/transacoes?categoria=sem" → "/transacoes"). */
@@ -102,21 +121,10 @@ export function grupoDaUrl(url: string, menu: EntradaMenu[] = MENU): GrupoMenu |
     .find((g) => g.telas.some((t) => atual === t.rota || atual.startsWith(`${t.rota}/`))) ?? null;
 }
 
-/**
- * Esconde as telas que não devem aparecer e, junto, o grupo que ficar sem nenhuma tela. Pronto para os módulos que
- * se ligam e desligam (#190): a tela de um módulo desligado some do menu sem deixar cabeçalho vazio.
- */
-export function filtrarMenu(menu: EntradaMenu[], telaVisivel: (tela: ItemMenu) => boolean): EntradaMenu[] {
-  return menu.flatMap((e): EntradaMenu[] => {
-    if (!ehGrupo(e)) return telaVisivel(e) ? [e] : [];
-    const telas = e.telas.filter(telaVisivel);
-    return telas.length ? [{ ...e, telas }] : [];
-  });
-}
-
-/** A tela aparece no menu: tela do núcleo sempre; a de um módulo, só com ele ligado (#191). */
-export function telaDeModuloVisivel(tela: ItemMenu, ligado: (modulo: string) => boolean): boolean {
-  return !tela.modulo || ligado(tela.modulo);
+/** A área da tela da URL ("/trabalho/ferias" → Trabalho); null para tela de nenhuma, como o Manual. */
+export function areaDaUrl(url: string, areas: AreaDoSite[] = AREAS): AreaDoSite | null {
+  const atual = caminho(url);
+  return areas.find((a) => telasDoMenu(a.menu).some((t) => atual === t.rota || atual.startsWith(`${t.rota}/`))) ?? null;
 }
 
 /** Nome estável da tela para o roteiro (#194): "/contas-a-pagar" → "menu-tela-contas-a-pagar". */
@@ -134,14 +142,49 @@ export function roteiroDaTela(rota: string): string {
       <aside id="menu-lateral" class="lateral" [attr.inert]="menuVisivel() ? null : ''"
         (pointerdown)="inicioArraste($event)" (pointerup)="fimArraste($event)">
         <div class="lateral-topo">
-          <!-- #131: a marca leva ao Painel, a tela inicial (convenção da web; Nielsen 3 e 4). -->
-          <a class="marca" routerLink="/painel" aria-label="Finanças, ir para o Painel" (click)="menuAberto.set(false)">
-            <span class="marca-simbolo" aria-hidden="true"><app-icone [icone]="Icones.marca" [tamanho]="22" [traco]="2" /></span>
-            <div>
-              <strong>Finanças</strong>
-              <small>local e privado</small>
-            </div>
-          </a>
+          <!-- #956 (ADR 0046): a marca é o seletor de módulos. Mostra a área atual (Nielsen 1) e abre a lista do
+               Finanças e dos módulos ligados; escolher um troca o menu lateral. Botão que mostra e esconde uma lista
+               de links (WAI-ARIA APG, Disclosure Navigation), não role="menu": cada item leva a outra página. -->
+          <div #seletor class="seletor-modulos">
+            <button #botaoSeletor type="button" class="marca" aria-controls="lista-modulos"
+              [attr.aria-expanded]="seletorAberto()" data-roteiro="seletor-modulos" (click)="seletorAberto.set(!seletorAberto())">
+              <span class="marca-simbolo" aria-hidden="true"><app-icone [icone]="area().icone" [tamanho]="22" [traco]="2" /></span>
+              <span class="marca-nome">
+                <strong>{{ area().rotulo }}</strong>&ngsp;<small>{{ area().subtitulo }}</small>
+              </span>
+              <span class="so-leitor">, trocar de módulo</span>
+              <app-icone class="marca-seta" [icone]="Icones.trocarModulo" [tamanho]="16" />
+            </button>
+            @if (seletorAberto()) {
+              <div id="lista-modulos" class="lista-modulos">
+                <ul>
+                  @for (a of areasVisiveis(); track a.id) {
+                    <li>
+                      <a [routerLink]="inicioDaArea(a)" [attr.aria-current]="a.id === area().id ? 'true' : null"
+                        [attr.data-roteiro]="'seletor-' + a.id" (click)="escolherArea()">
+                        <span class="marca-simbolo" aria-hidden="true"><app-icone [icone]="a.icone" [tamanho]="18" [traco]="2" /></span>
+                        <span class="marca-nome">
+                          <strong>{{ a.rotulo }}</strong>&ngsp;<small>{{ a.subtitulo }}</small>
+                        </span>
+                        @if (a.id === area().id) {
+                          <app-icone class="lista-modulos-atual" [icone]="Icones.marcado" [tamanho]="16" />
+                        }
+                      </a>
+                    </li>
+                  }
+                </ul>
+                <!-- Sem módulo ligado, a lista diz quais existem: quem não abre Configurações descobre (Nielsen 6). -->
+                @if (areasVisiveis().length === 1) {
+                  <p class="lista-modulos-dica">Nenhum módulo ligado. {{ modulosDesligados() }} ficam em Configurações › Módulos.</p>
+                }
+                <a class="lista-modulos-gerenciar" routerLink="/configuracoes" [queryParams]="{ aba: 'modulos' }"
+                  (click)="escolherArea()">
+                  <app-icone [icone]="Icones.configuracoes" [tamanho]="16" />
+                  {{ areasVisiveis().length === 1 ? 'Ligar módulos' : 'Gerenciar módulos' }}
+                </a>
+              </div>
+            }
+          </div>
           <!-- Celular: saída visível da gaveta sem escolher uma tela (Nielsen 3); Esc e tocar fora também fecham. -->
           <button #botaoFechar type="button" class="botao-barra botao-fechar-menu so-celular" aria-label="Fechar menu"
             (click)="fecharGaveta()">
@@ -158,7 +201,7 @@ export function roteiroDaTela(rota: string): string {
                abaixo da dobra, no computador e no celular. -->
           @if (modulos.falhou()) {
             <p class="menu-aviso" role="status">
-              Não deu para ler os módulos: as telas deles estão fora do menu.
+              Não deu para ler os módulos: eles estão fora da lista do canto.
               <button type="button" class="link" [disabled]="modulos.carregando()" (click)="modulos.carregar()">
                 {{ modulos.carregando() ? 'Tentando…' : 'Tentar de novo' }}</button>
             </p>
@@ -226,9 +269,10 @@ export function roteiroDaTela(rota: string): string {
               [attr.aria-expanded]="menuVisivel()" aria-controls="menu-lateral" aria-label="Menu de navegação">
               <app-icone [icone]="Icones.menuLateral" [tamanho]="20" />
             </button>
-            <a class="barra-titulo so-celular" routerLink="/painel" aria-label="Finanças, ir para o Painel">
-              <span class="barra-titulo-simbolo" aria-hidden="true"><app-icone [icone]="Icones.marca" [tamanho]="16" [traco]="2" /></span>
-              <span class="barra-titulo-nome">Finanças</span>
+            <!-- #956: o nome da área atual (Finanças ou o módulo), que leva à primeira tela dela. -->
+            <a class="barra-titulo so-celular" [routerLink]="inicio().rota" [attr.aria-label]="area().rotulo + ', ir para ' + inicio().rotulo">
+              <span class="barra-titulo-simbolo" aria-hidden="true"><app-icone [icone]="area().icone" [tamanho]="16" [traco]="2" /></span>
+              <span class="barra-titulo-nome">{{ area().rotulo }}</span>
             </a>
           </div>
           <div class="barra-acoes">
@@ -262,6 +306,33 @@ export function roteiroDaTela(rota: string): string {
     .menu-aviso { margin: 0 12px 8px; font-size: 0.85rem; color: var(--texto-suave); }
     .menu-aviso .link { padding-left: 0; }
     .item-manual { border-top: 1px solid var(--linha); padding-top: 12px; }
+    /* #956: o seletor de módulos. A lista abre por cima do menu, na largura do topo. */
+    .seletor-modulos { position: relative; flex: 1; min-width: 0; display: flex; }
+    .marca { border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+    .marca[aria-expanded="true"] { background: var(--superficie-2); }
+    .marca-nome { min-width: 0; flex: 1; }
+    .marca-seta { color: var(--texto-suave); flex-shrink: 0; }
+    .lista-modulos {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30; padding: 6px;
+      background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio-pequeno);
+      box-shadow: var(--sombra);
+    }
+    .lista-modulos ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .lista-modulos a {
+      display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: var(--raio-pequeno);
+      color: inherit; text-decoration: none;
+    }
+    .lista-modulos a:hover { background: var(--superficie-2); text-decoration: none; }
+    .lista-modulos a[aria-current] { background: var(--primaria-suave); }
+    .lista-modulos .marca-simbolo { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; }
+    .lista-modulos strong { display: block; font-weight: 600; color: var(--texto-forte); }
+    .lista-modulos small { color: var(--texto-suave); font-size: 0.8rem; }
+    .lista-modulos-atual { color: var(--primaria-forte); flex-shrink: 0; }
+    .lista-modulos-dica { margin: 6px 8px; font-size: 0.85rem; color: var(--texto-suave); }
+    .lista-modulos .lista-modulos-gerenciar {
+      margin-top: 4px; border-top: 1px solid var(--linha); border-radius: 0 0 var(--raio-pequeno) var(--raio-pequeno);
+      padding: 10px 8px 6px; font-size: 0.9rem; color: var(--texto-suave);
+    }
     @media (max-width: 760px) { .rotulo-ajuda { display: none; } }
   `]
 })
@@ -298,16 +369,38 @@ export class ShellComponent {
   readonly Icones = Icones;
   readonly roteiroDaTela = roteiroDaTela;
 
+  readonly inicioDaArea = inicioDaArea;
+
   protected readonly modulos = inject(ModulosService);
+  private readonly seletor = viewChild.required<ElementRef<HTMLElement>>('seletor');
+  private readonly botaoSeletor = viewChild.required<ElementRef<HTMLButtonElement>>('botaoSeletor');
+  /** A lista do seletor de módulos (#956) está aberta. */
+  readonly seletorAberto = signal(false);
   /**
-   * Quais telas aparecem no menu: a de um módulo (#191, ADR 0064) só com ele ligado, e some do grupo (e o grupo, se
-   * ficar vazio). Ligar ou desligar em Configurações › Módulos muda o menu na hora.
+   * As áreas do seletor (#956): o Finanças e os módulos ligados (#191, ADR 0064). Ligar ou desligar em
+   * Configurações › Módulos muda a lista na hora. Enquanto a lista de módulos não chega, só o Finanças.
    */
-  readonly telaVisivel = computed(() => {
+  readonly areasVisiveis = computed(() => {
     this.modulos.lista(); // muda junto com a lista
-    return (tela: ItemMenu) => telaDeModuloVisivel(tela, (id) => this.modulos.ligado(id));
+    return AREAS.filter((a) => !a.modulo || this.modulos.ligado(a.modulo));
   });
-  readonly entradas = computed(() => filtrarMenu(MENU, this.telaVisivel()));
+  /** Os módulos desligados, numa frase ("Trabalho e Notícias"), para a lista sem nenhum módulo ligado. */
+  readonly modulosDesligados = computed(() =>
+    listarDestinos(AREAS.filter((a) => a.modulo && !this.areasVisiveis().includes(a)).map((a) => a.rotulo)));
+  /** Área da última tela aberta: o Manual, que é de todas, não troca o menu. */
+  private readonly areaDaTela = signal(areaDaUrl(this.router.url)?.id ?? 'financas');
+  /**
+   * A área atual, cujo menu aparece. Módulo desligado fica de fora (a rota dele mostra o aviso do portão), mas enquanto
+   * a lista de módulos não chega vale a URL, para quem entra direto numa tela do Trabalho não ver o menu trocar.
+   */
+  readonly area = computed(() => {
+    const id = this.areaDaTela();
+    const areas = this.modulos.lista() === null ? AREAS : this.areasVisiveis();
+    return areas.find((a) => a.id === id) ?? AREAS[0];
+  });
+  readonly entradas = computed(() => this.area().menu);
+  /** A primeira tela da área atual: o título da barra no celular leva a ela. */
+  readonly inicio = computed(() => telasDoMenu(this.area().menu)[0]);
 
   /**
    * Grupos fechados, lembrados no navegador (ADR 0017). Guarda os fechados, não os abertos: o padrão é tudo aberto,
@@ -330,7 +423,11 @@ export class ShellComponent {
     // O grupo da tela aberta abre sozinho ao entrar nela: pelo menu, por link de outra tela, pelo voltar ou pela URL.
     this.abrirGrupoDaTelaAtual(this.router.url);
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.abrirGrupoDaTelaAtual(this.router.url));
+      .subscribe(() => {
+        this.abrirGrupoDaTelaAtual(this.router.url);
+        const area = areaDaUrl(this.router.url);
+        if (area) this.areaDaTela.set(area.id);
+      });
 
     // Acompanha a largura da tela: girar o celular ou redimensionar a janela troca entre gaveta e menu fixo.
     const midia = typeof window.matchMedia === 'function' ? window.matchMedia(ShellComponent.MIDIA_CELULAR) : null;
@@ -385,7 +482,25 @@ export class ShellComponent {
 
   @HostListener('document:keydown.escape')
   aoApertarEsc(): void {
+    if (this.seletorAberto()) {
+      // Esc fecha só a lista do seletor e devolve o foco a ele (APG, Disclosure Navigation); o próximo fecha a gaveta.
+      this.seletorAberto.set(false);
+      this.botaoSeletor().nativeElement.focus();
+      return;
+    }
     if (this.celular()) this.fecharGaveta();
+  }
+
+  /** Clicar fora da lista do seletor a fecha. */
+  @HostListener('document:click', ['$event'])
+  aoClicar(e: MouseEvent): void {
+    if (this.seletorAberto() && !this.seletor().nativeElement.contains(e.target as Node)) this.seletorAberto.set(false);
+  }
+
+  /** Escolher uma área (ou "Gerenciar módulos") fecha a lista e, no celular, a gaveta, como tocar numa tela. */
+  escolherArea(): void {
+    this.seletorAberto.set(false);
+    this.menuAberto.set(false);
   }
 
   /** Arrastar a gaveta para a esquerda fecha, como nos apps de celular. */

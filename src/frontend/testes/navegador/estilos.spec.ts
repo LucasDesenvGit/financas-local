@@ -245,10 +245,11 @@ test.describe('Acessibilidade: movimento e alvo de toque', () => {
   test('a marca do menu é clicável além do texto (c69998c7)', async ({ page, isMobile }) => {
     test.skip(isMobile, 'no celular o menu é a gaveta fechada');
     await abrir(page, '/painel');
-    const marca = page.getByRole('link', { name: 'Finanças, ir para o Painel' }).first();
+    const marca = page.getByRole('button', { name: /trocar de módulo/ });
+    // O texto é o nome e o subtítulo (#956: depois dele vem a seta do seletor, que fica na ponta do botão).
     const texto = await marca.evaluate((el) => {
       const r = document.createRange();
-      r.selectNodeContents(el);
+      r.selectNodeContents(el.querySelector('.marca-nome small')!);
       return r.getBoundingClientRect().width;
     });
     expect((await caixa(marca)).width, 'a área clicável passa do texto').toBeGreaterThan(texto + 20);

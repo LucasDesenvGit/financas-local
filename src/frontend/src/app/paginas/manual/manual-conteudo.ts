@@ -91,15 +91,16 @@ export const MANUAL: CapituloManual[] = [
         print: { id: 'conhecendo-a-tela', alt: 'Menu lateral com os grupos de telas, a barra de cima com Ajuda, avisos e status da sincronização, e o começo do Painel.' },
         topicos: [
           'Menu à esquerda → as telas, em grupos por assunto; clique no nome do grupo para abrir ou fechar.',
+          '“Finanças”, no canto de cima do menu → troca para um módulo ligado (Trabalho, Notícias), com o menu dele.',
           'Barra de cima → status da sincronização (clique para sincronizar), sino de avisos e “Ajuda”.',
-          'Olho → esconde os valores; calculadora → Alt+C; menu do usuário → tema, cores e “Sair”.',
-          'Palavras com ⓘ → clique para ver a explicação.'
+          'Olho → esconde os valores; calculadora → Alt+C; menu do usuário → tema, cores e “Sair”; ⓘ → a explicação.'
         ],
         detalhes: [
           'Grupos do menu: o Painel no topo; Movimentação (Transações, Contas e cartões, Contas a pagar); Planejamento (Orçamentos, Metas); Patrimônio (Investimentos, Empréstimos e financiamentos); Análises (Relatórios, Visão anual, Projeção); Ajustes (Categorias e regras, Configurações); e o Manual no rodapé.',
           'Os grupos lembram se estavam abertos, neste navegador. Ao entrar numa tela, o grupo dela abre sozinho; se você o fechar, o nome fica destacado, com um ponto.',
           'No celular, o menu abre pelo botão ☰. Tocar numa tela leva até ela e fecha o menu; para fechar sem escolher, toque no ✕, fora do menu, ou arraste-o para a esquerda.',
-          'No computador, o botão ☰ esconde o menu para sobrar espaço para tabelas e gráficos. Clicar em “Finanças” leva ao Painel, de qualquer tela.',
+          'No computador, o botão ☰ esconde o menu para sobrar espaço para tabelas e gráficos.',
+          'Módulos: clicar em “Finanças”, no canto de cima do menu, abre a lista do Finanças e dos módulos ligados. Escolher um troca o menu inteiro e abre a primeira tela dele; o nome no canto mostra onde você está. “Gerenciar módulos” leva a Configurações › Módulos. O Manual fica no rodapé de todos.',
           'Clicar em “Atualizado há…” sincroniza na hora. O aviso diz quantas transações são novas e quantas mudaram, e “Ver em Transações” abre só elas. “1 conexão com erro” leva às Configurações.',
           'O sino junta as notificações de qualquer tela: orçamentos estourados e avisos (conta vencida, consentimento vencendo, falha de sincronização, erros). O número conta o que está pendente.',
           'Campos de data: digite dd/mm/aaaa (as barras entram sozinhas) ou abra o calendário. ‹ › trocam o mês e « » o ano; clique no título para escolher o mês e, de novo, o ano. Esc volta um passo.'
@@ -1420,15 +1421,16 @@ export const MANUAL: CapituloManual[] = [
       {
         id: 'ligar-trabalho',
         titulo: 'Ligar o Trabalho',
-        paraQueServe: 'Mostrar no menu o grupo Trabalho, que vem desligado.',
+        paraQueServe: 'Ligar o módulo Trabalho, que vem desligado, e chegar às telas dele.',
         topicos: [
           'Ligar → Configurações › Módulos, interruptor “Trabalho”.',
-          'Menu → o grupo “Trabalho” aparece na hora, com Salário, Holerites, 13º salário, Férias, FGTS e Rescisão.'
+          'Abrir → clique em “Finanças”, no canto de cima do menu, e escolha “Trabalho”.',
+          'Menu → passa a ter Salário, Holerites, 13º salário, Férias, FGTS e Rescisão; “Trabalho”, no canto, volta ao Finanças.'
         ],
         abrir: [{ rotulo: 'Abrir os módulos', rota: '/configuracoes', params: { aba: 'modulos' } }],
         detalhes: [
           'Com o módulo desligado, o endereço de cada tela mostra o botão “Ligar Trabalho”.',
-          'O Trabalho não acessa a internet. Desligar esconde o grupo e guarda os dados.'
+          'O Trabalho não acessa a internet. Desligar o tira da lista do canto e guarda os dados.'
         ]
       },
       {
@@ -1588,7 +1590,7 @@ export const MANUAL: CapituloManual[] = [
         titulo: 'Notícias',
         paraQueServe: 'Ver as principais notícias do dia no mesmo lugar das finanças.',
         topicos: [
-          'Ligar → Configurações › Módulos, interruptor “Notícias” (ou o botão “Ligar Notícias” na tela).',
+          'Ligar → Configurações › Módulos, interruptor “Notícias”; abrir → “Finanças”, no canto do menu, e “Notícias”.',
           'Ler → clique no título; abre o site da notícia em outra aba.',
           'Filtrar → os botões do topo escolhem a fonte; “Atualizar agora” busca na hora.'
         ],
@@ -1630,7 +1632,7 @@ export const MANUAL: CapituloManual[] = [
       {
         id: 'modulos',
         titulo: 'Módulos',
-        paraQueServe: 'Ligue só o que quiser usar além do básico. Desligado, o módulo some do menu e não acessa a internet.',
+        paraQueServe: 'Ligue só o que quiser usar além do básico. Desligado, o módulo some da lista do canto e não acessa a internet.',
         print: { id: 'modulos', alt: 'Configurações, aba Módulos: interruptor do módulo Notícias, desligado, com a explicação do que ele acessa.' },
         topicos: [
           'Configurações › Módulos → um interruptor por módulo; vale na hora, sem recarregar a página.',
@@ -1639,9 +1641,9 @@ export const MANUAL: CapituloManual[] = [
         ],
         abrir: [{ rotulo: 'Abrir os módulos', rota: '/configuracoes', params: { aba: 'modulos' } }],
         detalhes: [
-          'Ligado, a tela do módulo aparece no menu, e o que ele faz em segundo plano (buscar as notícias, por exemplo) roda na hora. Desligado, ela some; se você abrir o endereço dela, o site mostra que o módulo está desligado, com o botão para ligar.',
+          'Ligado, o módulo aparece na lista que abre ao clicar em “Finanças”, no canto de cima do menu, e o que ele faz em segundo plano (buscar as notícias, por exemplo) roda na hora. Desligado, ele some; se você abrir o endereço de uma tela dele, o site mostra que o módulo está desligado, com o botão para ligar.',
           'Módulo que acessa a internet vem desligado. Ligar e desligar aparecem nos acessos recentes (Configurações › Segurança).',
-          '“Não deu para ler os módulos”: o site não respondeu na hora (por exemplo, reiniciando depois de uma atualização). O aviso aparece no menu e em Configurações › Módulos: clique em “Tentar de novo”, que diz “Tentando…” enquanto lê. Enquanto isso, as telas dos módulos ficam fora do menu.'
+          '“Não deu para ler os módulos”: o site não respondeu na hora (por exemplo, reiniciando depois de uma atualização). O aviso aparece no menu e em Configurações › Módulos: clique em “Tentar de novo”, que diz “Tentando…” enquanto lê. Enquanto isso, os módulos ficam fora da lista do canto.'
         ]
       },
       {
