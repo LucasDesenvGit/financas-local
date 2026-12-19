@@ -2,12 +2,15 @@ import { Component, DestroyRef, ElementRef, HostListener, Injector, afterNextRen
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { ajudaDaUrl } from '../paginas/manual/ajuda-por-rota';
+import { ajudaDaUrl, chaveDaRota } from '../paginas/manual/ajuda-por-rota';
+import { ROTEIROS } from '../compartilhado/roteiro/roteiros';
+import { RoteiroComponent } from './roteiro.component';
 import { BotaoPrivacidadeComponent } from './botao-privacidade.component';
 import { CalculadoraComponent } from './calculadora.component';
 import { StatusSincronizacaoComponent } from './status-sincronizacao.component';
 import { NotificacoesComponent } from './notificacoes.component';
 import { ConfirmacaoComponent } from '../compartilhado/ui/confirmacao.component';
+import { DicaDirective } from '../compartilhado/ui/dica.directive';
 import { IconeComponent } from '../compartilhado/ui/icone.component';
 import { Icones } from '../compartilhado/ui/icones';
 import { MenuUsuarioComponent } from './menu-usuario.component';
@@ -127,7 +130,7 @@ export function roteiroDaTela(rota: string): string {
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, BotaoPrivacidadeComponent, CalculadoraComponent, MenuUsuarioComponent,
-    IconeComponent, StatusSincronizacaoComponent, NotificacoesComponent, ConfirmacaoComponent],
+    IconeComponent, StatusSincronizacaoComponent, NotificacoesComponent, ConfirmacaoComponent, RoteiroComponent, DicaDirective],
   template: `
     <div class="app" [class.menu-aberto]="menuAberto()" [class.menu-recolhido]="recolhidoNoComputador()">
       <!-- #131: menu escondido (recolhido no computador, gaveta fechada no celular) fica fora do Tab (inert). -->
@@ -235,16 +238,23 @@ export function roteiroDaTela(rota: string): string {
             <!-- #113: a seção do manual que explica a tela aberta (Nielsen 10: ajuda no contexto). -->
             @if (ajuda(); as a) {
               <a class="botao-barra botao-ajuda" [routerLink]="['/manual', a.capitulo]" [fragment]="a.secao"
-                aria-label="Ajuda: como usar esta tela">
+                aria-label="Ajuda: como usar esta tela" appDica="Ajuda: como usar esta tela" dicaLado="abaixo">
                 <app-icone [icone]="Icones.ajuda" [tamanho]="18" /><span class="rotulo-ajuda">Ajuda</span>
               </a>
+            }
+            <!-- #194 (ADR 0076): o roteiro da tela aberta, de novo; só aparece em tela que tem roteiro. -->
+            @if (chaveRoteiro()) {
+              <button type="button" class="botao-barra botao-ajuda botao-roteiro" aria-label="Rever o roteiro desta tela"
+                appDica="Rever o roteiro desta tela" dicaLado="abaixo" (click)="reverRoteiro()">
+                <app-icone [icone]="Icones.roteiro" [tamanho]="18" /><span class="rotulo-ajuda">Roteiro</span>
+              </button>
             }
             <!-- #327: avisos e orçamentos estourados, em qualquer tela (saíram do topo do Painel). -->
             <app-notificacoes />
             <app-status-sincronizacao />
             <app-botao-privacidade />
             <app-calculadora />
-            <app-menu-usuario />
+            <app-menu-usuario [comRoteiro]="!!chaveRoteiro()" (roteiro)="reverRoteiro()" />
           </div>
         </header>
         <main #pagina class="pagina">
@@ -252,6 +262,8 @@ export function roteiroDaTela(rota: string): string {
         </main>
       </div>
     </div>
+    <!-- #194 (ADR 0076): fora do .conteudo, que fica inert com a gaveta aberta; o balão do roteiro precisa continuar ativo. -->
+    <app-roteiro [chave]="chaveRoteiro()" (menuPedido)="pedirMenu($event)" (menuLiberado)="liberarMenu()" />
     <!-- #631 (ADR 0057): a confirmação do site, no lugar do confirm() do navegador; as telas a pedem ao ConfirmacaoService. -->
     <app-confirmacao />
   `,
@@ -262,7 +274,10 @@ export function roteiroDaTela(rota: string): string {
     .menu-aviso { margin: 0 12px 8px; font-size: 0.85rem; color: var(--texto-suave); }
     .menu-aviso .link { padding-left: 0; }
     .item-manual { border-top: 1px solid var(--linha); padding-top: 12px; }
-    @media (max-width: 760px) { .rotulo-ajuda { display: none; } }
+    /* Só o ícone, com a dica, no celular e de 901 a 1020 px: ali o menu fica aberto e o "Atualizado …" quebraria em duas linhas (#194). */
+    @media (max-width: 760px), (min-width: 901px) and (max-width: 1020px) { .rotulo-ajuda { display: none; } }
+    /* A barra não comporta mais um botão em 320 px: o roteiro fica no menu do usuário (#194). */
+    @media (max-width: 359px) { .botao-roteiro { display: none; } }
   `]
 })
 export class ShellComponent {
@@ -320,6 +335,14 @@ export class ShellComponent {
     { initialValue: this.router.url });
   /** Capítulo e seção do manual da tela aberta (null no próprio manual). */
   readonly ajuda = computed(() => ajudaDaUrl(this.url()));
+  /** Chave do roteiro da tela aberta (#194, ADR 0076); null quando a tela não tem roteiro. */
+  readonly chaveRoteiro = computed(() => {
+    const chave = chaveDaRota(this.url());
+    return chave && ROTEIROS[chave] ? chave : null;
+  });
+  private readonly roteiro = viewChild(RoteiroComponent);
+  /** O roteiro abriu a gaveta do celular num passo do menu: é ele quem a fecha ao sair do passo. */
+  private gavetaDoRoteiro = false;
   /** Grupo da tela aberta (null no Painel e no Manual). */
   readonly grupoAtual = computed(() => grupoDaUrl(this.url())?.id ?? null);
   /** Última tela em que o grupo foi aberto sozinho: trocar só o filtro (mesma tela) não reabre o que a pessoa fechou. */
@@ -385,7 +408,26 @@ export class ShellComponent {
 
   @HostListener('document:keydown.escape')
   aoApertarEsc(): void {
-    if (this.celular()) this.fecharGaveta();
+    // Com a gaveta aberta pelo roteiro, o Esc é do roteiro: ele a fecha sem tirar o foco de quem o devolve.
+    if (this.celular() && !this.gavetaDoRoteiro) this.fecharGaveta();
+  }
+
+  reverRoteiro(): void {
+    this.roteiro()?.rever();
+  }
+
+  /** Passo do menu (#194): abre o grupo e, no celular, a gaveta; guarda se foi o roteiro quem a abriu. */
+  pedirMenu(rota: string): void {
+    const jaAberta = this.menuAberto();
+    this.mostrarTelaNoMenu(rota);
+    this.gavetaDoRoteiro = this.celular() && !jaAberta;
+  }
+
+  /** Saiu do passo do menu: fecha a gaveta que o roteiro abriu, sem mexer no foco (ele está no balão). */
+  liberarMenu(): void {
+    if (!this.gavetaDoRoteiro) return;
+    this.gavetaDoRoteiro = false;
+    this.menuAberto.set(false);
   }
 
   /** Arrastar a gaveta para a esquerda fecha, como nos apps de celular. */

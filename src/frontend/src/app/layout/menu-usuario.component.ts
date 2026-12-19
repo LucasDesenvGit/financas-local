@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, computed, inject, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, HostListener, computed, inject, input, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideIcon } from '@lucide/angular';
 import { AuthService } from '../core/auth.service';
@@ -40,6 +40,11 @@ import { Icones } from '../compartilhado/ui/icones';
           }
         </div>
         <div class="menu-grupo" role="group">
+          @if (comRoteiro()) {
+            <button type="button" role="menuitem" class="menu-item" tabindex="-1" (click)="reverRoteiro()">
+              <app-icone [icone]="Icones.roteiro" [tamanho]="16" /> Rever o roteiro desta tela
+            </button>
+          }
           <a role="menuitem" class="menu-item" tabindex="-1" routerLink="/configuracoes" [queryParams]="{ aba: 'aparencia' }"
             (click)="fechar(false)">
             <app-icone [icone]="Icones.aparencia" [tamanho]="16" /> Cores e aparência…
@@ -60,6 +65,10 @@ export class MenuUsuarioComponent {
   private readonly el = inject(ElementRef<HTMLElement>);
   private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
+
+  /** #194 (ADR 0076): a tela aberta tem roteiro. O atalho da barra some em tela estreita (320 px); aqui ele fica sempre. */
+  readonly comRoteiro = input(false);
+  readonly roteiro = output<void>();
 
   readonly Icones = Icones;
   readonly aberto = signal(false);
@@ -87,6 +96,12 @@ export class MenuUsuarioComponent {
     if (!this.aberto()) return;
     this.aberto.set(false);
     if (devolverFoco) this.botao().nativeElement.focus();
+  }
+
+  /** Fecha o menu devolvendo o foco ao botão (é onde o roteiro guarda o foco para devolver depois) e abre o roteiro. */
+  reverRoteiro(): void {
+    this.fechar(true);
+    this.roteiro.emit();
   }
 
   async sair(): Promise<void> {

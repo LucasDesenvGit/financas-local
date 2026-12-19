@@ -89,6 +89,28 @@ describe('Regressão: contraste da seta e do foco do menu em grupos (WCAG 1.4.11
   });
 });
 
+/**
+ * #194 (ADR 0076): o contorno do elemento do passo do roteiro e a borda do balão são --primaria e precisam de 3:1 com o
+ * que fica ao lado: o fundo da página e as superfícies (WCAG 2.2 — 1.4.11), nos dois temas e em todas as paletas.
+ */
+describe('Regressão: contraste do contorno do roteiro (WCAG 1.4.11)', () => {
+  it.each(casosDosTemas())('%s: --primaria com pelo menos 3:1 sobre o fundo e as superfícies', (_, cores) => {
+    const abaixo: string[] = [];
+    for (const f of ['fundo', 'superficie', 'superficie-2']) {
+      expect(cores['primaria'] && cores[f]).toBeTruthy();
+      const razao = contraste(cores['primaria'], cores[f]);
+      if (razao < 3) abaixo.push(`--primaria sobre --${f}: ${razao.toFixed(2)}`);
+    }
+    expect(abaixo).toEqual([]);
+  });
+
+  it('o alvo do passo leva contorno de 3 px em --primaria, sem animação', () => {
+    expect(css).toMatch(/\[data-roteiro-ativo\]\s*\{[^}]*outline:\s*3px solid var\(--primaria\)/);
+    expect(css).toMatch(/\.roteiro-balao\s*\{[^}]*border:\s*1px solid var\(--primaria\)/);
+    expect(css.match(/\.roteiro-[\w-]*\s*\{[^}]*(animation|transition)/)).toBeNull();
+  });
+});
+
 describe('Regressão: ícone da categoria sobre o fundo suave dela (#336, WCAG 1.4.11)', () => {
   // As mesmas misturas do <app-icone-categoria>: o desenho é a cor meio a meio com o texto forte no tema claro e a cor
   // pura no escuro, e o fundo é 22% da cor sobre a superfície. Cores: as sugeridas e as das categorias padrão (as que a pessoa mais vê).

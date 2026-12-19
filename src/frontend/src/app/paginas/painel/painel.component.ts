@@ -70,7 +70,7 @@ import { fatiasRosca } from './rosca-categorias';
         </p>
       }
 
-      <section class="secao-painel" aria-labelledby="titulo-hoje">
+      <section class="secao-painel" aria-labelledby="titulo-hoje" data-roteiro="painel-situacao-hoje">
         <header class="secao-titulo">
           <h2 id="titulo-hoje">Situação hoje</h2>
           <p class="texto-suave">posição em {{ hoje | date: 'dd/MM/yyyy' }} · não muda com o mês escolhido</p>
@@ -133,6 +133,7 @@ import { fatiasRosca } from './rosca-categorias';
       </section>
 
       <section class="secao-painel" aria-labelledby="titulo-mes">
+        <div data-roteiro="painel-mes">
         <header class="secao-titulo">
           <h2 id="titulo-mes">Mês de {{ nomeMes() }}</h2>
           <app-seletor-mes [valor]="periodo()" (mudou)="mudarPeriodo($event)" />
@@ -204,9 +205,10 @@ import { fatiasRosca } from './rosca-categorias';
           </ul>
         </section>
       </div>
+        </div>
 
       <div class="grade-2">
-        <section class="painel-bloco">
+        <section class="painel-bloco" data-roteiro="painel-gastos-categoria">
           <div class="bloco-titulo"><h2>Gastos por categoria</h2></div>
           @if (d.gastosPorCategoria.length) {
             <app-grafico-explicado [resumo]="resumoCategorias()"

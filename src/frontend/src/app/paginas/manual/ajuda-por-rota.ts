@@ -3,11 +3,23 @@
  * `manual-conteudo.ts`, com ~120 KB de texto, fica só no bundle da página do Manual (ADR 0071).
  */
 
-/** Capítulo (e seção) do manual da tela de uma URL ("/transacoes?x=1" → transações); null fora das telas do menu. */
-export function ajudaDaUrl(url: string): { capitulo: string; secao?: string } | null {
+/**
+ * A chave da tela de uma URL no `AJUDA_POR_ROTA` ("/transacoes?x=1" → "transacoes"); null fora das telas do menu. O roteiro
+ * de primeiro uso (#194, ADR 0076) usa a mesma chave.
+ */
+export function chaveDaRota(url: string): string | null {
   // #211: a tela de um módulo tem dois trechos ("trabalho/holerites"); vale o mais específico.
   const partes = url.split(/[?#]/)[0].split('/').filter(Boolean);
-  return AJUDA_POR_ROTA[partes.slice(0, 2).join('/')] ?? AJUDA_POR_ROTA[partes[0] ?? ''] ?? null;
+  const dois = partes.slice(0, 2).join('/');
+  if (Object.hasOwn(AJUDA_POR_ROTA, dois)) return dois;
+  const um = partes[0] ?? '';
+  return Object.hasOwn(AJUDA_POR_ROTA, um) ? um : null;
+}
+
+/** Capítulo (e seção) do manual da tela de uma URL ("/transacoes?x=1" → transações); null fora das telas do menu. */
+export function ajudaDaUrl(url: string): { capitulo: string; secao?: string } | null {
+  const chave = chaveDaRota(url);
+  return chave ? AJUDA_POR_ROTA[chave] : null;
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   LucideCar, LucideClapperboard, LucideClipboardList, LucideCoins, LucideCreditCard, LucideEye, LucideEyeOff,
   LucideGraduationCap, LucideHandCoins, LucideHandHeart, LucideHeartPulse, LucideHouse, LucideLandmark, LucidePawPrint,
   LucidePlane, LucideShieldCheck, LucideShoppingCart, LucideSparkles, LucideTv, LucideUtensils, LucideLayoutDashboard, LucideLogOut, LucideMenu, LucideMonitor, LucideMoon, LucidePalette, LucidePercent,
-  LucidePiggyBank, LucideReceipt, LucideReceiptText, LucideRefreshCw, LucideRepeat2, LucideSettings, LucideShoppingBag,
+  LucidePiggyBank, LucideReceipt, LucideReceiptText, LucideRoute, LucideRefreshCw, LucideRepeat2, LucideSettings, LucideShoppingBag,
   LucideSlidersHorizontal, LucideSun, LucideTags, LucideTarget, LucideTrendingUp, LucideTriangleAlert, LucideUndo2,
   LucideWallet, LucideX,
   LucideLuggage, LucideGift, LucideBaby, LucideGem, LucideLaptop, LucideSmartphone, LucideBike, LucidePowerOff, LucideDownload
@@ -52,6 +52,8 @@ export const Icones = {
   setaGrupo: LucideChevronRight,
   // Ações e preferências
   ajuda: LucideCircleQuestionMark,
+  /** #194: "Roteiro" da barra de cima (rever o roteiro da tela). */
+  roteiro: LucideRoute,
   /** #327: notificações da barra do topo. */
   notificacoes: LucideBell,
   sincronizar: LucideRefreshCw,
