@@ -75,7 +75,7 @@ export const MANUAL: CapituloManual[] = [
         paraQueServe: 'Criar o seu usuário e proteger o acesso ao site.',
         topicos: [
           'Na primeira vez, abra o site por “Abrir o site”, no gerenciador, e crie um usuário e uma senha (8 caracteres ou mais).',
-          'Na primeira vez que abre, o gerenciador mostra os “Primeiros passos”; para ver de novo, “Mais opções” › “Rever os primeiros passos”.',
+          'O gerenciador mostra os “Primeiros passos” na primeira vez; para rever, “Mais opções” › “Rever os primeiros passos”.',
           'Depois, entre com eles. “Sair” (menu do usuário, no canto de cima) encerra o acesso em todos os aparelhos.',
           'A sessão cai depois de 2 h sem uso ou 12 h depois de entrar; é só entrar de novo.'
         ],
