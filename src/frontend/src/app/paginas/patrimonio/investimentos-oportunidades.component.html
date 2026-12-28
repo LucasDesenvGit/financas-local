@@ -1,0 +1,82 @@
+@if (regras(); as r) {
+  @if (temOQueMostrar()) {
+    <section class="painel-bloco oportunidades" aria-labelledby="titulo-oportunidades">
+      <div class="cabecalho-oportunidades">
+        <h2 id="titulo-oportunidades">Avisos de oportunidade</h2>
+        <button type="button" class="botao botao-suave botao-pequeno" [attr.aria-expanded]="aberto()"
+          aria-controls="regras-oportunidades" (click)="aberto.set(!aberto())">Regras e histórico</button>
+      </div>
+
+      @if (valendo().length) {
+        <ul class="valendo" aria-label="Oportunidades valendo agora">
+          @for (o of valendo(); track o.id) {
+            <li>
+              <span><strong>{{ o.ticker }}</strong> {{ tituloDe(o) }}</span>
+              <small class="texto-suave">em {{ o.data | date: 'dd/MM/yyyy' }}: cotação {{ o.cotacao | currency }},
+                {{ referencia(o) }} {{ o.precoReferencia | currency }}</small>
+            </li>
+          }
+        </ul>
+      } @else if (algumaRegra()) {
+        <p class="texto-suave">Nenhum FII em oportunidade agora. As cotações são buscadas a cada 4 horas.</p>
+      } @else if (r.fiis.length) {
+        <p class="texto-suave">Avisos desligados. Em “Regras e histórico”, ligue o aviso de queda ou informe um preço-alvo.</p>
+      }
+
+      <div id="regras-oportunidades" [hidden]="!aberto()">
+        @if (r.fiis.length) {
+          <h3>Queda sobre o preço médio</h3>
+          <form class="regra-queda" novalidate (ngSubmit)="salvarQueda()">
+            <label class="checkbox">
+              <input type="checkbox" name="quedaLigada" [(ngModel)]="quedaLigada"> Avisar quando um FII cair
+            </label>
+            <label class="percentual">Queda mínima (%)
+              <input type="text" inputmode="decimal" name="percentual" autocomplete="off" [(ngModel)]="percentual"
+                [attr.aria-invalid]="erroPercentual ? 'true' : null"
+                [attr.aria-describedby]="erroPercentual ? 'erro-percentual' : null">
+            </label>
+            <button type="submit" class="botao botao-primario" [disabled]="salvando()">Salvar regra</button>
+            @if (erroPercentual) {
+              <p class="campo-valor-mensagem" id="erro-percentual" role="alert">Informe um percentual de 0,01 a {{ QUEDA_MAXIMA }}.</p>
+            }
+          </form>
+
+          <h3><app-termo chave="precoAlvo">Preço-alvo</app-termo> por fundo</h3>
+          <p class="texto-suave nota">Salva ao sair do campo ou com Enter. Deixe vazio para não avisar.</p>
+          <ul class="alvos">
+            @for (f of r.fiis; track f.ativoId) {
+              <li>
+                <span class="fundo"><strong>{{ f.ticker }}</strong>@if (f.nome) { <small class="texto-suave">{{ f.nome }}</small> }</span>
+                <span class="numero"><small class="texto-suave">Preço médio</small> {{ f.precoMedio | currency }}</span>
+                <span class="numero"><small class="texto-suave">Cotação</small>
+                  {{ f.precoAtual !== null ? (f.precoAtual | currency) : 'sem cotação' }}</span>
+                <span class="alvo">
+                  <small class="texto-suave" aria-hidden="true">Preço-alvo</small>
+                  <app-campo-valor compacto enterConfirma [minimo]="0.01" [maximo]="100000000" [rotulo]="'Preço-alvo de ' + f.ticker"
+                    [ngModel]="alvos()[f.ativoId]" (ngModelChange)="digitarAlvo(f, $event)" (confirmado)="salvarAlvo(f, $event)" />
+                </span>
+              </li>
+            }
+          </ul>
+        }
+
+        <h3>Histórico</h3>
+        @if (historico().length) {
+          <ul class="historico">
+            @for (o of historico(); track o.id) {
+              <li>
+                <span><strong>{{ o.ticker }}</strong> {{ tituloDe(o) }}</span>
+                <span class="etiqueta" [class.etiqueta-suave]="!o.ativa">
+                  {{ o.ativa ? 'valendo' : 'encerrada em ' + (o.encerradaEm | date: 'dd/MM/yyyy') }}</span>
+                <small class="texto-suave">{{ o.data | date: 'dd/MM/yyyy' }}: cotação {{ o.cotacao | currency }},
+                  {{ referencia(o) }} {{ o.precoReferencia | currency }}</small>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="texto-suave">Nenhuma oportunidade encontrada ainda.</p>
+        }
+      </div>
+    </section>
+  }
+}

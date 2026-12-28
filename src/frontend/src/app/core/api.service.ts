@@ -12,7 +12,7 @@ import {
   PainelAnual, Projecao, ResultadoAplicacao, ResultadoSincronizacao, SalvarCategoria, SalvarConfiguracaoPluggy, SalvarConta,
   SaidaReserva, SalvarContaAgendada, SalvarMeta, SugestaoContaAgendada, SugestaoOrcamento, SalvarRegra, SalvarTransacao, SincronizacaoLog, Transacao, Transferencia,
   TipoTransacao, ValorCategoria, PainelEmprestimos, Parametro, InfoSistema, StatusSincronizacao, Reserva, PlanoMetas,
-  ErroFrontEnd, ErroSistemaDetalhe, Modulo, ListaNoticias, Emprego, SalvarEmprego, EstimativaSalario, TabelasTrabalho, Holerite, ResumoHolerite, LancamentoHolerite, PreviaHoleritePdf, ConfirmarHoleritePdf, HoleritePdfGravado, DecimoTerceiro, PeriodoFerias, AgendarFerias, FeriadoDoAno, FeriadoLocal, SalvarFeriadoLocal, RecomendacaoFerias, CalculoFerias, Fgts, TipoLancamentoFgts, MotivoSaqueFgts, RecebimentosHolerite, CalculoRescisao, ComparacaoRescisao, TipoRescisao, AvisoRescisao, FiltroErros, PaginaErros, AlterarCategoriasEmLote, ResultadoCategoriasEmLote, Banco, HistoricoInvestimentos } from './modelos';
+  ErroFrontEnd, ErroSistemaDetalhe, Modulo, ListaNoticias, Emprego, SalvarEmprego, EstimativaSalario, TabelasTrabalho, Holerite, ResumoHolerite, LancamentoHolerite, PreviaHoleritePdf, ConfirmarHoleritePdf, HoleritePdfGravado, DecimoTerceiro, PeriodoFerias, AgendarFerias, FeriadoDoAno, FeriadoLocal, SalvarFeriadoLocal, RecomendacaoFerias, CalculoFerias, Fgts, TipoLancamentoFgts, MotivoSaqueFgts, RecebimentosHolerite, CalculoRescisao, ComparacaoRescisao, TipoRescisao, AvisoRescisao, FiltroErros, PaginaErros, AlterarCategoriasEmLote, ResultadoCategoriasEmLote, Banco, HistoricoInvestimentos, RegrasOportunidade, Oportunidade } from './modelos';
 
 /** Todas as chamadas usam URLs relativas: mesma origem do IIS (sem CORS) e o Angular anexa o token CSRF. */
 @Injectable({ providedIn: 'root' })
@@ -273,6 +273,17 @@ export class ApiService {
     return this.http.delete<void>(`${this.base}/reservas/conferencia`, { params: this.params({ contaId, nome }) });
   }
   fiis(): Observable<PainelFiis> { return this.http.get<PainelFiis>(`${this.base}/carteira/fiis`); }
+  /** #7: as regras do aviso de oportunidade e os FIIs em carteira. */
+  oportunidades(): Observable<RegrasOportunidade> { return this.http.get<RegrasOportunidade>(`${this.base}/oportunidades`); }
+  historicoOportunidades(): Observable<Oportunidade[]> {
+    return this.http.get<Oportunidade[]>(`${this.base}/oportunidades/historico`);
+  }
+  definirQueda(quedaLigada: boolean, quedaPercentual: number): Observable<void> {
+    return this.http.put<void>(`${this.base}/oportunidades/queda`, { quedaLigada, quedaPercentual });
+  }
+  definirPrecoAlvo(ativoId: number, precoAlvo: number | null): Observable<void> {
+    return this.http.put<void>(`${this.base}/oportunidades/fiis/${ativoId}`, { precoAlvo });
+  }
   sugestoesExtrato(): Observable<SugestaoExtrato[]> {
     return this.http.get<SugestaoExtrato[]>(`${this.base}/carteira/extrato/sugestoes`);
   }
