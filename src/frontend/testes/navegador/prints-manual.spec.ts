@@ -28,10 +28,62 @@ interface Print {
   viewport?: number;
   /** Largura máxima do corte, em px (padrão 760); tabelas largas pedem `viewport` maior junto. */
   largura?: number;
+  /** Respostas a mais da API falsa (caminho exato → JSON, ou um `<svg>` servido como imagem): as telas dos módulos. */
+  api?: Record<string, unknown>;
 }
 
 const abas = (p: Page) => p.getByRole('tablist').first();
 const janela = async (p: Page, botao: string | RegExp) => { await p.getByRole('button', { name: botao }).click(); };
+
+// #197: os módulos ligados, com os dados fictícios dos testes de cada tela (trabalho-*.spec.ts e noticias.spec.ts).
+const modulo = (id: string, nome: string) => ({ id, nome, descricao: '', acessaInternet: false, destinos: [], ligado: true });
+const emprego = { id: 1, empregador: 'Empresa Fictícia Ltda', cnpj: null, admissao: '2024-03-11', saida: null, regime: 1,
+  jornadaMensalHoras: 220, dependentes: 0, contaId: null, contaNome: null, adiantamentoQuinzenal: false, semanaDeTrabalho: 5,
+  salarios: [{ id: 2, inicio: '2026-06-01', salarioBruto: 6000 }, { id: 1, inicio: '2024-03-01', salarioBruto: 5000 }] };
+const TRABALHO = { '/api/modulos': [modulo('trabalho', 'Trabalho')], '/api/trabalho/empregos': [emprego] };
+const inss = { base: 6000, valor: 641.51, noTeto: false, fonte: 'Portaria Interministerial MPS/MF nº 13, de 09/01/2026', parcelas: [
+  { de: 0, ate: 1621, aliquota: 0.075, valor: 121.58 }, { de: 1621, ate: 2902.84, aliquota: 0.09, valor: 115.37 },
+  { de: 2902.84, ate: 4354.27, aliquota: 0.12, valor: 174.17 }, { de: 4354.27, ate: 6000, aliquota: 0.14, valor: 230.40 }] };
+const irrf = { rendimento: 6000, deducoesLegais: 641.51, simplificado: 607.2, deducaoUsada: 'legal', base: 5358.49, aliquota: 0.275,
+  parcelaADeduzir: 908.73, impostoDaTabela: 564.85, reducaoLei15270: 179.75, valor: 385.10,
+  fonte: 'Lei nº 15.191/2025 (tabela mensal) e Lei nº 15.270/2025 (redução até R$ 7.350,00)' };
+const holerite = { id: 5, empregoId: 1, mes: '2026-10-01', situacao: 1, diasUteis: 27, diasDescanso: 4, fechadoEm: null, aviso: null,
+  lancamentos: [
+    { id: 1, tipo: 1, descricao: '', quantidade: 10, percentual: 50, valor: null, incideInss: true, incideIrrf: true, deduzIrrf: false, recorrente: false },
+    { id: 2, tipo: 12, descricao: '', quantidade: null, percentual: null, valor: 250, incideInss: false, incideIrrf: false, deduzIrrf: false, recorrente: true }],
+  calculo: { mes: '2026-10-01', salarioContratual: 6000, diasTrabalhados: 30, valorHora: 27.27, baseInss: 6409.06, fgtsDoMes: 512.72,
+    semEncargos: false, inss: null, irrf: null, totalProventos: 6409.06, totalDescontos: 1687.38, liquido: 4721.68,
+    proventos: [{ tipo: 0, descricao: 'Salário', referencia: '30 dias', valor: 6000 },
+      { tipo: 1, descricao: 'Horas extras', referencia: '10 h a 50%', valor: 409.06 }],
+    descontos: [{ tipo: 20, descricao: 'INSS', referencia: '', valor: 698.71 }, { tipo: 21, descricao: 'IRRF', referencia: '', valor: 378.67 },
+      { tipo: 10, descricao: 'Vale-transporte', referencia: '6% do salário (o limite)', valor: 360 },
+      { tipo: 12, descricao: 'Plano de saúde', referencia: '', valor: 250 }] } };
+const periodo = (inicio: string, fim: string, fimConcessivo: string, completo: boolean) => ({ inicio, fim, fimConcessivo, completo,
+  faltas: 0, diasDireito: 30, diasAgendados: 0, diasVendidos: 0, saldo: 30, vencida: false, vencendo: false, agendamentos: [] });
+const periodos = [periodo('2025-03-11', '2026-03-10', '2027-03-10', true), periodo('2026-03-11', '2027-03-10', '2028-03-10', false)];
+const feriado = (data: string, nome: string) => ({ data, nome, origem: 'nacional', id: null });
+const janelaFerias = (inicio: string, fim: string, folgaInicio: string, folgaTotal: number, ganho: number, feriados: unknown[]) =>
+  ({ inicio, fim, dias: 10, folgaInicio, folgaFim: fim, folgaTotal, ganho, feriados });
+const fgtsMeses = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'].map((m, i) => ({
+  mes: `2026-${m}-01`, correcao: i ? 8.4 : 0, deposito: 480, distribuicao: 0, saques: 0, saldo: 7200 + i * 488.4, conferido: m === '10' }));
+const rescisao = { tipo: 1, nomeDoTipo: 'Dispensa sem justa causa', aviso: 2, saida: '2026-12-15', dataProjetada: '2027-01-20', diasDeAviso: 36,
+  remuneracao: 6000, totalVerbas: 30866.67, totalDescontos: 4275.21, liquido: 26591.46, seguroDesemprego: true,
+  verbas: [{ descricao: 'Saldo de salário', referencia: '15 dias', valor: 3000 }, { descricao: 'Aviso prévio indenizado', referencia: '36 dias', valor: 7200 },
+    { descricao: '13º proporcional', referencia: '12/12', valor: 6000 }],
+  descontos: [{ descricao: 'INSS', referencia: 'sobre o saldo de salário', valor: 248.6 }],
+  fgts: { saldo: 10000, depositoRescisao: 1296, percentualMulta: 40, multa: 4518.4, percentualSaque: 100, sacavel: 15814.4, saqueAniversario: false } };
+const contrato = (id: number, natureza: number, produto: string, valorContratado: number, saldoDevedor: number, parcela: number,
+  total: number, pagas: number, sistemaAmortizacao: string, dataContratacao: string) => ({ id, natureza, produto, modalidade: null,
+  modalidadeDescricao: produto, numeroContrato: null, nomeInstituicao: 'Banco Exemplo', moeda: 'BRL', valorContratado, saldoDevedor,
+  valorParcela: parcela, parcelaMensal: parcela, parcelasTotal: total, parcelasPagas: pagas, parcelasAVencer: total - pagas,
+  parcelasEmAtraso: 0, periodicidade: 'MENSAL', sistemaAmortizacao, taxaJuros: null, periodicidadeTaxa: null, indexador: null, cet: null,
+  dataContratacao, dataVencimentoFinal: null, proximoVencimento: '2026-12-10', totalPago: parcela * pagas, ultimoPagamento: '2026-11-10',
+  quitado: false, atualizadoEm: '2026-11-15T08:00:00' });
+/** Imagem fictícia de uma notícia: um degradê com a cor da fonte (a CSP deixa: vem do próprio site). */
+const foto = (cor: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g">` +
+  `<stop offset="0" stop-color="${cor}"/><stop offset="1" stop-color="#b5b5c3"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/></svg>`;
+const noticia = (fonte: string, fonteNome: string, titulo: string, resumo: string, hora: string, imagem: string | null) => ({ fonte, fonteNome,
+  titulo, link: 'https://www.tabnews.com.br/exemplo', publicadaEm: `2026-11-15T${hora}:00`, resumo, imagem });
 
 const PRINTS: Print[] = [
   // O menu, a barra de cima e o começo da página, inteiros: um pouco mais largo que a coluna do Manual (a escala é de CSS).
@@ -54,8 +106,55 @@ const PRINTS: Print[] = [
   { id: 'cadastrar-conta', rota: '/contas-a-pagar', janela: true, altura: 900, preparo: (p) => janela(p, '+ Nova conta') },
   { id: 'assinaturas-recorrentes', rota: '/contas-a-pagar?aba=recorrentes', de: abas },
   { id: 'carteira', rota: '/investimentos' },
+  { id: 'emprestimos', rota: '/emprestimos', api: { '/api/emprestimos': {
+    financiamentos: { natureza: 1, contratosAbertos: 1, contratosQuitados: 0, saldoDevedor: 182400, valorContratado: 240000,
+      parcelaMensal: 2350, totalPago: 79900, parcelasEmAtraso: 0 },
+    emprestimos: { natureza: 2, contratosAbertos: 1, contratosQuitados: 0, saldoDevedor: 6200, valorContratado: 12000,
+      parcelaMensal: 610, totalPago: 7320, parcelasEmAtraso: 0 },
+    contratos: [contrato(1, 1, 'Financiamento imobiliário', 240000, 182400, 2350, 360, 34, 'SAC', '2024-01-15'),
+      contrato(2, 2, 'Crédito pessoal', 12000, 6200, 610, 24, 12, 'PRICE', '2025-11-05')],
+    pagamentosPorMes: [5, 4, 3, 2, 1, 0].map((n) => ({ ano: 2026, mes: 11 - n, financiamentos: 2350, emprestimos: 610 })) } } },
   { id: 'mes-a-mes', rota: '/investimentos?aba=fii', de: (p) => p.getByRole('heading', { name: 'Mês a mês' }) },
   { id: 'reservas', rota: '/investimentos?aba=reservas', viewport: 1100, largura: 848, de: abas },
+  { id: 'salario', rota: '/trabalho/salario', api: { ...TRABALHO, '/api/trabalho/empregos/1/estimativa': { mes: '2026-11-01',
+    salarioBruto: 6000, vigenciaDe: '2026-06-01', semEncargos: false, liquido: 4973.39, inss, irrf } } },
+  { id: 'holerites', rota: '/trabalho/holerites', preparo: (p) => p.getByRole('button', { name: /outubro de 2026/ }).click(), api: { ...TRABALHO, '/api/trabalho/holerites/5': holerite,
+    '/api/trabalho/empregos/1/holerites': [
+      { id: 5, mes: '2026-10-01', situacao: 1, totalProventos: 6409.06, totalDescontos: 1687.38, liquido: 4721.68 },
+      { id: 4, mes: '2026-09-01', situacao: 2, totalProventos: 6000, totalDescontos: 1026.61, liquido: 4973.39 }],
+    '/api/trabalho/holerites/5/recebimentos': { liquido: 4721.68, adiantamento: null, esperado: 4721.68, recebido: 4721.68, diferenca: 0,
+      sugestoes: [], outros: [], recebimentos: [{ id: 31, data: '2026-11-05', descricao: 'CREDITO FOLHA', contaId: 1, conta: 'Conta Exemplo',
+        valor: 4721.68, livre: 0, valorLigado: 4721.68 }] } } },
+  { id: 'decimo-terceiro', rota: '/trabalho/decimo-terceiro', api: { ...TRABALHO, '/api/trabalho/empregos/1/decimo-terceiro/2026': {
+    ano: 2026, avos: 12, salarioBase: 6000, mediaVariaveis: 0, total: 6000, liquido: 4973.39, saida: null, segundaCalculada: 1973.39,
+    recebido: 0, excedente: 0, mesesComHolerite: 12, lidoDoPdf: [], inss, irrf,
+    primeira: { valor: 3000, data: '2026-11-30', informada: false, valorInformado: false, dataInformada: false },
+    segunda: { valor: 1973.39, data: '2026-12-20', informada: false, valorInformado: false, dataInformada: false } } } },
+  { id: 'ferias', rota: '/trabalho/ferias', api: { ...TRABALHO, '/api/trabalho/empregos/1/ferias': periodos,
+    '/api/trabalho/empregos/1/ferias/recomendacoes': periodos.map((p) => ({ periodoInicio: p.inicio, fim: p.fim,
+      fimConcessivo: p.fimConcessivo, saldo: 30, tamanhos: [{ dias: 10, janelas: [
+        janelaFerias('2026-11-23', '2026-12-02', '2026-11-20', 13, 3, [feriado('2026-11-20', 'Consciência Negra')]),
+        janelaFerias('2026-12-14', '2026-12-23', '2026-12-12', 12, 2, [])] }] })),
+    '/api/trabalho/feriados': [feriado('2026-11-20', 'Consciência Negra'), feriado('2026-12-25', 'Natal')],
+    '/api/trabalho/feriados/locais': [] } },
+  { id: 'fgts', rota: '/trabalho/fgts', api: { ...TRABALHO, '/api/trabalho/empregos/1/fgts': { saldo: 11595.6, ate: '2026-10-01',
+    meses: fgtsMeses, conferencias: [{ data: '2026-11-10', informado: 11600, estimado: 11595.6, diferenca: 4.4, pendente: 0 }],
+    lancamentos: [{ id: 1, data: '2026-11-10', tipo: 1, valor: 11600, motivo: null }] } } },
+  { id: 'rescisao', rota: '/trabalho/rescisao', preparo: async (p) => {
+    await p.getByLabel('Data de saída').fill('15/12/2026');
+    await p.getByRole('button', { name: 'Simular', exact: true }).click();
+    await p.getByText('Cai na conta').waitFor();
+  }, api: { ...TRABALHO, '/api/trabalho/empregos/1/rescisao': { registrada: null },
+    '/api/trabalho/empregos/1/rescisao/simular': rescisao } },
+  { id: 'noticias', rota: '/noticias', api: { '/api/modulos': [modulo('noticias', 'Notícias')],
+    '/api/noticias': { fontes: [{ id: 'g1', nome: 'G1', atualizadoEm: '2026-11-15T11:50:00', erro: null },
+      { id: 'bbc', nome: 'BBC News Brasil', atualizadoEm: '2026-11-15T11:50:00', erro: null },
+      { id: 'tabnews', nome: 'TabNews', atualizadoEm: '2026-11-15T11:50:00', erro: null }],
+    noticias: [
+      noticia('g1', 'G1', 'Notícia fictícia: juros do cartão caem pelo terceiro mês', 'Resumo fictício, para mostrar o card com a imagem, o título e o começo do texto da notícia.', '11:30', '/api/noticias/imagens/a'),
+      noticia('bbc', 'BBC News Brasil', 'Notícia fictícia: como montar uma reserva de emergência', 'Resumo fictício da BBC, com duas ou três linhas de texto.', '10:45', '/api/noticias/imagens/b'),
+      noticia('tabnews', 'TabNews', 'Artigo fictício sobre planilhas e orçamento', 'Resumo fictício do artigo, sem imagem.', '09:20', null)] },
+    '/api/noticias/imagens/a': foto('#92c8f0'), '/api/noticias/imagens/b': foto('#f2b880') } },
   { id: 'credenciais', rota: '/configuracoes' },
   { id: 'modulos', rota: '/configuracoes?aba=modulos' },
   { id: 'aparencia', rota: '/configuracoes?aba=aparencia' },
@@ -143,6 +242,15 @@ for (const print of PRINTS) {
       }
       window.Date = DataFixa as DateConstructor;
     }, DATA_DOS_PRINTS.getTime());
+    // Registrada depois da API falsa, vale antes dela; o que não está aqui segue para ela.
+    if (print.api) {
+      await page.route('**/api/**', (r) => {
+        const corpo = print.api![new URL(r.request().url()).pathname];
+        if (corpo === undefined || r.request().method() !== 'GET') return r.fallback();
+        const svg = typeof corpo === 'string' && corpo.startsWith('<svg');
+        return r.fulfill({ status: 200, contentType: svg ? 'image/svg+xml' : 'application/json', body: svg ? corpo : JSON.stringify(corpo) });
+      });
+    }
     for (const tema of ['claro', 'escuro'] as const) {
       await page.emulateMedia({ colorScheme: tema === 'escuro' ? 'dark' : 'light', reducedMotion: 'reduce' });
       await page.setViewportSize({ width: print.viewport ?? 1012, height: ALTURA_DA_JANELA });

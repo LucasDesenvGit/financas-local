@@ -136,6 +136,15 @@ describe('Regressão: Manual acompanha o site', () => {
       }
     });
 
+    it('toda tela do menu tem um print na seção que o "Ajuda" abre (ou, sem seção, em alguma do capítulo) (#197)', () => {
+      const semPrint = telasDoMenu().map((t) => t.rota).filter((rota) => {
+        const ajuda = ajudaDaUrl(rota)!;
+        const secoes = MANUAL.find((c) => c.id === ajuda.capitulo)!.secoes;
+        return !secoes.some((s) => s.print && (!ajuda.secao || s.id === ajuda.secao));
+      });
+      expect(semPrint).toEqual([]);
+    });
+
     it('cada print tem os dois temas, as medidas e um id só', () => {
       expect(new Set(prints.map((p) => p.id)).size).toBe(prints.length);
       for (const { id } of prints) {
