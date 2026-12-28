@@ -128,4 +128,10 @@ describe('Regressão: Meus FIIs com o total da carteira (#384)', () => {
     expect(topo).not.toMatch(/\d,\d{2}/);
     expect(topo).toContain('R$ •••••');
   });
+
+  // #971: o card "Patrimônio em FIIs" dizia "1 fundos" (Nielsen 4: igual à linha de total da tabela).
+  it.each([[1, '1 fundo ·'], [2, '2 fundos ·']])('o card "Patrimônio em FIIs" com %i FII diz "%s"', (n, esperado) => {
+    const { raiz, texto } = abrir(DOIS_FUNDOS.slice(0, n));
+    expect(texto(raiz.querySelector('.kpi-destaque small'))).toContain(esperado);
+  });
 });
