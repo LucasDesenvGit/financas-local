@@ -47,9 +47,9 @@ const (
 var icone []byte
 
 // As páginas do site que a janela abre no navegador (Abrir o site, Ver os erros do site, Abrir o manual e, #679, a
-// Segurança, onde se liga e desliga o acesso pelo celular).
+// Segurança, onde se liga e desliga o acesso pelo celular, e, #196, o Open Finance, a aba inicial das Configurações).
 var paginasDoSite = map[string]bool{"": true, "configuracoes?aba=erros": true, "manual": true,
-	"configuracoes?aba=seguranca": true}
+	"configuracoes?aba=seguranca": true, "configuracoes": true}
 
 // O que a janela diz enquanto liga, desliga ou reinicia (ServicoAsync do C#).
 var enquanto = map[string]string{"ligar": "Ligando o site…", "desligar": "Desligando o site…", "reiniciar": "Reiniciando o site…"}
@@ -73,8 +73,10 @@ type gerenciador struct {
 	pedindoLink atomic.Bool
 	maisOpcoes  bool
 	ultimaCopia string // o arquivo da última cópia do banco, para "Abrir a pasta"
-	nova        versaoNova
-	dev         develop
+	// passos: os "Primeiros passos" à vista (#196): na primeira vez que a janela abre e pelo "Rever".
+	passos bool
+	nova   versaoNova
+	dev    develop
 	// No Linux: o comando para atualizar pelos scripts e o "sem login" (linger) do serviço.
 	comando      string
 	semLogin     string
@@ -92,7 +94,8 @@ type gerenciador struct {
 
 func novoGerenciador(inst instalacao.Instalacao) *gerenciador {
 	return &gerenciador{inst: inst, consulta: situacao.Nova(inst), situacao: tela.Verificando,
-		nova: versaoNova{cliente: atualizacao.NovoCliente(versao)}, comando: comandoParaAtualizar(inst)}
+		nova: versaoNova{cliente: atualizacao.NovoCliente(versao)}, comando: comandoParaAtualizar(inst),
+		passos: !preferencias.PrimeirosPassosVistos()}
 }
 
 func (g *gerenciador) iniciar(comJanela bool) {
@@ -168,6 +171,9 @@ func (g *gerenciador) tela() tela.Tela {
 
 		DiscoSemCriptografia: g.discoSemCriptografia,
 		DadosNaNuvem:         g.dadosNaNuvem,
+
+		PrimeirosPassos: g.passos,
+		UltimaCopia:     preferencias.UltimaCopia(),
 	}
 }
 
@@ -227,6 +233,26 @@ func (g *gerenciador) mostrarNaBandeja() {
 	}
 	g.bandeja.SetTooltip(limitar("Finanças Local: "+s.Titulo, 127))
 	g.itemSituacao.SetLabel("Finanças Local: " + s.Curto())
+}
+
+func (g *gerenciador) mostrarPassos(mostrar bool) {
+	g.trava.Lock()
+	g.passos = mostrar
+	g.trava.Unlock()
+}
+
+// marcarPassosComoVistos: a página com o quadro foi entregue à janela, e na próxima vez ele não aparece sozinho. Com
+// -mostrar (situação de exemplo), nada é gravado.
+func (g *gerenciador) marcarPassosComoVistos() {
+	g.trava.Lock()
+	marcar := g.passos && !g.exemplo
+	g.trava.Unlock()
+	if !marcar {
+		return
+	}
+	if err := preferencias.DefinirPrimeirosPassosVistos(); err != nil {
+		log.Print(err)
+	}
 }
 
 /* ------------------------------------------------------------ ações */
@@ -321,6 +347,9 @@ func (g *gerenciador) salvarCopia() *tela.Aviso {
 		g.trava.Lock()
 		g.ultimaCopia = destino
 		g.trava.Unlock()
+		if err := preferencias.DefinirUltimaCopia(time.Now().Format(time.DateOnly)); err != nil {
+			log.Print(err)
+		}
 	}
 	aviso := tela.AvisoDaCopia(resultado == elevacao.Feito, resultado == elevacao.Cancelado, destino)
 	return &aviso
@@ -443,6 +472,7 @@ func (g *gerenciador) rotas() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		g.marcarPassosComoVistos()
 		if err := g.tela().Escrever(w); err != nil {
 			log.Print(err)
 		}
@@ -487,6 +517,10 @@ func (g *gerenciador) rotas() http.Handler {
 				_ = json.NewEncoder(w).Encode(aviso)
 				return
 			}
+		case "rever-passos":
+			g.mostrarPassos(true)
+		case "fechar-passos":
+			g.mostrarPassos(false)
 		case "abrir-pasta":
 			g.abrirPasta()
 		case "copiar-comando":
@@ -620,6 +654,7 @@ func (g *gerenciador) abrir() {
 	j.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		// No Linux, com o gerenciador ficando na bandeja, a janela só se esconde (esconderAoFechar).
 		if esconderAoFechar && preferencias.IniciarComSistema() {
+			g.mostrarPassos(false) // a janela escondida volta sem o quadro, como a destruída
 			e.Cancel()
 			j.Hide()
 			return
@@ -641,6 +676,7 @@ func (g *gerenciador) fechou(j *application.WebviewWindow) {
 	g.trava.Lock()
 	if g.janela == j {
 		g.janela = nil
+		g.passos = false // abrir de novo já não é a primeira vez
 	}
 	g.trava.Unlock()
 	if !preferencias.IniciarComSistema() {

@@ -74,6 +74,23 @@ func TestGravarELerDeVolta(t *testing.T) {
 	}
 }
 
+// Regra (#196): sem nada gravado, os primeiros passos não foram vistos e não há cópia; o gravado se lê de volta.
+func TestPrimeirosPassosEUltimaCopia(t *testing.T) {
+	chavesDeTeste(t)
+	if PrimeirosPassosVistos() || UltimaCopia() != "" {
+		t.Fatalf("sem nada gravado: %v, %q", PrimeirosPassosVistos(), UltimaCopia())
+	}
+	if err := DefinirPrimeirosPassosVistos(); err != nil {
+		t.Fatal(err)
+	}
+	if err := DefinirUltimaCopia("2026-12-27"); err != nil {
+		t.Fatal(err)
+	}
+	if !PrimeirosPassosVistos() || UltimaCopia() != "2026-12-27" {
+		t.Errorf("gravado: %v, %q", PrimeirosPassosVistos(), UltimaCopia())
+	}
+}
+
 // Regra: a entrada de iniciar com o Windows abre este executável, entre aspas, com --bandeja (como a do C#).
 func TestEntradaDeIniciar(t *testing.T) {
 	chavesDeTeste(t)

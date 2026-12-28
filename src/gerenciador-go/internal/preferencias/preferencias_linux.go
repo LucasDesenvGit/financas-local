@@ -6,13 +6,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/LucasDesenvGit/financas-local/src/gerenciador-go/internal/comando"
 )
 
-// No Linux, o gerenciador é instalado pelos scripts, e não pelo .msi: não procura versão nova no GitHub, então só
-// "Iniciar com o sistema" fica gravado. As outras preferências respondem o padrão.
+// No Linux, o gerenciador é instalado pelos scripts, e não pelo .msi: não procura versão nova no GitHub, então essas
+// preferências respondem o padrão. Ficam gravados o "Iniciar com o sistema" e o que é dos primeiros passos (#196).
 
 func arquivoDoInicio() string {
 	casa, _ := os.UserHomeDir()
@@ -44,6 +45,37 @@ func DefinirIniciarComSistema(ligado bool) error {
 	}
 	return os.WriteFile(arquivo, []byte(AtalhoDoInicio(exe, filepath.Join(filepath.Dir(exe), "icone.png"))), 0o644)
 }
+
+func arquivoDaPreferencia(nome string) string {
+	casa, _ := os.UserHomeDir()
+	return ArquivoDaPreferencia(os.Getenv("XDG_CONFIG_HOME"), casa, nome)
+}
+
+func gravar(nome, valor string) error {
+	arquivo := arquivoDaPreferencia(nome)
+	if err := os.MkdirAll(filepath.Dir(arquivo), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(arquivo, []byte(valor), 0o600)
+}
+
+// PrimeirosPassosVistos: os "Primeiros passos" já apareceram uma vez (#196).
+func PrimeirosPassosVistos() bool {
+	_, err := os.Stat(arquivoDaPreferencia(nomeDosPassosVistos))
+	return err == nil
+}
+
+// DefinirPrimeirosPassosVistos grava que já apareceram.
+func DefinirPrimeirosPassosVistos() error { return gravar(nomeDosPassosVistos, "") }
+
+// UltimaCopia é o dia (2006-01-02) da última cópia do banco salva pelo gerenciador, ou "".
+func UltimaCopia() string {
+	dados, _ := os.ReadFile(arquivoDaPreferencia(nomeDaUltimaCopia))
+	return strings.TrimSpace(string(dados))
+}
+
+// DefinirUltimaCopia grava o dia da cópia.
+func DefinirUltimaCopia(dia string) error { return gravar(nomeDaUltimaCopia, dia) }
 
 func ProcurarAoAbrir() bool                    { return true }
 func DefinirProcurarAoAbrir(bool) error        { return errors.ErrUnsupported }

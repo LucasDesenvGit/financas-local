@@ -214,3 +214,20 @@ func TestPortaOcupada(t *testing.T) {
 		t.Error("livre como ocupada")
 	}
 }
+
+// Regra (#196): o "configurado" do /api/auth/estado diz se o site já tem usuário; sem o campo, não se sabe.
+func TestUsuario(t *testing.T) {
+	t.Parallel()
+	casos := map[string]tela.Usuario{
+		`{"configurado":true}`:  tela.ComUsuario,
+		`{"configurado":false}`: tela.SemUsuario,
+		`{"versao":"1.0.0"}`:    tela.UsuarioDesconhecido,
+		`não é JSON`:            tela.UsuarioDesconhecido,
+	}
+	for corpo, quer := range casos {
+		obtida := consulta(servico.Rodando, nil, siteFalso(t, http.StatusOK, corpo), false).Consultar(t.Context())
+		if obtida.Estado != tela.NoAr || obtida.Usuario != quer {
+			t.Errorf("%s: %+v", corpo, obtida)
+		}
+	}
+}

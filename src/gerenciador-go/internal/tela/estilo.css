@@ -138,3 +138,13 @@ body { margin: 0; background: var(--fundo); color: var(--texto); font: 13px/1.45
 /* #68: o aviso sobre a pasta de dados, com o link sublinhado (não só a cor, WCAG 1.4.1). */
 .protecao p { margin: 4px 0 6px; }
 .protecao a { color: var(--primaria); }
+/* #196: os primeiros passos, com o estado de cada um em palavras ao lado do ponto da cor. */
+h2.subtitulo { margin: 0 0 6px; }
+.passos { list-style: none; margin: 0 0 6px; padding: 0; }
+.passos li { border-top: 1px solid var(--linha); padding: 8px 0 2px; }
+.passos li:first-child { border-top: 0; padding-top: 0; }
+.passos p { margin: 0 0 6px; }
+.passo-titulo { display: flex; justify-content: space-between; gap: 8px; }
+.passo-estado { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--texto-suave); }
+.passo-estado .ponto { width: 16px; height: 16px; margin: 0; }
+.passos .detalhe { overflow-wrap: anywhere; }

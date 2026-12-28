@@ -20,6 +20,25 @@
         <button id="reiniciar" class="botao" type="button" data-acao="reiniciar" accesskey="r"{{if not .ReiniciarHabilitado}} disabled{{end}}>{{.Icone "reiniciar"}}Reiniciar</button>
       </div>
     </section>
+    <!-- #196: os primeiros passos, na primeira vez e pelo "Rever", no lugar dos outros cartões (Progressive Disclosure);
+         a situação continua acima, com o "Ligar". -->
+    <section class="cartao" id="passos" aria-labelledby="titulo-passos"{{if not .PrimeirosPassos}} hidden{{end}}>
+      <h2 class="subtitulo" id="titulo-passos" tabindex="-1">Primeiros passos</h2>
+      <ol class="passos">
+        {{- range .Passos}}
+        <li aria-labelledby="passo-{{.Numero}}">
+          <p class="passo-titulo"><strong id="passo-{{.Numero}}">{{.Numero}}. {{.Titulo}}</strong>
+            <span class="passo-estado"><span id="passo-{{.Numero}}-ponto" class="ponto {{.Ponto}}" aria-hidden="true"></span><span id="passo-{{.Numero}}-estado" role="status">{{.Estado}}</span></span></p>
+          <p class="detalhe" id="passo-{{.Numero}}-texto">{{.Texto}}</p>
+          {{- if .Icone}}
+          <button id="passo-{{.Numero}}-botao" class="botao" type="button" aria-describedby="passo-{{.Numero}}" {{if .Acao}}data-acao="{{.Acao}}"{{else}}data-pagina="{{.Pagina}}"{{end}}{{if not .Botao}} hidden{{end}}{{if not .Habilitado}} disabled{{end}}>{{$.Icone .Icone}}<span id="passo-{{.Numero}}-rotulo">{{.Botao}}</span></button>
+          {{- end}}
+        </li>
+        {{- end}}
+      </ol>
+      <div class="linha"><button id="fechar-passos" class="botao primario" type="button" data-acao="fechar-passos">Fechar os primeiros passos</button></div>
+    </section>
+    <div id="resto"{{if .PrimeirosPassos}} hidden{{end}}>
     <!-- #679 e #684: o acesso pelo celular. Liga e desliga daqui (no Windows, com o UAC); o QR code, o certificado e os
          avisos do firewall ficam no site. -->
     <section class="cartao" id="celular" aria-labelledby="titulo-celular"{{if not .CelularVisivel}} hidden{{end}}>
@@ -69,6 +88,7 @@
         {{if .Linux}}<button id="registro" class="botao" type="button" accesskey="g">{{.Icone "registro"}}Ver o registro do serviço</button>{{end}}
         <span class="com-dica"><button id="manual" class="botao pagina-do-site" type="button" data-pagina="manual" accesskey="n"{{if not .PaginasDoSiteHabilitadas}} disabled aria-describedby="dica-manual"{{end}}>{{.Icone "manual"}}Abrir o manual</button><span id="dica-manual" class="dica" role="tooltip"{{if .PaginasDoSiteHabilitadas}} hidden{{end}}>{{dica}}</span></span>
       </div>
+      <div class="linha"><button id="rever-passos" class="botao discreto" type="button" data-acao="rever-passos">{{.Icone "informacao"}}Rever os primeiros passos</button></div>
       <label class="interruptor"><input type="checkbox" role="switch" data-preferencia="iniciar" accesskey="i"{{if .IniciarComSistema}} checked{{end}}>Iniciar com o {{if .Linux}}sistema{{else}}Windows{{end}} (fica na área de notificação)</label>
       {{if .Linux}}<div class="sem-login" id="sem-login"{{if not .TextoSemLogin}} hidden{{end}}>
         <p id="texto-sem-login" role="status">{{.TextoSemLogin}}</p>
@@ -86,6 +106,7 @@
       </div>
       <p class="rodape">Dados em {{.PastaDados}}. Endereço: {{.Endereco}}</p>
     </section>
+    </div>
   </main>
 </div>
 <!-- O resultado da cópia do banco, no desenho do gerenciador (e não a caixa do Windows): modal, prende o foco e
@@ -141,6 +162,12 @@
     else if (b.dataset.acao === 'copia') fetch('/acao/copia', { method: 'POST' }).then(function (r) {
       if (r.status === 200) return r.json().then(mostrarAviso);
     });
+    else if (b.dataset.acao === 'rever-passos' || b.dataset.acao === 'fechar-passos') {
+      // O foco acompanha a troca (WCAG 2.4.3): o título do quadro ao rever, o "Mais opções" ao fechar.
+      fetch('/acao/' + b.dataset.acao, { method: 'POST' }).then(atualizar).then(function () {
+        (b.dataset.acao === 'rever-passos' ? $('titulo-passos') : mais).focus();
+      });
+    }
     else if (b.dataset.acao === 'copiar-comando') fetch('/acao/copiar-comando', { method: 'POST' }).then(function (r) {
       $('copiado').textContent = r.ok ? 'Copiado. Cole no terminal.' : 'Não deu para copiar: selecione o comando e use Ctrl+C.';
     });
@@ -298,6 +325,19 @@
       if ($('texto-sem-login').textContent !== e.textoSemLogin) $('texto-sem-login').textContent = e.textoSemLogin;
       $('botao-sem-login').hidden = e.semLogin !== 'nao';
     }
+    $('passos').hidden = !e.primeirosPassos;
+    $('resto').hidden = e.primeirosPassos;
+    e.passos.forEach(function (p, i) {
+      var id = 'passo-' + (i + 1) + '-';
+      $(id + 'ponto').className = 'ponto ' + p.ponto;
+      if ($(id + 'estado').textContent !== p.estado) $(id + 'estado').textContent = p.estado;
+      $(id + 'texto').textContent = p.texto;
+      var b = $(id + 'botao');
+      if (!b) return;
+      b.hidden = !p.botao;
+      b.disabled = !p.habilitado;
+      $(id + 'rotulo').textContent = p.botao;
+    });
     $('protecao').hidden = !e.textoProtecao;
     if ($('texto-protecao').textContent !== e.textoProtecao) $('texto-protecao').textContent = e.textoProtecao;
     if ($('procurar')) {

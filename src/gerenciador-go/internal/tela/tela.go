@@ -33,6 +33,8 @@ type Situacao struct {
 	VersaoSite string
 	// Celular é o acesso pelo celular (#679), que o site no ar informa.
 	Celular Celular
+	// Usuario diz se o site já tem usuário (#196), pelo mesmo pedido da versão.
+	Usuario Usuario
 }
 
 // Celular é o acesso pelo celular do site (#328, #679): Conhecido quando o site respondeu (versões antigas não têm a
@@ -101,6 +103,10 @@ type Tela struct {
 	// DiscoSemCriptografia e DadosNaNuvem (#68): onde fica a pasta de dados, só quando o gerenciador tem certeza.
 	DiscoSemCriptografia bool
 	DadosNaNuvem         bool
+	// PrimeirosPassos: o quadro está à vista, no lugar dos outros cartões (#196).
+	PrimeirosPassos bool
+	// UltimaCopia é o dia da última cópia salva pelo gerenciador (2006-01-02; "" sem nenhuma).
+	UltimaCopia string
 }
 
 // NaoDeuCerto é o detalhe quando ligar, desligar ou reiniciar falha: o motivo, quando o sistema diz (no Linux, o do
@@ -376,39 +382,41 @@ func (t Tela) PaginasDoSiteHabilitadas() bool { return t.Situacao.Estado == NoAr
 // Atualizacao é o que muda na janela aberta a cada consulta da situação (GET /estado): a página aplica nos
 // elementos que já existem, sem recarregar, para não perder o foco nem o "Mais opções".
 type Atualizacao struct {
-	Ponto               string `json:"ponto"`
-	Titulo              string `json:"titulo"`
-	Detalhe             string `json:"detalhe"`
-	AbrirHabilitado     bool   `json:"abrirHabilitado"`
-	AbrirPrimario       bool   `json:"abrirPrimario"`
-	LigarAcao           string `json:"ligarAcao"`
-	LigarTexto          string `json:"ligarTexto"`
-	LigarTecla          string `json:"ligarTecla"`
-	LigarHabilitado     bool   `json:"ligarHabilitado"`
-	LigarPrimario       bool   `json:"ligarPrimario"`
-	ReiniciarHabilitado bool   `json:"reiniciarHabilitado"`
-	PaginasDoSite       bool   `json:"paginasDoSite"`
-	Versao              string `json:"versao"`
-	ProcurarHabilitado  bool   `json:"procurarHabilitado"`
-	Nova                string `json:"nova"`
-	AtualizarTexto      string `json:"atualizarTexto"`
-	Baixando            bool   `json:"baixando"`
-	Progresso           int    `json:"progresso"`
-	Develop             bool   `json:"develop"`
-	DevelopRodando      bool   `json:"developRodando"`
-	Saida               string `json:"saida"`
-	NotasDevelop        bool   `json:"notasDevelop"`
-	ReabrirGerenciador  bool   `json:"reabrirGerenciador"`
-	SemLogin            string `json:"semLogin"`
-	TextoSemLogin       string `json:"textoSemLogin"`
-	CelularVisivel      bool   `json:"celularVisivel"`
-	PontoCelular        string `json:"pontoCelular"`
-	TextoCelular        string `json:"textoCelular"`
-	BotaoCelular        string `json:"botaoCelular"`
-	AcaoCelular         string `json:"acaoCelular"`
-	CelularHabilitado   bool   `json:"celularHabilitado"`
-	AvisoCelular        string `json:"avisoCelular"`
-	TextoProtecao       string `json:"textoProtecao"`
+	Ponto               string  `json:"ponto"`
+	Titulo              string  `json:"titulo"`
+	Detalhe             string  `json:"detalhe"`
+	AbrirHabilitado     bool    `json:"abrirHabilitado"`
+	AbrirPrimario       bool    `json:"abrirPrimario"`
+	LigarAcao           string  `json:"ligarAcao"`
+	LigarTexto          string  `json:"ligarTexto"`
+	LigarTecla          string  `json:"ligarTecla"`
+	LigarHabilitado     bool    `json:"ligarHabilitado"`
+	LigarPrimario       bool    `json:"ligarPrimario"`
+	ReiniciarHabilitado bool    `json:"reiniciarHabilitado"`
+	PaginasDoSite       bool    `json:"paginasDoSite"`
+	Versao              string  `json:"versao"`
+	ProcurarHabilitado  bool    `json:"procurarHabilitado"`
+	Nova                string  `json:"nova"`
+	AtualizarTexto      string  `json:"atualizarTexto"`
+	Baixando            bool    `json:"baixando"`
+	Progresso           int     `json:"progresso"`
+	Develop             bool    `json:"develop"`
+	DevelopRodando      bool    `json:"developRodando"`
+	Saida               string  `json:"saida"`
+	NotasDevelop        bool    `json:"notasDevelop"`
+	ReabrirGerenciador  bool    `json:"reabrirGerenciador"`
+	SemLogin            string  `json:"semLogin"`
+	TextoSemLogin       string  `json:"textoSemLogin"`
+	CelularVisivel      bool    `json:"celularVisivel"`
+	PontoCelular        string  `json:"pontoCelular"`
+	TextoCelular        string  `json:"textoCelular"`
+	BotaoCelular        string  `json:"botaoCelular"`
+	AcaoCelular         string  `json:"acaoCelular"`
+	CelularHabilitado   bool    `json:"celularHabilitado"`
+	AvisoCelular        string  `json:"avisoCelular"`
+	TextoProtecao       string  `json:"textoProtecao"`
+	PrimeirosPassos     bool    `json:"primeirosPassos"`
+	Passos              []Passo `json:"passos"`
 }
 
 // Atualizacao da tela, com as mesmas regras da página inteira.
@@ -426,6 +434,7 @@ func (t Tela) Atualizacao() Atualizacao {
 		CelularVisivel: t.CelularVisivel(), PontoCelular: t.PontoCelular(), TextoCelular: t.TextoCelular(),
 		BotaoCelular: t.BotaoCelular(), AcaoCelular: t.AcaoCelular(), CelularHabilitado: t.CelularHabilitado(),
 		AvisoCelular: t.AvisoCelular, TextoProtecao: t.TextoProtecao(),
+		PrimeirosPassos: t.PrimeirosPassos, Passos: t.Passos(),
 	}
 }
 

@@ -2,6 +2,7 @@ package tela
 
 import (
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -219,8 +220,8 @@ func TestNomesDosBotoes(t *testing.T) {
 	icones := regexp.MustCompile(`<span class="ico"[^>]*>`).FindAllString(html, -1)
 	// Abrir, Desligar, Reiniciar; Ligar ou desligar o acesso pelo celular e Ver no site (#679, #684); Atualizar, Procurar, O que mudou, Cancelar download;
 	// Salvar uma cópia, Restaurar uma cópia (#533), Ver os erros, Abrir o manual; Abrir a pasta e Atualizar (do aviso);
-	// Ver tudo e Ver a página da versão (das notas).
-	if len(icones) != 17 {
+	// Ver tudo e Ver a página da versão (das notas); os três botões dos primeiros passos e o Rever (#196).
+	if len(icones) != 21 {
 		t.Errorf("%d ícones", len(icones))
 	}
 	for _, i := range icones {
@@ -272,7 +273,8 @@ func TestGlifoPorSistema(t *testing.T) {
 func TestAtualizacao(t *testing.T) {
 	t.Parallel()
 	desligado := Tela{Situacao: Situacao{Estado: Desligado, Titulo: "O site está desligado.", Detalhe: "Clique"}, Versao: "v"}.Atualizacao()
-	if desligado != (Atualizacao{Ponto: "negativo", Titulo: "O site está desligado.", Detalhe: "Clique", AbrirPrimario: false,
+	desligado.Passos = nil // os passos têm o próprio teste (passos_test.go)
+	if !reflect.DeepEqual(desligado, Atualizacao{Ponto: "negativo", Titulo: "O site está desligado.", Detalhe: "Clique", AbrirPrimario: false,
 		LigarAcao: "ligar", LigarTexto: "Ligar", LigarTecla: "l", LigarHabilitado: true, LigarPrimario: true, Versao: "v",
 		ProcurarHabilitado: true, AtualizarTexto: "Atualizar para ", PontoCelular: "neutro",
 		TextoCelular: "Desligado: o site só abre neste computador.", BotaoCelular: "Ligar o acesso",
@@ -280,7 +282,8 @@ func TestAtualizacao(t *testing.T) {
 		t.Errorf("desligado: %+v", desligado)
 	}
 	noAr := Tela{Situacao: Situacao{Estado: NoAr}}.Atualizacao()
-	if noAr != (Atualizacao{Ponto: "positivo", AbrirHabilitado: true, AbrirPrimario: true, LigarAcao: "desligar",
+	noAr.Passos = nil
+	if !reflect.DeepEqual(noAr, Atualizacao{Ponto: "positivo", AbrirHabilitado: true, AbrirPrimario: true, LigarAcao: "desligar",
 		LigarTexto: "Desligar", LigarTecla: "d", LigarHabilitado: true, ReiniciarHabilitado: true, PaginasDoSite: true,
 		ProcurarHabilitado: true, AtualizarTexto: "Atualizar para ", PontoCelular: "neutro",
 		TextoCelular: "Desligado: o site só abre neste computador.", BotaoCelular: "Ligar o acesso",

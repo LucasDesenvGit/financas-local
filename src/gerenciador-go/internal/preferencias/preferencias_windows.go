@@ -108,6 +108,48 @@ func DefinirReceberDesenvolvimento(ligado bool) error {
 	return k.SetDWordValue("ReceberDesenvolvimento", valor)
 }
 
+// PrimeirosPassosVistos: os "Primeiros passos" já apareceram uma vez (#196).
+func PrimeirosPassosVistos() bool {
+	k, err := registry.OpenKey(registry.CURRENT_USER, chave, registry.QUERY_VALUE)
+	if err != nil {
+		return false
+	}
+	defer k.Close()
+	v, _, err := k.GetIntegerValue("PrimeirosPassosVistos")
+	return err == nil && v != 0
+}
+
+// DefinirPrimeirosPassosVistos grava que já apareceram.
+func DefinirPrimeirosPassosVistos() error {
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, chave, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer k.Close()
+	return k.SetDWordValue("PrimeirosPassosVistos", 1)
+}
+
+// UltimaCopia é o dia (2006-01-02) da última cópia do banco salva pelo gerenciador, ou "".
+func UltimaCopia() string {
+	k, err := registry.OpenKey(registry.CURRENT_USER, chave, registry.QUERY_VALUE)
+	if err != nil {
+		return ""
+	}
+	defer k.Close()
+	dia, _, _ := k.GetStringValue("UltimaCopia")
+	return dia
+}
+
+// DefinirUltimaCopia grava o dia da cópia.
+func DefinirUltimaCopia(dia string) error {
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, chave, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer k.Close()
+	return k.SetStringValue("UltimaCopia", dia)
+}
+
 // Escuro: o Windows em modo escuro de aplicativos (HKCU …\Personalize\AppsUseLightTheme = 0), como o Tema.Detectar.
 func Escuro() bool {
 	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, registry.QUERY_VALUE)
