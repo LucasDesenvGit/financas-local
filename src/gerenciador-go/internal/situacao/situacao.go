@@ -73,39 +73,46 @@ func (c Consulta) Consultar(ctx context.Context) tela.Situacao {
 		return tela.Situacao{Estado: tela.Mudando, Titulo: "O site está desligando…", Detalhe: "Aguarde alguns segundos."}
 	}
 
-	if versao, ok := c.responde(ctx); ok {
+	if versao, usuario, ok := c.responde(ctx); ok {
 		detalhe := c.Instalacao.Site
 		if versao != "" {
 			detalhe = "Versão " + versao + " · " + c.Instalacao.Site
 		}
 		return tela.Situacao{Estado: tela.NoAr, Titulo: "O site está no ar.", Detalhe: detalhe, VersaoSite: versao,
-			Celular: c.celular(ctx)}
+			Celular: c.celular(ctx), Usuario: usuario}
 	}
 	return tela.Situacao{Estado: tela.SemResposta, Titulo: "O site está ligado, mas não responde.",
 		Detalhe: "Acabou de ligar? Espere alguns segundos. Se continuar assim, clique em “Reiniciar”."}
 }
 
-// responde diz se o site respondeu, e a versão que ele informa (versões antigas não informam).
-func (c Consulta) responde(ctx context.Context) (versao string, ok bool) {
+// responde diz se o site respondeu, a versão que ele informa (versões antigas não informam) e se já tem usuário.
+func (c Consulta) responde(ctx context.Context) (versao string, usuario tela.Usuario, ok bool) {
 	pedido, err := http.NewRequestWithContext(ctx, http.MethodGet, c.Instalacao.Pagina("api/auth/estado"), nil)
 	if err != nil {
-		return "", false
+		return "", tela.UsuarioDesconhecido, false
 	}
 	resposta, err := c.Cliente.Do(pedido)
 	if err != nil {
-		return "", false
+		return "", tela.UsuarioDesconhecido, false
 	}
 	defer resposta.Body.Close()
 	if resposta.StatusCode < 200 || resposta.StatusCode > 299 {
-		return "", false
+		return "", tela.UsuarioDesconhecido, false
 	}
 	var corpo struct {
-		Versao any `json:"versao"`
+		Versao      any   `json:"versao"`
+		Configurado *bool `json:"configurado"`
 	}
 	if dados, err := io.ReadAll(io.LimitReader(resposta.Body, 64<<10)); err == nil && json.Unmarshal(dados, &corpo) == nil {
 		versao, _ = corpo.Versao.(string)
+		if corpo.Configurado != nil {
+			usuario = tela.SemUsuario
+			if *corpo.Configurado {
+				usuario = tela.ComUsuario
+			}
+		}
 	}
-	return versao, true
+	return versao, usuario, true
 }
 
 // celular é o estado do acesso pelo celular (#679), pela rota que o site só responde ao próprio computador

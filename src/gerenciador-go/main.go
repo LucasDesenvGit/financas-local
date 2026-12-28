@@ -37,7 +37,7 @@ var exemplos = map[string]tela.Situacao{
 	"desligado": {Estado: tela.Desligado, Titulo: "O site está desligado.", Detalhe: "Clique em “Ligar” para usar."},
 	"ligando":   {Estado: tela.Mudando, Titulo: "O site está ligando…", Detalhe: "Aguarde alguns segundos."},
 	"no-ar": {Estado: tela.NoAr, Titulo: "O site está no ar.", Detalhe: "Versão " + versao + " · https://127.0.0.1:5443/", VersaoSite: versao,
-		Celular: tela.Celular{Conhecido: true}},
+		Celular: tela.Celular{Conhecido: true}, Usuario: tela.ComUsuario},
 	// #679: com o acesso pelo celular ligado.
 	"celular": {Estado: tela.NoAr, Titulo: "O site está no ar.", Detalhe: "Versão " + versao + " · https://127.0.0.1:5443/", VersaoSite: versao,
 		Celular: tela.Celular{Conhecido: true, Ligado: true, Endereco: "https://192.168.0.10:5443"}},
