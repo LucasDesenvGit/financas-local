@@ -20,6 +20,20 @@ func ArquivoDoInicio(configHome, casa string) string {
 	return filepath.Join(configHome, "autostart", NomeDoInicio)
 }
 
+// Os nomes das preferências que no Linux são um arquivo cada (#196).
+const (
+	nomeDosPassosVistos = "primeiros-passos-vistos"
+	nomeDaUltimaCopia   = "ultima-copia"
+)
+
+// ArquivoDaPreferencia é onde fica uma preferência: $XDG_CONFIG_HOME/financaslocal/gerenciador, ou em ~/.config.
+func ArquivoDaPreferencia(configHome, casa, nome string) string {
+	if configHome == "" {
+		configHome = filepath.Join(casa, ".config")
+	}
+	return filepath.Join(configHome, "financaslocal", "gerenciador", nome)
+}
+
 // AtalhoDoInicio é o .desktop que abre o gerenciador com --bandeja, com os textos do Preferencias.cs do Linux.
 func AtalhoDoInicio(executavel, icone string) string {
 	return "[Desktop Entry]\n" +

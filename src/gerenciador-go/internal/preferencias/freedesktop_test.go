@@ -62,3 +62,17 @@ func TestPastaDeDocumentos(t *testing.T) {
 		}
 	}
 }
+
+// Regra (#196): as preferências em arquivo ficam no XDG_CONFIG_HOME; sem ele, em ~/.config.
+func TestArquivoDaPreferencia(t *testing.T) {
+	t.Parallel()
+	casos := map[string]string{
+		ArquivoDaPreferencia("/x", "/casa", "a"): filepath.Join("/x", "financaslocal", "gerenciador", "a"),
+		ArquivoDaPreferencia("", "/casa", "a"):   filepath.Join("/casa", ".config", "financaslocal", "gerenciador", "a"),
+	}
+	for obtido, quer := range casos {
+		if obtido != quer {
+			t.Errorf("%q, quer %q", obtido, quer)
+		}
+	}
+}
