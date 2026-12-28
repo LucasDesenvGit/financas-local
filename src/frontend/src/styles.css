@@ -998,6 +998,12 @@ a.categoria-com-icone:hover { text-decoration: underline; }
 .seletor-mes-opcao[aria-pressed="true"] { background: var(--primaria); color: var(--primaria-texto); font-weight: 600; }
 .seletor-mes-opcao:focus-visible { outline: 2px solid var(--primaria); outline-offset: 1px; }
 .seletor-mes-hoje { justify-self: center; }
+/* #966: em coluna estreita (a lista de Holerites), a caixa segue a largura do card e o nome do mês quebra dentro dela; as
+   setas não mudam de lugar de um mês para o outro, e o quadro abre para a direita, sem passar por cima do menu. */
+.seletor-mes-estreito { width: 100%; max-width: 272px; }
+.seletor-mes-estreito .seletor-mes { display: flex; }
+.seletor-mes-estreito .seletor-mes-rotulo { flex: 1; min-width: 0; }
+.seletor-mes-estreito .seletor-mes-painel { left: 0; right: auto; }
 
 /* ---------------------------------------------------------------- Modal */
 .modal-fundo {

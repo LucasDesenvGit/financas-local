@@ -32,7 +32,7 @@ import { nomeDoMes } from './salario';
     <section class="painel-bloco" aria-labelledby="titulo-meses">
       <h2 id="titulo-meses">{{ empregador() }}</h2>
       <div class="novo-holerite">
-        <app-seletor-mes [valor]="mesNovo()" (mudou)="mesNovoMudou.emit($event)" />
+        <app-seletor-mes class="seletor-mes-estreito" [valor]="mesNovo()" (mudou)="mesNovoMudou.emit($event)" />
         <button type="button" class="botao botao-primario" [disabled]="ocupado()" (click)="criar.emit()">Abrir o holerite do mês</button>
       </div>
       <div class="ler-pdf">

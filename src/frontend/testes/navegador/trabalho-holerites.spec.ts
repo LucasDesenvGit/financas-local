@@ -380,3 +380,28 @@ test('Trabalho › Holerites: recebido com o adiantamento descontado', async ({ 
     await recebido.screenshot({ path: join(pasta, `trabalho-recebido-adiantamento-${test.info().project.name}.png`) });
   }
 });
+
+// #966: na janela do print do Manual, a coluna da lista fica no mínimo dela, e o seletor do mês passava da borda do card.
+test('Trabalho › Holerites: o seletor do mês cabe no card na janela estreita', async ({ page }) => {
+  const responder = (corpo: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(corpo) });
+  await page.route('**/api/modulos', (r) => r.fulfill(responder([trabalho])));
+  await page.route('**/api/trabalho/empregos', (r) => r.fulfill(responder([emprego])));
+  await page.route('**/api/trabalho/empregos/1/holerites', (r) => r.fulfill(responder([])));
+  await page.setViewportSize({ width: 1012, height: 900 });
+  await page.goto('/trabalho/holerites');
+  const card = page.locator('section', { has: page.getByRole('heading', { name: emprego.empregador }) });
+  const seletor = card.getByRole('group', { name: 'Selecionar mês' });
+  await expect(seletor).toBeVisible();
+  // A borda de dentro do card (sem o respiro), contra a borda direita do seletor.
+  const sobra = async () => {
+    const limite = await card.evaluate((e) => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight));
+    const caixa = (await seletor.boundingBox())!;
+    return caixa.x + caixa.width - limite;
+  };
+  expect(await sobra()).toBeLessThanOrEqual(0.5);
+  // O quadro de meses, mais largo que a caixa, abre dentro da janela e sem passar da borda esquerda do card.
+  await seletor.getByRole('button', { name: /escolher outro mês/ }).click();
+  const quadro = (await page.getByRole('dialog', { name: 'Escolher mês e ano' }).boundingBox())!;
+  expect(quadro.x).toBeGreaterThanOrEqual((await card.boundingBox())!.x);
+  expect(quadro.x + quadro.width).toBeLessThanOrEqual(1012);
+});
