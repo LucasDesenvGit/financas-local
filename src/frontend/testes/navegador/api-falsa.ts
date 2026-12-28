@@ -372,6 +372,15 @@ export const respostas: Record<string, unknown> = {
         porFii: [{ ticker: 'MXRF11', valor: 8 }, { ticker: null, valor: 2 }], idsRendimentos: [201, 202] }
     ]
   },
+  // #7: o aviso de oportunidade: queda ligada, um preço-alvo atingido (valendo) e uma queda já encerrada.
+  '/api/oportunidades': { quedaLigada: true, quedaPercentual: 10,
+    fiis: [{ ativoId: 1, ticker: 'MXRF11', nome: 'Fundo de Teste', precoMedio: 9.8, precoAtual: 10.2, precoAlvo: 10.5 }] },
+  '/api/oportunidades/historico': [
+    { id: 2, ativoId: 1, ticker: 'MXRF11', regra: 2, data: dataIso(new Date(ano, hoje.getMonth() - 1, 14)), cotacao: 10.2,
+      precoReferencia: 10.5, ativa: true, encerradaEm: null },
+    { id: 1, ativoId: 1, ticker: 'MXRF11', regra: 1, data: dataIso(new Date(ano, hoje.getMonth() - 4, 3)), cotacao: 8.33,
+      precoReferencia: 9.8, ativa: false, encerradaEm: dataIso(new Date(ano, hoje.getMonth() - 3, 9)) }
+  ],
   '/api/carteira/extrato/sugestoes': [],
   '/api/carteira/conferencia': { tipos: [], cotas: [], comprasSemOperacao: [], trocos: [], rendimentos: [], categoriaDoTroco: null,
     taxas: [{ data: dataIso(new Date(ano, hoje.getMonth() - 1, 8)), conta: 'Nubank', debitado: 1010.4, trocos: 10.1, valorDasCotas: 1000,

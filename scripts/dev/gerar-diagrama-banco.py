@@ -20,7 +20,7 @@ ASSUNTOS = {
     "Financeiro": ["Conta", "FaturaCartao", "Transacao", "Categoria", "RegraCategorizacao", "RegraDescricao"],
     "Planejamento": ["Orcamento", "Meta", "MetaAporte", "ContaAgendada", "PagamentoCofrinho"],
     "Investimentos": ["Investimento", "HistoricoInvestimento", "Ativo", "OperacaoAtivo", "ProventoAtivo", "PrecoMensalAtivo",
-                      "Emprestimo", "PagamentoEmprestimo", "ReservaConferencia"],
+                      "Emprestimo", "PagamentoEmprestimo", "ReservaConferencia", "OportunidadeFii"],
     "Índices e cotações": ["TaxaSelicDiaria", "IndiceMensal", "CotacaoMoeda", "CotacaoCripto"],
     "Sistema": ["ErroSistema"],
     "Trabalho (módulo)": ["Emprego", "SalarioVigencia", "InssVigencia", "InssFaixa", "IrrfVigencia", "IrrfFaixa", "Holerite",

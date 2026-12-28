@@ -22,6 +22,7 @@ internal/patrimonio/cripto         100
 internal/patrimonio/reservas       100
 internal/patrimonio/selic          100
 internal/patrimonio/carteira       100  carteira
+internal/patrimonio/oportunidades   98
 internal/movimentacao/conferenciabanco 100
 internal/patrimonio/cotacoes       100
 internal/openfinance/pluggy         100

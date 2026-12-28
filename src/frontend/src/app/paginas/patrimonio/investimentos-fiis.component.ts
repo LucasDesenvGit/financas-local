@@ -17,6 +17,7 @@ import { MaisAnalisesComponent } from '../../compartilhado/graficos/mais-analise
 import { OrigemIdsUrl, paramsTransacoes, pct, primeiroDiaMes, reaisOuNada, ultimoDiaMes } from '../../compartilhado/utilidades';
 import { ListaSuspensaDirective } from '../../compartilhado/ui/lista-suspensa.directive';
 import { totalDosFiis } from './fiis-total';
+import { InvestimentosOportunidadesComponent } from './investimentos-oportunidades.component';
 
 // Paleta dos fundos: sem o verde/rosa de ganhou/perdeu nem o laranja da Selic, que têm significado (UX-9).
 const CORES = ['#a7a3f5', '#92c8f0', '#c3b1e1', '#8fd8d8', '#f3b3d3', '#f2d98b', '#b5cf9a', '#d4a5e8', '#a9b4c6',
@@ -33,7 +34,8 @@ const compacto = (v: string | number) => Number(v).toLocaleString('pt-BR', { not
 /** Aba de FIIs da página de investimentos (inspirada nos painéis de carteira de sites como o Investidor10). */
 @Component({
   selector: 'app-investimentos-fiis',
-  imports: [ListaSuspensaDirective, FormsModule, RouterLink, MoedaPipe, DatePipe, DecimalPipe, GraficoComponent, GraficoExplicadoComponent, TermoComponent, MaisAnalisesComponent],
+  imports: [ListaSuspensaDirective, FormsModule, RouterLink, MoedaPipe, DatePipe, DecimalPipe, GraficoComponent, GraficoExplicadoComponent, TermoComponent, MaisAnalisesComponent,
+    InvestimentosOportunidadesComponent],
   template: `
     @if (dados(); as d) {
       @if (!d.fiis.length) {
@@ -43,6 +45,8 @@ const compacto = (v: string | number) => Number(v).toLocaleString('pt-BR', { not
             ou use <strong>Importar do extrato</strong> / <strong>+ Lançar compra/venda</strong>.
           </p>
         </section>
+        <!-- #7: vendeu tudo, o histórico dos avisos continua à mão (o bloco se esconde se não houver nada). -->
+        <app-investimentos-oportunidades [versao]="versao()" />
       } @else {
         <section class="kpis">
           <article class="kpi kpi-destaque">
@@ -75,6 +79,9 @@ const compacto = (v: string | number) => Number(v).toLocaleString('pt-BR', { not
               @if (d.resumo.rentabilidadeIfix !== null) { · IFIX {{ pct(d.resumo.rentabilidadeIfix) }} } no mesmo período</small>
           </article>
         </section>
+
+        <!-- #7: logo abaixo dos cards, porque o aviso do sino traz a pessoa para cá (Shneiderman: overview first). -->
+        <app-investimentos-oportunidades [versao]="versao()" />
 
         <div class="grade-2">
           <section class="painel-bloco">

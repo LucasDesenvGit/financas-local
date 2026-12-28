@@ -1,0 +1,21 @@
+.cabecalho-oportunidades { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.cabecalho-oportunidades h2 { margin: 0; }
+p { margin: 10px 0 0; }
+h3 { margin: 18px 0 8px; font-size: 0.95rem; }
+ul { list-style: none; margin: 10px 0 0; padding: 0; }
+li + li { border-top: 1px solid var(--linha); }
+.valendo li, .historico li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 8px 0; }
+.historico li small { flex-basis: 100%; }
+.regra-queda { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; }
+.regra-queda label.checkbox { min-height: 40px; }
+.percentual input { width: 9rem; }
+.regra-queda p { flex-basis: 100%; margin: 0; }
+.nota { margin: 0; font-size: 0.82rem; }
+.alvos li { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(0, 11rem); gap: 6px 14px; align-items: center; padding: 8px 0; }
+.alvos span > small { display: block; }
+.fundo small { overflow-wrap: anywhere; }
+.numero { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .alvos li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fundo, .alvo { grid-column: 1 / -1; }
+}

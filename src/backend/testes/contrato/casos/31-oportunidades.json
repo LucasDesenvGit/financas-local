@@ -1,0 +1,28 @@
+{
+  "descricao": "Avisos de oportunidade em FIIs da carteira (#7). Cria um FII só dele, com preço manual (o contrato não tem rede), liga as duas regras, confere o aviso e o histórico e apaga tudo no fim. Dados fictícios.",
+  "tabelas": ["Ativo", "OportunidadeFii", "Configuracao"],
+  "casos": [
+    {
+      "nome": "comprar o FII",
+      "metodo": "POST",
+      "caminho": "/api/carteira/operacoes",
+      "corpo": { "ticker": "ZZZZ11", "tipo": 1, "data": "2026-10-01", "quantidade": 10, "precoUnitario": 100, "taxas": 0 },
+      "capturar": { "idFii": "/ativoId" }
+    },
+    {
+      "nome": "preço manual abaixo do médio",
+      "metodo": "PUT",
+      "caminho": "/api/carteira/ativos/{{idFii}}",
+      "corpo": { "nome": "Fundo fictício", "tipo": 1, "segmento": null, "precoManual": true, "precoAtual": 85 }
+    },
+    { "nome": "percentual fora da faixa", "metodo": "PUT", "caminho": "/api/oportunidades/queda", "corpo": { "quedaLigada": true, "quedaPercentual": 100 } },
+    { "nome": "ligar a regra da queda", "metodo": "PUT", "caminho": "/api/oportunidades/queda", "corpo": { "quedaLigada": true, "quedaPercentual": 10 } },
+    { "nome": "definir o preço-alvo", "metodo": "PUT", "caminho": "/api/oportunidades/fiis/{{idFii}}", "corpo": { "precoAlvo": 90 } },
+    { "nome": "preço-alvo de ativo que não existe", "metodo": "PUT", "caminho": "/api/oportunidades/fiis/999999", "corpo": { "precoAlvo": 90 } },
+    { "nome": "histórico com as duas oportunidades", "metodo": "GET", "caminho": "/api/oportunidades/historico" },
+    { "nome": "desligar a regra da queda", "metodo": "PUT", "caminho": "/api/oportunidades/queda", "corpo": { "quedaLigada": false, "quedaPercentual": 10 } },
+    { "nome": "tirar o preço-alvo", "metodo": "PUT", "caminho": "/api/oportunidades/fiis/{{idFii}}", "corpo": { "precoAlvo": null } },
+    { "nome": "histórico encerrado", "metodo": "GET", "caminho": "/api/oportunidades/historico" },
+    { "nome": "apagar o FII leva o histórico", "metodo": "DELETE", "caminho": "/api/carteira/ativos/{{idFii}}" }
+  ]
+}

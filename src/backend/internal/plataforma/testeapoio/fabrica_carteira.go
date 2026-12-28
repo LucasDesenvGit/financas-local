@@ -22,6 +22,7 @@ type Ativo struct {
 	PrecoManual       bool
 	FonteCotacao      *string
 	Segmento          *string
+	PrecoAlvo         *tipos.Decimal
 	CriadoEm          tipos.DataHora
 }
 
@@ -33,8 +34,8 @@ func (f *Fabrica) Ativo(ajustes ...func(*Ativo)) Ativo {
 		ajustar(&a)
 	}
 	a.Id = f.inserir("Ativo", `INSERT INTO Ativo (Ticker, Nome, Tipo, Moeda, PrecoAtual, PrecoAnterior, PrecoAtualizadoEm, PrecoManual,
-		FonteCotacao, Segmento, CriadoEm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, a.Ticker, a.Nome, a.Tipo, a.Moeda, a.PrecoAtual,
-		a.PrecoAnterior, a.PrecoAtualizadoEm, bit(a.PrecoManual), a.FonteCotacao, a.Segmento, a.CriadoEm)
+		FonteCotacao, Segmento, PrecoAlvo, CriadoEm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, a.Ticker, a.Nome, a.Tipo, a.Moeda, a.PrecoAtual,
+		a.PrecoAnterior, a.PrecoAtualizadoEm, bit(a.PrecoManual), a.FonteCotacao, a.Segmento, a.PrecoAlvo, a.CriadoEm)
 	return a
 }
 

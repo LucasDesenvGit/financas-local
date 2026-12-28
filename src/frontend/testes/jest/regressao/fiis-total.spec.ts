@@ -41,7 +41,8 @@ function abrir(fiis: Fii[]) {
     configurable: true, writable: true,
     value: () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined })
   });
-  TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ApiService, useValue: { fiis: () => of(painel) } }] });
+  TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: ApiService, useValue: { fiis: () => of(painel),
+    oportunidades: () => of({ quedaLigada: false, quedaPercentual: 10, fiis: [] }), historicoOportunidades: () => of([]) } }] });
   const fixture = TestBed.createComponent(InvestimentosFiisComponent);
   fixture.detectChanges();
   const raiz = fixture.nativeElement as HTMLElement;

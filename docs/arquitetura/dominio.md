@@ -159,6 +159,22 @@ stateDiagram-v2
     aberto --> [*]: Excluir
 ```
 
+### Oportunidade em FII
+
+**Onde está hoje:** Go, em `internal/patrimonio/oportunidades` (#7). Uma por FII e por regra.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Aberta: aparece nos avisos" as aberta
+    state "Encerrada: fica no histórico" as encerrada
+    [*] --> aberta: a condição passa a valer
+    aberta --> encerrada: a condição sai, a regra é desligada ou o FII sai da carteira
+    encerrada --> [*]
+```
+
+Se a condição voltar depois, é uma oportunidade nova. Sem cotação, nada muda.
+
 ## Classes do domínio
 
 Só o centro do domínio: quem pertence a quem e a regra principal de cada um.
@@ -240,6 +256,7 @@ O [glossário do site](../../src/frontend/src/app/compartilhado/glossario/glossa
 | Natureza do gasto | `NaturezaGasto`, `Categoria.Natureza` | Essencial ou estilo de vida, para a regra 50/30/20 | — |
 | Preço médio | `Posicao.PrecoMedio`, `carteira.Calcular` | Custo ÷ quantidade. A venda não muda o preço médio | `precoMedio` |
 | Provento | `ProventoAtivo`, `ProventoRecebido` | O previsto vem da data-com; o recebido, do extrato | `dy` |
+| Oportunidade em FII | `OportunidadeFii`, `internal/patrimonio/oportunidades` | Queda sobre o preço médio (regra geral) ou cotação no preço-alvo do fundo (`Ativo.PrecoAlvo`), só para FII em carteira; o mesmo FII não avisa de novo pela mesma regra enquanto a condição continuar | `precoAlvo` |
 | Troco | `creditoDeOperacao`, `ClassificarTrocosSemDuvida` | Crédito da corretora que volta de uma compra: não é rendimento (ADR 0044) | `trocoDeCompra` |
 | Transferência entre contas próprias | `Transacao.TransferenciaGrupo`, `internal/movimentacao/transferencias` | Só ela fica fora dos relatórios ([ADR 0031](../adr/0031-transferencia-fora-dos-relatorios-so-entre-contas-suas.md)) | — |
 | Estorno | `TipoPeloSinal`, `AplicarTipo` | Entrada no cartão abate o gasto, sem virar receita ([ADR 0036](../adr/0036-receita-e-despesa-pelo-tipo-estorno-abate-gasto.md)) | — |

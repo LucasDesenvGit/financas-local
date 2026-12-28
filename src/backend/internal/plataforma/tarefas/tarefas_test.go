@@ -189,7 +189,7 @@ func TestCanceladoNoMeioDoCicloNaoEhErro(t *testing.T) {
 func TestTodas(t *testing.T) {
 	t.Parallel()
 	todas := Todas()
-	if len(todas) != 3 || !todas["Sincronizacao"] || !todas["Cambio"] || !todas["Cripto"] {
+	if len(todas) != 4 || !todas["OportunidadesFii"] || !todas["Sincronizacao"] || !todas["Cambio"] || !todas["Cripto"] {
 		t.Fatalf("Todas() = %v", todas)
 	}
 	todas["Cambio"] = false // o mapa é novo a cada chamada: mudar um não muda o outro
@@ -204,6 +204,7 @@ func TestOrigemComoNoDotnet(t *testing.T) {
 	casos := []struct{ nome, origem string }{
 		{"o câmbio", "Câmbio"},
 		{"a cotação de criptomoedas", "Cripto"},
+		{"a cotação dos FIIs", "Investimentos"},
 		{"a sincronização", "Open Finance"},
 		{"outra tarefa", "Sistema"},
 	}

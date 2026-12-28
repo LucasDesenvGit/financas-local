@@ -1,0 +1,365 @@
+[
+  {
+    "nome": "comprar o FII",
+    "requisicao": "POST /api/carteira/operacoes",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "ativoId": 32001,
+      "id": 32001,
+      "ticker": "ZZZZ11"
+    },
+    "banco": {
+      "Ativo": {
+        "inseridas": [
+          {
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "FonteCotacao": null,
+            "Id": 32001,
+            "Moeda": "BRL",
+            "Nome": null,
+            "PrecoAlvo": null,
+            "PrecoAnterior": null,
+            "PrecoAtual": null,
+            "PrecoAtualizadoEm": null,
+            "PrecoManual": 0,
+            "Segmento": null,
+            "Ticker": "ZZZZ11",
+            "Tipo": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "preço manual abaixo do médio",
+    "requisicao": "PUT /api/carteira/ativos/{{idFii}}",
+    "status": 204,
+    "banco": {
+      "Ativo": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 32001
+            },
+            "colunas": {
+              "FonteCotacao": {
+                "antes": null,
+                "depois": "Manual"
+              },
+              "Nome": {
+                "antes": null,
+                "depois": "Fundo fictício"
+              },
+              "PrecoAtual": {
+                "antes": null,
+                "depois": "85.0"
+              },
+              "PrecoAtualizadoEm": {
+                "antes": null,
+                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
+              },
+              "PrecoManual": {
+                "antes": 0,
+                "depois": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "percentual fora da faixa",
+    "requisicao": "PUT /api/oportunidades/queda",
+    "status": 400,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "errors": {
+        "QuedaPercentual": [
+          "O campo QuedaPercentual tem de estar entre 0,01 e 99."
+        ]
+      },
+      "status": 400,
+      "title": "Há dados inválidos no pedido.",
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1"
+    }
+  },
+  {
+    "nome": "ligar a regra da queda",
+    "requisicao": "PUT /api/oportunidades/queda",
+    "status": 204,
+    "banco": {
+      "Configuracao": {
+        "inseridas": [
+          {
+            "AtualizadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Chave": "Oportunidades.QuedaLigada",
+            "Protegido": 0,
+            "Valor": "true"
+          },
+          {
+            "AtualizadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "Chave": "Oportunidades.QuedaPercentual",
+            "Protegido": 0,
+            "Valor": "10"
+          }
+        ]
+      },
+      "OportunidadeFii": {
+        "inseridas": [
+          {
+            "AtivoId": 32001,
+            "Cotacao": "85.0",
+            "Data": "2026-10-14",
+            "EncerradaEm": null,
+            "Id": 32001,
+            "PrecoReferencia": "100.0",
+            "Regra": 1
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "definir o preço-alvo",
+    "requisicao": "PUT /api/oportunidades/fiis/{{idFii}}",
+    "status": 204,
+    "banco": {
+      "Ativo": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 32001
+            },
+            "colunas": {
+              "PrecoAlvo": {
+                "antes": null,
+                "depois": "90.0"
+              }
+            }
+          }
+        ]
+      },
+      "OportunidadeFii": {
+        "inseridas": [
+          {
+            "AtivoId": 32001,
+            "Cotacao": "85.0",
+            "Data": "2026-10-14",
+            "EncerradaEm": null,
+            "Id": 32002,
+            "PrecoReferencia": "90.0",
+            "Regra": 2
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "preço-alvo de ativo que não existe",
+    "requisicao": "PUT /api/oportunidades/fiis/999999",
+    "status": 404,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": {
+      "mensagem": "Registro não encontrado."
+    }
+  },
+  {
+    "nome": "histórico com as duas oportunidades",
+    "requisicao": "GET /api/oportunidades/historico",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "ativa": true,
+        "ativoId": 32001,
+        "cotacao": 85.0,
+        "data": "2026-10-14",
+        "encerradaEm": null,
+        "id": 32002,
+        "precoReferencia": 90.0,
+        "regra": 2,
+        "ticker": "ZZZZ11"
+      },
+      {
+        "ativa": true,
+        "ativoId": 32001,
+        "cotacao": 85.0,
+        "data": "2026-10-14",
+        "encerradaEm": null,
+        "id": 32001,
+        "precoReferencia": 100.0,
+        "regra": 1,
+        "ticker": "ZZZZ11"
+      }
+    ]
+  },
+  {
+    "nome": "desligar a regra da queda",
+    "requisicao": "PUT /api/oportunidades/queda",
+    "status": 204,
+    "banco": {
+      "Configuracao": {
+        "alteradas": [
+          {
+            "chave": {
+              "Chave": "Oportunidades.QuedaLigada"
+            },
+            "colunas": {
+              "AtualizadoEm": {
+                "antes": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
+              },
+              "Valor": {
+                "antes": "true",
+                "depois": "false"
+              }
+            }
+          },
+          {
+            "chave": {
+              "Chave": "Oportunidades.QuedaPercentual"
+            },
+            "colunas": {
+              "AtualizadoEm": {
+                "antes": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+                "depois": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>"
+              }
+            }
+          }
+        ]
+      },
+      "OportunidadeFii": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 32001
+            },
+            "colunas": {
+              "EncerradaEm": {
+                "antes": null,
+                "depois": "2026-10-14"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "tirar o preço-alvo",
+    "requisicao": "PUT /api/oportunidades/fiis/{{idFii}}",
+    "status": 204,
+    "banco": {
+      "Ativo": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 32001
+            },
+            "colunas": {
+              "PrecoAlvo": {
+                "antes": "90.0",
+                "depois": null
+              }
+            }
+          }
+        ]
+      },
+      "OportunidadeFii": {
+        "alteradas": [
+          {
+            "chave": {
+              "Id": 32002
+            },
+            "colunas": {
+              "EncerradaEm": {
+                "antes": null,
+                "depois": "2026-10-14"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "nome": "histórico encerrado",
+    "requisicao": "GET /api/oportunidades/historico",
+    "status": 200,
+    "tipo": "application/json; charset=utf-8",
+    "corpo": [
+      {
+        "ativa": false,
+        "ativoId": 32001,
+        "cotacao": 85.0,
+        "data": "2026-10-14",
+        "encerradaEm": "2026-10-14",
+        "id": 32002,
+        "precoReferencia": 90.0,
+        "regra": 2,
+        "ticker": "ZZZZ11"
+      },
+      {
+        "ativa": false,
+        "ativoId": 32001,
+        "cotacao": 85.0,
+        "data": "2026-10-14",
+        "encerradaEm": "2026-10-14",
+        "id": 32001,
+        "precoReferencia": 100.0,
+        "regra": 1,
+        "ticker": "ZZZZ11"
+      }
+    ]
+  },
+  {
+    "nome": "apagar o FII leva o histórico",
+    "requisicao": "DELETE /api/carteira/ativos/{{idFii}}",
+    "status": 204,
+    "banco": {
+      "Ativo": {
+        "removidas": [
+          {
+            "CriadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "FonteCotacao": "Manual",
+            "Id": 32001,
+            "Moeda": "BRL",
+            "Nome": "Fundo fictício",
+            "PrecoAlvo": null,
+            "PrecoAnterior": null,
+            "PrecoAtual": "85.0",
+            "PrecoAtualizadoEm": "<relógio +0 min, AAAA-MM-DD hh:mm:ss.f>",
+            "PrecoManual": 1,
+            "Segmento": null,
+            "Ticker": "ZZZZ11",
+            "Tipo": 1
+          }
+        ]
+      },
+      "OportunidadeFii": {
+        "removidas": [
+          {
+            "AtivoId": 32001,
+            "Cotacao": "85.0",
+            "Data": "2026-10-14",
+            "EncerradaEm": "2026-10-14",
+            "Id": 32001,
+            "PrecoReferencia": "100.0",
+            "Regra": 1
+          },
+          {
+            "AtivoId": 32001,
+            "Cotacao": "85.0",
+            "Data": "2026-10-14",
+            "EncerradaEm": "2026-10-14",
+            "Id": 32002,
+            "PrecoReferencia": "90.0",
+            "Regra": 2
+          }
+        ]
+      }
+    }
+  }
+]
