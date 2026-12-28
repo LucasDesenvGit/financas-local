@@ -26,6 +26,7 @@ export const MEDIDAS_PRINTS: Record<string, { largura: number; altura: number }>
   'modo-edicao': { largura: 808, altura: 389 },
   'modulos': { largura: 720, altura: 471 },
   'noticias': { largura: 720, altura: 480 },
+  'oportunidades-fii': { largura: 720, altura: 640 },
   'painel': { largura: 720, altura: 480 },
   'projecao': { largura: 720, altura: 480 },
   'relatorios-tela': { largura: 720, altura: 480 },
