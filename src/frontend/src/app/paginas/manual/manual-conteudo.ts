@@ -1401,6 +1401,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'emprestimos',
         titulo: 'Empréstimos e financiamentos',
         paraQueServe: 'Ver saldo devedor, parcelas e atrasos dos contratos do Open Finance.',
+        print: { id: 'emprestimos', alt: 'Empréstimos e financiamentos: total devido, os cards de financiamentos e de empréstimos com a parcela do mês e o total de parcelas por mês.' },
         topicos: [
           'Contratos → Empréstimos e financiamentos; financiamentos e empréstimos aparecem separados.',
           'Cada contrato → saldo devedor, parcelas, taxa, CET e pagamentos.'
@@ -1437,6 +1438,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'salario',
         titulo: 'Salário',
         paraQueServe: 'Ver o bruto, os descontos e o líquido estimado do mês, com o histórico de aumentos.',
+        print: { id: 'salario', alt: 'Trabalho › Salário: os dados do emprego e o mês, com o salário bruto, o INSS, o IRRF e o líquido estimado.' },
         topicos: [
           'Primeira vez → Trabalho › Salário: cadastre o emprego (empregador, admissão, regime, conta, salário bruto).',
           '“O mês” → bruto, INSS, IRRF e líquido; ‹ › troca o mês.',
@@ -1459,6 +1461,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'holerites',
         titulo: 'Holerites',
         paraQueServe: 'Montar o holerite de cada mês, ou ler o PDF da empresa, e guardar o histórico.',
+        print: { id: 'holerites', alt: 'Trabalho › Holerites: a lista de meses com Abrir o holerite do mês e Ler holerite em PDF, e o holerite de outubro aberto.' },
         topicos: [
           'Montar → Trabalho › Holerites, mês e “Abrir o holerite do mês”.',
           'Horas extras e descontos → “+ Lançamento”; depois, “Salvar e calcular”.',
@@ -1494,6 +1497,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'decimo-terceiro',
         titulo: '13º salário',
         paraQueServe: 'Saber quanto vem de 13º, em quais datas, e quanto já veio adiantado.',
+        print: { id: 'decimo-terceiro', alt: 'Trabalho › 13º salário: as duas parcelas com as datas e o 13º líquido, e o campo para informar a 1ª parcela que veio.' },
         topicos: [
           'Abrir → Trabalho › 13º salário; o ano troca em ‹ ›.',
           '1ª parcela (até 30/11) e 2ª (até 20/12) → valores e datas na tela.',
@@ -1515,6 +1519,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'ferias',
         titulo: 'Férias',
         paraQueServe: 'Ver os dias de férias, achar as melhores datas para pedir, agendar e calcular quanto vem, inclusive vendendo dias.',
+        print: { id: 'ferias', alt: 'Trabalho › Férias: os períodos com os dias para tirar e o formulário Agendar, com período, início, dias de férias e dias vendidos.' },
         topicos: [
           'Dias → Trabalho › Férias: cada período mostra direito, agendados, vendidos e o prazo.',
           'Melhores datas → escolha os “Dias de férias”: as opções vêm da que mais emenda folga para a que menos.',
@@ -1544,6 +1549,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'fgts',
         titulo: 'FGTS',
         paraQueServe: 'Acompanhar quanto entra de FGTS por mês, o saldo e os saques.',
+        print: { id: 'fgts', alt: 'Trabalho › FGTS: o saldo estimado, a última conferência com o app do FGTS e o formulário para lançar um saldo ou um saque.' },
         topicos: [
           'Saldo → Trabalho › FGTS: estimado mês a mês desde a admissão.',
           'Conferir → “Lançar”, “Saldo que vi no app do FGTS”: a estimativa recomeça dali.',
@@ -1564,6 +1570,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'rescisao',
         titulo: 'Rescisão',
         paraQueServe: 'Simular quanto você recebe ao sair do emprego e registrar a rescisão real.',
+        print: { id: 'rescisao', alt: 'Trabalho › Rescisão: o formulário Simular, com tipo, aviso prévio e data de saída, e A conta, com as verbas e os descontos.' },
         topicos: [
           'Simular → Trabalho › Rescisão: tipo, aviso prévio, data de saída e “Simular”.',
           '“Comparar os tipos” → quanto cai na conta e do FGTS em cada tipo.',
@@ -1589,6 +1596,7 @@ export const MANUAL: CapituloManual[] = [
         id: 'noticias',
         titulo: 'Notícias',
         paraQueServe: 'Ver as principais notícias do dia no mesmo lugar das finanças.',
+        print: { id: 'noticias', alt: 'Notícias: os filtros por fonte, quando cada fonte foi atualizada e os cards com imagem, título e resumo.' },
         topicos: [
           'Ligar → Configurações › Módulos, interruptor “Notícias”; abrir → “Finanças”, no canto do menu, e “Notícias”.',
           'Ler → cada card tem a imagem, o título e um resumo; clique nele para abrir a notícia em outra aba.',
