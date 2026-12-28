@@ -452,6 +452,8 @@ CREATE TABLE IF NOT EXISTS Ativo
     PrecoManual         INTEGER NOT NULL CONSTRAINT DF_Ativo_PrecoManual DEFAULT 0,
     FonteCotacao        TEXT    NULL,
     Segmento            TEXT    NULL,
+    -- Aviso de oportunidade em FII (#7): avisar quando a cotação chegar a este preço ou ficar abaixo.
+    PrecoAlvo           TEXT    NULL,
     -- Preenchido pela API (Ativo.CriadoEm = DateTime.UtcNow); sem DEFAULT no banco.
     CriadoEm            TEXT    NOT NULL,
     CONSTRAINT UQ_Ativo_Ticker UNIQUE (Ticker),
@@ -989,3 +991,23 @@ CREATE TABLE IF NOT EXISTS FeriadoLocal
     CriadoEm      TEXT    NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS UX_FeriadoLocal_Data_Nome ON FeriadoLocal (Data, Nome);
+
+/* ------------------------------------------------------------------ */
+/* Oportunidades em FIIs da carteira (#7)                              */
+/* ------------------------------------------------------------------ */
+/* Uma linha por vez que uma regra passou a valer para um FII. Regra: 1 queda sobre o preço médio, 2 preço-alvo.
+   PrecoReferencia: o preço médio ou o alvo daquele dia. EncerradaEm nulo: a condição ainda vale, e não se avisa de
+   novo (o índice único deixa só uma aberta por FII e regra). */
+CREATE TABLE IF NOT EXISTS OportunidadeFii
+(
+    Id              INTEGER NOT NULL CONSTRAINT PK_OportunidadeFii PRIMARY KEY AUTOINCREMENT,
+    AtivoId         INTEGER NOT NULL,
+    Regra           INTEGER NOT NULL,
+    Data            TEXT    NOT NULL,
+    Cotacao         TEXT    NOT NULL,
+    PrecoReferencia TEXT    NOT NULL,
+    EncerradaEm     TEXT    NULL,
+    CONSTRAINT FK_OportunidadeFii_Ativo FOREIGN KEY (AtivoId) REFERENCES Ativo (Id) ON DELETE CASCADE,
+    CONSTRAINT CK_OportunidadeFii_Regra CHECK (Regra IN (1, 2))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS UX_OportunidadeFii_Aberta ON OportunidadeFii (AtivoId, Regra) WHERE EncerradaEm IS NULL;

@@ -12,7 +12,7 @@ As áreas são as mesmas das telas do front-end (`src/frontend/src/app/paginas/`
 |---|---|---|
 | `movimentacao/` | o dinheiro que entra e sai: transações, contas, cartões, contas a pagar | `transacoes`, `extrato`, `transferencias`, `parcelas`, `faturas`, `contas`, `contasagendadas`, `cobrancas`, `conferenciabanco`, `sugestoes`, `bancos`, `tipolancamento`, `poucoinformativa` |
 | `planejamento/` | orçamentos e metas | `orcamentos`, `metas` |
-| `patrimonio/` | investimentos, reservas, empréstimos e as cotações | `carteira`, `investimentos`, `reservas`, `cambio`, `cotacoes`, `cripto`, `selic`, `emprestimos` |
+| `patrimonio/` | investimentos, reservas, empréstimos e as cotações | `carteira`, `investimentos`, `oportunidades`, `reservas`, `cambio`, `cotacoes`, `cripto`, `selic`, `emprestimos` |
 | `analises/` | relatórios e painel | `relatorios`, `painel` |
 | `ajustes/` | os cadastros e a parametrização | `categorias`, `categorizacao`, `regrasdescricao`, `parametros` |
 | `openfinance/` | a Pluggy e a sincronização (no front-end, a tela fica em `ajustes`) | `openfinance`, `pluggy`, `sincronizacao` |

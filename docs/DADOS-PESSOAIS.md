@@ -81,7 +81,7 @@ Todos os grupos ficam no banco (`dados/sql/FinancasLocal.db`) e também em **tod
 
 | | |
 |---|---|
-| **O que é** | `Ativo`, `OperacaoAtivo`, `ProventoAtivo` e `PrecoMensalAtivo`: o que você tem, as quantidades e os preços |
+| **O que é** | `Ativo`, `OperacaoAtivo`, `ProventoAtivo` e `PrecoMensalAtivo`: o que você tem, as quantidades e os preços. `Ativo.PrecoAlvo` e `OportunidadeFii`: o preço-alvo que você definiu e o histórico dos avisos de FII |
 | **De onde vem** | De você, do extrato e do Open Finance. As cotações e os proventos vêm do Yahoo Finance |
 | **Sai do computador?** | Só o código do ativo, para buscar a cotação. Quantidades e valores não saem |
 | **Por quanto tempo** | Até você apagar |

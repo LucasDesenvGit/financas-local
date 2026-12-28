@@ -169,6 +169,10 @@ erDiagram
         INTEGER Id PK
         INTEGER ContaId FK
     }
+    OportunidadeFii {
+        INTEGER Id PK
+        INTEGER AtivoId FK
+    }
     ConexaoBancaria ||--o{ Investimento : "ConexaoBancariaId: CASCADE"
     Ativo ||--o{ OperacaoAtivo : "AtivoId: CASCADE"
     Ativo ||--o{ ProventoAtivo : "AtivoId: CASCADE"
@@ -176,6 +180,7 @@ erDiagram
     ConexaoBancaria ||--o{ Emprestimo : "ConexaoBancariaId: CASCADE"
     Emprestimo ||--o{ PagamentoEmprestimo : "EmprestimoId: CASCADE"
     Conta ||--o{ ReservaConferencia : "ContaId: CASCADE"
+    Ativo ||--o{ OportunidadeFii : "AtivoId: CASCADE"
 ```
 
 ### Índices e cotações

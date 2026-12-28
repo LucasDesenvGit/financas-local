@@ -422,6 +422,19 @@ export interface Projecao {
   meses: ProjecaoMes[]; categorias: ProjecaoCategoria[];
 }
 
+/** #7: um FII em carteira e o preço-alvo dele. */
+export interface FiiOportunidade {
+  ativoId: number; ticker: string; nome: string | null; precoMedio: number; precoAtual: number | null; precoAlvo: number | null;
+}
+export interface RegrasOportunidade { quedaLigada: boolean; quedaPercentual: number; fiis: FiiOportunidade[]; }
+/** Como em OportunidadeFii.Regra: queda sobre o preço médio ou preço-alvo. */
+export enum RegraOportunidade { Queda = 1, PrecoAlvo = 2 }
+export interface Oportunidade {
+  id: number; ativoId: number; ticker: string; regra: RegraOportunidade; data: string; cotacao: number;
+  /** O preço médio (queda) ou o alvo (preço-alvo) do dia em que apareceu. */
+  precoReferencia: number; ativa: boolean; encerradaEm: string | null;
+}
+
 /** #327: avisos e orçamentos estourados do mês atual (as notificações da barra do topo). */
 export interface Avisos {
   ano: number; mes: number; alertas: string[]; orcamentosEstourados: Orcamento[];

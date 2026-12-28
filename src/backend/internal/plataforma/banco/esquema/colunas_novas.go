@@ -50,4 +50,5 @@ var ColunasNovas = []ColunaNova{
 	{"DecimoTerceiro", "SegundaParcelaValor", "TEXT NULL"},
 	{"Noticia", "Resumo", "TEXT NULL"},
 	{"Noticia", "Imagem", "TEXT NULL"},
+	{"Ativo", "PrecoAlvo", "TEXT NULL"},
 }

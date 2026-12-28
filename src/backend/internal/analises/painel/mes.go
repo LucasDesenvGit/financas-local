@@ -434,7 +434,13 @@ func (s *Servico) alertas(ctx context.Context, proximas []relatorios.ContaAgenda
 	if err != nil {
 		return nil, err
 	}
-	return append(alertas, atrasados...), nil
+	alertas = append(alertas, atrasados...)
+
+	fiis, err := s.oportunidades.Avisos(ctx) // #7
+	if err != nil {
+		return nil, err
+	}
+	return append(alertas, fiis...), nil
 }
 
 // contasEmOutraMoeda: as contas são somadas como reais (#172, ADR 0008); a conta em outra moeda entraria sem conversão.

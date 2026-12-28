@@ -125,6 +125,11 @@ export const GLOSSARIO = {
     definicao: 'A parte da sobra do mês que o assistente de metas deixa livre para imprevistos antes de recomendar quanto guardar. Também dá para mudar na própria tela de Metas ("guardar X% da sobra").',
     exemplo: 'Sobra de R$ 1.350 com margem de 10%: recomenda guardar até R$ 1.215.'
   },
+  precoAlvo: {
+    termo: 'Preço-alvo',
+    definicao: 'A cotação que você escolhe para ser avisado: o aviso vem quando a cota chega a esse preço ou fica abaixo dele.',
+    exemplo: 'Alvo de R$ 90 num fundo cotado a R$ 95: o site avisa quando a cotação chegar a R$ 90 ou menos.'
+  },
   precoMedio: {
     termo: 'Preço médio',
     definicao: 'Quanto você pagou, em média, por cota, somando todas as compras.',

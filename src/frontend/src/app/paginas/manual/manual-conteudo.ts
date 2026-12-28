@@ -1289,6 +1289,27 @@ export const MANUAL: CapituloManual[] = [
         ]
       },
       {
+        id: 'aviso-de-oportunidade-fiis',
+        titulo: 'Aviso de oportunidade em FIIs',
+        paraQueServe: 'Saber quando um FII da sua carteira ficou barato pelas suas regras.',
+        print: { id: 'oportunidades-fii', alt: 'Bloco “Avisos de oportunidade” aberto: o que está valendo, a regra de queda, o preço-alvo do fundo e o histórico.' },
+        topicos: [
+          'Abrir → aba FIIs, “Avisos de oportunidade”, botão “Regras e histórico”.',
+          'Queda → marque “Avisar quando um FII cair”, informe o percentual e clique em “Salvar regra”.',
+          'Preço-alvo → digite no fundo; salva ao sair do campo. Vazio não avisa.',
+          'Aviso → aparece no sino da barra de cima.'
+        ],
+        abrir: [{ rotulo: 'Abrir Meus FIIs', rota: '/investimentos', params: { aba: 'fii' } }],
+        termos: ['precoAlvo', 'precoMedio'],
+        detalhes: [
+          'Queda: avisa com a cotação no percentual escolhido, ou mais, abaixo do preço médio.',
+          'Preço-alvo: avisa com a cotação igual ou abaixo do alvo.',
+          'As cotações são buscadas a cada 4 horas, só com alguma regra ligada.',
+          'O mesmo fundo não avisa de novo enquanto a condição continuar, mesmo se você mudar o percentual ou o alvo.',
+          'Desligar a regra, tirar o alvo ou vender tudo encerra o aviso. Se voltar a valer, é um aviso novo.'
+        ]
+      },
+      {
         id: 'fonte-das-cotacoes',
         titulo: 'Fonte das cotações',
         paraQueServe: 'Saber de onde vêm as cotações e o que sai do seu computador para buscá-las.',

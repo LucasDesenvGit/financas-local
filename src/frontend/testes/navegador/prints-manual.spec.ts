@@ -115,6 +115,8 @@ const PRINTS: Print[] = [
       contrato(2, 2, 'Crédito pessoal', 12000, 6200, 610, 24, 12, 'PRICE', '2025-11-05')],
     pagamentosPorMes: [5, 4, 3, 2, 1, 0].map((n) => ({ ano: 2026, mes: 11 - n, financiamentos: 2350, emprestimos: 610 })) } } },
   { id: 'mes-a-mes', rota: '/investimentos?aba=fii', de: (p) => p.getByRole('heading', { name: 'Mês a mês' }) },
+  { id: 'oportunidades-fii', rota: '/investimentos?aba=fii', altura: 640, de: (p) => p.getByRole('region', { name: 'Avisos de oportunidade' }),
+    preparo: (p) => p.getByRole('button', { name: 'Regras e histórico' }).click() },
   { id: 'reservas', rota: '/investimentos?aba=reservas', viewport: 1100, largura: 848, de: abas },
   { id: 'salario', rota: '/trabalho/salario', api: { ...TRABALHO, '/api/trabalho/empregos/1/estimativa': { mes: '2026-11-01',
     salarioBruto: 6000, vigenciaDe: '2026-06-01', semEncargos: false, liquido: 4973.39, inss, irrf } } },
