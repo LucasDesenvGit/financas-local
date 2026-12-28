@@ -497,22 +497,8 @@ func (s *Servico) lembrar(ctx context.Context, empregoId int64, rubricas []Rubri
 	})
 }
 
-// emReais é "R$ 1.234,56".
-func emReais(v decimal.Decimal) string {
-	s := v.Abs().StringFixed(2)
-	inteiro, centavos := s[:len(s)-3], s[len(s)-2:]
-	var partes []string
-	for len(inteiro) > 3 {
-		partes = append([]string{inteiro[len(inteiro)-3:]}, partes...)
-		inteiro = inteiro[:len(inteiro)-3]
-	}
-	partes = append([]string{inteiro}, partes...)
-	sinal := ""
-	if v.IsNegative() {
-		sinal = "-"
-	}
-	return sinal + "R$ " + strings.Join(partes, ".") + "," + centavos
-}
+// emReais é o texto.Reais.
+var emReais = texto.Reais
 
 // cnpjFormatado é "12.345.678/0001-95".
 func cnpjFormatado(d string) string {

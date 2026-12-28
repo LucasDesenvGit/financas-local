@@ -239,7 +239,7 @@ O site em Go ([ADR 0049](adr/0049-back-end-em-go-trocado-aos-poucos-atras-do-dot
 - **Ao iniciar:** `-aplicar-esquema` cria ou atualiza o banco pelos scripts de `banco/` (embutidos no executável, com a cópia antes de mudar), e `-rotinas-de-partida` roda as sete rotinas que acertam dados (`internal/partida`, #444).
 - **Login, sessão, CSRF e limite de tentativas:** do próprio Go (`internal/plataforma/autenticacao`, #75), na frente de todas as rotas.
 - **Segredos** (o Client Secret da Pluggy): cifrados na tabela `Configuracao` (`internal/plataforma/segredos`); a cifra e a chave estão em [SEGURANCA.md](SEGURANCA.md#detalhes-técnicos).
-- **Tarefas em segundo plano:** câmbio, cripto e a sincronização do Open Finance (`internal/plataforma/tarefas`).
+- **Tarefas em segundo plano:** câmbio, cripto, a sincronização do Open Finance e, com um aviso de FII ligado, as cotações dos FIIs vigiados (`internal/plataforma/tarefas`).
 - **Erros:** os avisos e erros do log vão para a tabela `ErroSistema` (Configurações › Erros, [ADR 0022](adr/0022-erros-do-sistema-gravados-no-banco.md); `internal/plataforma/erros`, #298).
 - **Banco:** em WAL, no formato que o EF Core gravava (decimal, data e GUID como texto), para os bancos que já existem continuarem os mesmos ([README do banco](../src/backend/internal/plataforma/banco/README.md)). Consultas e dinheiro seguem as regras do [CLAUDE.md](../CLAUDE.md#convenções-de-código).
 - **Datas** sempre no fuso de Brasília (`internal/plataforma/relogio`).

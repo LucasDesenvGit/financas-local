@@ -1,7 +1,7 @@
 // Pacote tarefas roda as tarefas em segundo plano (#81).
 //
 // Quem chama inicia a goroutine, quem cancela é o context (o serviço parou) e quem espera é o sync.WaitGroup de quem
-// iniciou. Desde a #85 o site roda todas as tarefas (tarefas.Todas): câmbio, cripto e a sincronização.
+// iniciou. Desde a #85 o site roda todas as tarefas (tarefas.Todas): câmbio, cripto, a sincronização e as oportunidades em FIIs.
 package tarefas
 
 import (
@@ -86,12 +86,14 @@ func origem(nome string) string {
 		return "Câmbio"
 	case strings.Contains(nome, "sincronização"):
 		return "Open Finance"
+	case strings.Contains(nome, "FIIs"):
+		return "Investimentos"
 	}
 	return erros.OrigemSistema
 }
 
 // Conhecidas são as tarefas em segundo plano do site.
-var Conhecidas = []string{"Sincronizacao", "Cambio", "Cripto"}
+var Conhecidas = []string{"Sincronizacao", "Cambio", "Cripto", "OportunidadesFii"}
 
 // Todas são as tarefas que o site roda.
 func Todas() map[string]bool {

@@ -416,3 +416,28 @@ func TestAvisoDaConexaoQuePedeAcao(t *testing.T) {
 		})
 	}
 }
+
+// Regra (#7): a oportunidade em FII aberta entra nos avisos do Painel e das notificações.
+func TestAvisosTrazemAOportunidadeEmFii(t *testing.T) {
+	t.Parallel()
+	db := testeapoio.NovoBancoVazio(t)
+	rel := testeapoio.HojeEmBrasilia(2026, 10, 14)
+	s := NovoServico(db, composicaoFalsa{}, reservasFalsas{}, cambioFalso{}, parametrosFalsos{valores: map[string]int{
+		poucoinformativa.ChaveMinimoLetras: 3}}, cobrancasFalsas{}, rel, slog.New(slog.DiscardHandler))
+	fab := testeapoio.NovaFabrica(t, db, rel)
+	fii := fab.Ativo(func(a *testeapoio.Ativo) {
+		a.Ticker, a.Tipo, a.PrecoAtual, a.PrecoAlvo = "AAAA11", 1, new(dec("9.0")), new(dec("9.5"))
+	})
+	fab.OperacaoAtivo(fii)
+	quero := "AAAA11 chegou ao preço-alvo em 14/10: cotação R$ 9,00, alvo R$ 9,50. Veja em Investimentos › FIIs."
+	a, err := s.Avisos(t.Context())
+	if err != nil || len(a.Alertas) != 1 || a.Alertas[0] != quero {
+		t.Errorf("Avisos() = %q %v, esperado [%q]", a.Alertas, err, quero)
+	}
+	if _, err := db.Exec(`DROP TABLE "OportunidadeFii"`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Avisos(t.Context()); err == nil {
+		t.Error("sem a tabela, os avisos deviam dar erro")
+	}
+}

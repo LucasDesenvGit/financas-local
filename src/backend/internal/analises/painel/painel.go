@@ -15,6 +15,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/cambio"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/carteira"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/emprestimos"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/oportunidades"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/reservas"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/relogio"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/plataforma/respostas"
@@ -52,23 +53,24 @@ type conversao interface {
 
 // Servico atende as rotas do painel.
 type Servico struct {
-	db          *sql.DB
-	relogio     relogio.Relogio
-	log         *slog.Logger
-	emprestimos *emprestimos.Servico
-	relatorios  *relatorios.Servico
-	carteira    composicao
-	reservas    totalDasReservas
-	cambio      conversao
-	parametros  parametro
-	cobrancas   avisosDeCobranca
+	oportunidades *oportunidades.Servico
+	db            *sql.DB
+	relogio       relogio.Relogio
+	log           *slog.Logger
+	emprestimos   *emprestimos.Servico
+	relatorios    *relatorios.Servico
+	carteira      composicao
+	reservas      totalDasReservas
+	cambio        conversao
+	parametros    parametro
+	cobrancas     avisosDeCobranca
 }
 
 // NovoServico monta o serviço. A carteira, as reservas e o câmbio dão o patrimônio e a reserva; os parâmetros e as
 // contas a pagar, os avisos do painel.
 func NovoServico(db *sql.DB, c composicao, res totalDasReservas, cb conversao, par parametro, cob avisosDeCobranca,
 	r relogio.Relogio, log *slog.Logger) *Servico {
-	return &Servico{db: db, relogio: r, log: log, emprestimos: emprestimos.NovoServico(db),
+	return &Servico{db: db, relogio: r, log: log, emprestimos: emprestimos.NovoServico(db), oportunidades: oportunidades.NovoServico(db, r, log),
 		relatorios: relatorios.NovoServico(db, r), carteira: c, reservas: res, cambio: cb, parametros: par, cobrancas: cob}
 }
 

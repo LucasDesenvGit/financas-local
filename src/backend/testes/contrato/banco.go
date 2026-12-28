@@ -15,7 +15,7 @@ import (
 // TabelasComJanela são as tabelas AUTOINCREMENT que mais de um arquivo de casos grava. Cada arquivo começa os ids dela na
 // própria janela, então um caso novo num arquivo não muda os ids dos seguintes. Caso que escreve o id de uma linha criada
 // por outro caso usa `capturar` (README, "Ids estáveis"), nunca o número fixo.
-var TabelasComJanela = []string{"AuditoriaAcesso", "RegraDescricao", "Transacao", "Conta", "Ativo", "OperacaoAtivo", "Holerite"}
+var TabelasComJanela = []string{"AuditoriaAcesso", "RegraDescricao", "Transacao", "Conta", "Ativo", "OperacaoAtivo", "Holerite", "OportunidadeFii"}
 
 // TamanhoDaJanela é quantos ids cada arquivo de casos pode criar por tabela (janelaDeIds). 1000, e não 100, porque o
 // base.sql já tem 170 transações: a primeira janela (00-auth) tem de começar acima delas.

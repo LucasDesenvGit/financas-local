@@ -166,7 +166,7 @@ func rodar(ctx context.Context) error {
 	montado := api.Montar(api.Dependencias{DB: db, Contexto: ctx, Log: log, Relogio: rel, Config: cfg})
 	rotas := montado.Rotas
 	auth.Registrar(rotas)
-	// #85: o Go roda todas as tarefas em segundo plano (câmbio, cripto e a sincronização). Param antes de o banco
+	// #85: o Go roda todas as tarefas em segundo plano (câmbio, cripto, a sincronização e as oportunidades em FIIs). Param antes de o banco
 	// fechar (o defer do db.Close vem antes).
 	defer iniciarTarefas(ctx, tarefas.Todas(), db, montado, rel, log)()
 	// #298: os erros do sistema. O gravador para depois do servidor e grava o que sobrou na fila antes de o banco
@@ -287,6 +287,9 @@ func iniciarTarefas(ctx context.Context, ligadas map[string]bool, db *sql.DB, mo
 	if ligadas["Cripto"] {
 		t := cripto.NovaTarefa(cripto.NovoServico(db, cripto.ClientePadrao(), rel, log), log)
 		emAndamento.Go(func() { t.Rodar(ctxTarefas) })
+	}
+	if ligadas["OportunidadesFii"] {
+		emAndamento.Go(func() { montado.Oportunidades.Rodar(ctxTarefas) })
 	}
 	if ligadas["Sincronizacao"] {
 		t := sincronizacao.NovaTarefa(montado.Sincronizacao, log)

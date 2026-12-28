@@ -32,6 +32,7 @@ import (
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/cotacoes"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/cripto"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/investimentos"
+	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/oportunidades"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/reservas"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/patrimonio/selic"
 	"github.com/LucasDesenvGit/financas-local/src/backend/internal/planejamento/metas"
@@ -62,6 +63,7 @@ type Montado struct {
 	Rotas         *http.ServeMux
 	Sincronizacao *sincronizacao.Servico // a mesma instância nas rotas e na tarefa, por causa da trava de uma rodada por vez
 	Modulos       *modulos.Catalogo      // os módulos (ADR 0064): o cmd/financas roda as tarefas deles
+	Oportunidades *oportunidades.Tarefa  // a busca de cotações dos FIIs com aviso ligado (#7)
 }
 
 // Montar monta os assuntos. Caminho sem rota recebe 404 sem corpo.
@@ -110,11 +112,15 @@ func Montar(d Dependencias) Montado {
 	sincronia := sincronizacao.NovoServico(d.Contexto, d.DB, cofre, clientePluggy, daCarteira, d.Relogio, d.Log)
 	openfinance.Registrar(mux, openfinance.NovoServico(d.DB, cofre, par, sincronia, cotacoesDaCarteira, d.Relogio, d.Log)) // #83: as rotas do Open Finance
 
+	oportunidadesEmFiis := oportunidades.NovoServico(d.DB, d.Relogio, d.Log)
+	oportunidades.Registrar(mux, oportunidadesEmFiis) // #7: os avisos de oportunidade em FIIs
+
 	// Os módulos (#190, ADR 0064): um catalogo.Adicionar por módulo, na ordem em que aparecem em Configurações ›
 	// Módulos. O catálogo guarda as rotas de cada um (desligado, 409) e põe as dele (GET /api/modulos).
 	catalogo := modulos.NovoCatalogo(d.DB, d.Relogio, d.Log)
 	catalogo.Adicionar(trabalho.Novo(d.DB, d.Relogio, d.Log)) // #209, #210: o primeiro módulo
 	catalogo.Adicionar(noticias.Novo(d.DB, d.Relogio, d.Log)) // #10: acessa a internet, nasce desligado (ADR 0067)
 	catalogo.Montar(mux)
-	return Montado{Rotas: mux, Sincronizacao: sincronia, Modulos: catalogo}
+	return Montado{Rotas: mux, Sincronizacao: sincronia, Modulos: catalogo,
+		Oportunidades: oportunidades.NovaTarefa(oportunidadesEmFiis, cotacoesDaCarteira, d.Log)}
 }
