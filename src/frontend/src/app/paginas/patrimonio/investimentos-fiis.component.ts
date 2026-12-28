@@ -48,7 +48,7 @@ const compacto = (v: string | number) => Number(v).toLocaleString('pt-BR', { not
           <article class="kpi kpi-destaque">
             <span>Patrimônio em FIIs</span>
             <strong>{{ d.resumo.valorMercado | currency }}</strong>
-            <small>{{ d.resumo.quantidadeFiis }} fundos · custo {{ d.resumo.custo | currency }}
+            <small>{{ d.resumo.quantidadeFiis }} {{ d.resumo.quantidadeFiis === 1 ? 'fundo' : 'fundos' }} · custo {{ d.resumo.custo | currency }}
               ({{ pct(d.resumo.valorizacaoPercentual) }})</small>
           </article>
           <article class="kpi">
